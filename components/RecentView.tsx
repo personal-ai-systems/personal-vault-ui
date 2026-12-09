@@ -186,7 +186,7 @@ export default function RecentView({ refreshKey = 0, onNewNote, onImportOpenAI, 
             <h2 className="text-lg font-medium text-on-surface">Your space is ready</h2>
             <p className="mt-2 text-sm text-on-surface-variant">Write something you want to remember, or bring in your ChatGPT conversations.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              {onNewNote && <button onClick={onNewNote} className="rounded-xl bg-primary px-4 py-2 text-white">Add your first memory</button>}
+              {onNewNote && <button onClick={onNewNote} className="rounded-xl bg-primary px-4 py-2 text-on-primary">Add your first memory</button>}
               {onImportOpenAI && <button data-onboarding-import onClick={() => void onImportOpenAI()} disabled={importBusy} className="rounded-xl border border-border px-4 py-2">{importBusy ? 'Importing…' : 'Import ChatGPT conversations'}</button>}
             </div>
             {importMessage && <p role="status" className="mt-4 text-sm text-on-surface-variant">{importMessage}</p>}

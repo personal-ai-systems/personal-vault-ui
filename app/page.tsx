@@ -16,6 +16,7 @@ import type { VaultView } from '@/lib/view-types';
 export default function Home() {
   const [currentView, setCurrentView] = useState<VaultView>('recent');
   const [currentPath, setCurrentPath] = useState('');
+  const [filePresentation, setFilePresentation] = useState('conversations');
   const [searchQuery, setSearchQuery] = useState('');
   const [newNoteOpen, setNewNoteOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -57,6 +58,7 @@ export default function Home() {
     const openLinkedNote = (event: Event) => {
       const note = (event as CustomEvent<string>).detail;
       if (!note) return;
+      setFilePresentation('original');
       setSearchQuery(''); setCurrentView(current => current === 'browse' || current === 'files' ? 'files' : /\.md$/i.test(note) ? 'notes' : 'files');
       setCurrentPath(note.split('/').slice(0, -1).join('/')); setOpenFile(note);
     };
@@ -84,11 +86,12 @@ export default function Home() {
 
   return (
     <>
-      <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="flex h-screen bg-background text-foreground">
         <Sidebar
           currentView={currentView}
           onViewChange={handleViewChange}
           currentPath={currentPath}
+          presentation={filePresentation}
           onSelectPath={handleTreePathChange}
           onSelectFile={setOpenFile}
           refreshKey={refreshKey}
@@ -114,6 +117,9 @@ export default function Home() {
               <FileBrowser
                 key={browserSession}
                 path={currentPath}
+                presentation={filePresentation}
+                onPresentationChange={(value) => { setFilePresentation(value); setOpenFile(null); setBrowserSession(n => n + 1); }}
+                onOpenOriginal={(file) => { setFilePresentation('original'); setCurrentPath(file.split('/').slice(0, -1).join('/')); setOpenFile(file); setBrowserSession(n => n + 1); }}
                 onPathChange={handlePathChange}
                 onNewNote={() => setNewNoteOpen(true)}
                 onImportOpenAI={importOpenAI}

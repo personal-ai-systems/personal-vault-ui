@@ -7,6 +7,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const fixture=await mkdtemp(path.join(tmpdir(),'personal-vault-desktop-test-'));
 const sourceMode=process.argv.includes('--source');
+const sourceRootIndex=process.argv.indexOf('--source-root');
+const sourceRoot=sourceRootIndex < 0 ? fileURLToPath(new URL('..',import.meta.url)) : path.resolve(process.argv[sourceRootIndex+1]);
 const appBundle=path.resolve(process.argv[2] || 'dist/mac-arm64/Personal Vault.app');
 const executable=sourceMode ? createRequire(import.meta.url)('electron') : path.join(appBundle,'Contents/MacOS/Personal Vault');
 async function run(command,args) {
@@ -18,7 +20,7 @@ async function run(command,args) {
   return {code,output};
 }
 try {
-  const child=spawn(executable,sourceMode ? [fileURLToPath(new URL('..',import.meta.url))] : [],{env:{...process.env,PV_DESKTOP_SMOKE_ROOT:fixture,PV_DESKTOP_SMOKE_SHOW:'1'},stdio:['ignore','pipe','pipe']});
+  const child=spawn(executable,sourceMode ? [sourceRoot] : [],{env:{...process.env,PV_DESKTOP_SMOKE_ROOT:fixture,PV_DESKTOP_SMOKE_SHOW:'1'},stdio:['ignore','pipe','pipe']});
   let output='';child.stdout.on('data',data=>{output+=data;process.stdout.write(data);});child.stderr.on('data',data=>process.stderr.write(data));
   const timer=setTimeout(()=>child.kill('SIGTERM'),180000);
   const code=await new Promise((resolve,reject)=>{child.on('exit',resolve);child.on('error',reject);}).finally(()=>clearTimeout(timer));

@@ -102,7 +102,7 @@ export function NewNoteDialog({ folder, onClose, onCreated }: NewNoteDialogProps
           <button
             onClick={() => void create()}
             disabled={busy}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark disabled:opacity-60"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-dark disabled:opacity-60"
           >
             {busy ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save
@@ -158,7 +158,7 @@ export default function NoteActions({ path, rawContent, onChanged, onDeleted, si
                 <button
                   disabled={busy}
                   onClick={() => void run('update', { path, content: parts.header + draft }, 'Memory updated')}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-medium hover:bg-primary-dark disabled:opacity-60"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-dark disabled:opacity-60"
                 >
                   <Save className="w-3.5 h-3.5" /> Save changes
                 </button>
@@ -184,7 +184,7 @@ export default function NoteActions({ path, rawContent, onChanged, onDeleted, si
           <button
             disabled={busy}
             onClick={() => void run('restore', { path }, 'Memory restored')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-medium hover:bg-primary-dark disabled:opacity-60"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-dark disabled:opacity-60"
           >
             <ArchiveRestore className="w-3.5 h-3.5" /> Restore
           </button>

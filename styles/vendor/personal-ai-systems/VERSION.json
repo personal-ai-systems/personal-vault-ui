@@ -1,0 +1,12 @@
+{
+  "package": "@personal-ai-systems/design-system",
+  "version": "0.1.0",
+  "status": "provisional",
+  "brandApproval": "pending",
+  "source": "design-system/dist/web/variables.css",
+  "sourceBaseCommit": "e607f67d770ac0edec9afe5faccd9d9d67875864",
+  "sourceWorkingTree": "modified; checksum identifies the exact candidate",
+  "sha256": "ee4313b722611c969d34ad808f033e62e01ad690e2237000de3364153d2bf898",
+  "bytes": 7407,
+  "note": "Variables only. No reset, marketing layout or creator features. Regenerate with npm run sync:design-system."
+}

@@ -4,6 +4,21 @@ Status: **public early preview**, not a production release. Vault and UI source
 repositories are public. New archives require tests and separate publication;
 local preparation does not update an existing GitHub download.
 
+## Preview.6 local upgrade candidate — 9 December 2026
+
+Version `0.2.1-preview.6` pins Core `e7c6fc87d073ec56e6097b2e3ede0c948c33edb3`. It includes the readable daily
+conversation view under Files → raw, explicit Original files access, read-only
+source-linked daily rows, quieter capture/Recent presentation and the previously
+prepared shared-token interface. No raw migration or cleanup is part of this
+upgrade. The existing selected folder and application settings are retained.
+
+Core/UI tests and the source-rendered desktop suite passed before packaging.
+Packaged signature/acceptance and local installation are recorded separately
+in the private upgrade receipt after they actually complete. This source push
+does not publish or replace GitHub release assets. The preview remains ad-hoc
+signed unless explicit Developer ID credentials are supplied; it is not claimed
+notarized or accepted on a second Mac.
+
 ## Prepared local-client connection correction — 30 October 2026
 
 Not published and not installed on a second Mac. `Personal Vault → Connect Codex…`

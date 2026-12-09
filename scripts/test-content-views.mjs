@@ -13,6 +13,7 @@ import {
 } from '../lib/content-view.mjs';
 import { recentFiles } from '../lib/recent-files.mjs';
 import { searchScope, searchSectionFiles } from '../lib/search-scope.mjs';
+import { conversationPresentation } from '../lib/conversation-view.mjs';
 
 // Adapter fixtures only: no reads or writes against a user's selected Vault.
 const folder = (path) => ({ path, kind: 'folder', modifiedAt: '2026-10-30T12:00:00.000Z', sizeBytes: 0 });
@@ -261,3 +262,71 @@ await assert.rejects(() => searchSectionFiles(scopedList, scopedRead, 'x', { sco
 await assert.rejects(() => searchSectionFiles(async () => { throw new Error('Permission denied'); }, scopedRead, 'x', { scope: 'all' }), /Permission denied/);
 
 console.log('CONTENT_VIEWS_OK: narrow service paths, raw/structured/custom notes, exports, legacy/orphan attachments, stable date groups, limits, scoped Recent/Memory/Files/Archive/Deleted search, bounded filename/content reads and distinct empty/no-match states.');
+
+// Recognized legacy machine conversations stay intact in Files, while ordinary
+// collections and their searches select real dialogue before the Recent limit.
+const wrapConversation = messages => `<!-- personal-vault-codex-session:${'a'.repeat(64)} -->\n# Codex conversation\n\nSession: "fixture"\n` + messages.map(([role, turnId, text]) => `\n<!-- personal-vault-codex-event:${'b'.repeat(64)} -->\n## ${role} — 2026-12-09T00:00:00Z\n\nProvenance: ${JSON.stringify({ turnId, contentSha256: 'c'.repeat(64) })}\n\n${text}\n`).join('');
+const machinePrompt = 'This is an app-generated request for a suggested next user message. The user did not write this message.\nServiceOnlyNeedle';
+const machineSource = wrapConversation([['user', 'service', machinePrompt], ['assistant', 'service', 'Generated suggestion.']]);
+assert.equal(conversationPresentation(machineSource).serviceOnly, true);
+const mixedSource = wrapConversation([
+  ['user', 'human', 'Прямой вопрос о работе.'], ['assistant', 'human', 'The answer and confirmed decision.'],
+  ['user', 'service', machinePrompt], ['assistant', 'service', 'Generated suggestion.'],
+]);
+const mixedView = conversationPresentation(mixedSource);
+assert.equal(mixedView.serviceOnly, false);
+assert.match(mixedView.title, /Прямой вопрос/);
+assert.match(mixedView.content, /## You/);
+assert.match(mixedView.content, /## Assistant/);
+assert.doesNotMatch(mixedView.content, /Provenance|Session:|ServiceOnlyNeedle|Generated suggestion/);
+assert.equal(conversationPresentation('# My note\n' + machinePrompt), null, 'ordinary notes quoting host wording remain visible');
+assert.equal(conversationPresentation(machineSource.replace('Provenance:', 'Broken provenance:')), null, 'unknown or broken formats remain visible');
+for (const service of ['## Memory Writing Agent: Phase 2 (Consolidation)\nInternal pass.', '<heartbeat><automation_id>fixture</automation_id></heartbeat>', '<codex_delegation>Internal task</codex_delegation>']) {
+  assert.equal(conversationPresentation(wrapConversation([['user', 'x', service], ['assistant', 'x', 'Internal result.']])).serviceOnly, true);
+}
+const legacyPaths = Array.from({ length: 55 }, (_, i) => `raw/2026-12-09-codex-${i.toString(16).padStart(16, '0')}.md`);
+const humanPath = 'raw/2026-12-09-codex-ffffffffffffffff.md';
+const unknownPath = 'raw/2026-12-09-codex-eeeeeeeeeeeeeeee.md';
+const sourceMap = new Map(legacyPaths.map(p => [p, machineSource]));
+sourceMap.set(humanPath, mixedSource);
+sourceMap.set(unknownPath, '# Ordinary note with a coincidental filename\nKeep this.');
+const sourceSnapshot = [...sourceMap];
+const conversationList = async p => ({ items: p === '' ? [folder('raw')] : [...sourceMap.keys()].map((f, i) => file(f, new Date(Date.UTC(2026, 11, 9, 0, 0, 100 - i)).toISOString())) });
+const conversationRead = async p => ({ rawContent: sourceMap.get(p), content: sourceMap.get(p) });
+const quietRecent = await recentFiles(conversationList, 50, { ordinary: true, readFile: conversationRead });
+assert.deepEqual(quietRecent.items.map(i => i.path), [humanPath, unknownPath], 'machine sessions cannot crowd out real memory before the top-50 limit');
+assert.deepEqual([...sourceMap], sourceSnapshot, 'classification never rewrites original files');
+for (const scope of ['ordinary', 'recent', 'memory']) {
+  const result = await searchSectionFiles(conversationList, conversationRead, 'ServiceOnlyNeedle', { scope });
+  assert.equal(result.total, 0, `${scope} excludes automatic turns including a mixed conversation`);
+}
+const allService = await searchSectionFiles(conversationList, conversationRead, 'ServiceOnlyNeedle', { scope: 'all' });
+assert.equal(allService.total, 56, 'Files can still find all exact original sources');
+const unreadableConversation = await recentFiles(conversationList, 50, { ordinary: true, readFile: async p => { if (p === humanPath) throw Error('unreadable'); return conversationRead(p); } });
+assert.ok(unreadableConversation.items.some(i => i.path === humanPath));
+assert.match(unreadableConversation.listingWarning, /remain visible/);
+console.log('Conversation presentation: service filtering, readable dialogue, preserved originals, search and Recent backfill passed.');
+let changedSource = machineSource;
+let changedDate = '2026-12-09T01:00:00Z';
+let classificationReads = 0;
+const changingList = async p => ({ items: p === '' ? [file(humanPath, changedDate)] : [] });
+const changingRead = async () => { classificationReads++; return { rawContent: changedSource }; };
+assert.equal((await recentFiles(changingList, 50, { ordinary: true, readFile: changingRead })).total, 0);
+assert.equal((await recentFiles(changingList, 50, { ordinary: true, readFile: changingRead })).total, 0);
+assert.equal(classificationReads, 1, 'unchanged transcripts are not reread on every request');
+changedSource = mixedSource;
+changedDate = '2026-12-09T01:00:01Z';
+assert.equal((await recentFiles(changingList, 50, { ordinary: true, readFile: changingRead })).total, 1);
+assert.equal(classificationReads, 2, 'an external edit invalidates the optional presentation cache');
+const dailySource = wrapConversation([['user', 'real', 'Question text.'], ['assistant', 'real', 'Answer text.']])
+  .replace('# Codex conversation', '# Actual chat title')
+  .replaceAll(/Provenance: ([^\n]+)/g, '<!-- provenance: $1 -->');
+const dailyView = conversationPresentation(dailySource);
+assert.equal(dailyView.title, 'Actual chat title');
+assert.match(dailyView.content, /Question text/);
+assert.doesNotMatch(dailyView.content, /provenance/);
+const dailyList = async () => ({ items: [file('raw/2026/12/09/Actual chat title.md')] });
+const dailyRecent = await recentFiles(dailyList, 50, { ordinary: true, readFile: async () => ({ content: dailySource }) });
+assert.equal(dailyRecent.items[0].title, 'Actual chat title');
+console.log('Daily capture compatibility: readable title and hidden provenance passed.');
+assert.equal(contentDate(file('raw/2026/12/09/Readable chat.md','2026-12-10T00:00:00Z')).groupDate,'2026-12-09');

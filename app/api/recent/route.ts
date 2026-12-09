@@ -6,7 +6,7 @@ export async function GET(request: Request) {
   try {
     const requested = Number(new URL(request.url).searchParams.get('limit') || 50);
     const limit = Number.isFinite(requested) ? Math.max(1, Math.min(50, Math.floor(requested))) : 50;
-    const data = await recentFiles((path: string) => vault('list', { path, recursive: false, limit: 1000 }), limit, { ordinary: true });
+    const data = await recentFiles((path: string) => vault('list', { path, recursive: false, limit: 1000 }), limit, { ordinary: true, readFile: document });
     const items = data.items as any[];
     // Read every note independently: one note with unreadable metadata must
     // degrade to a marked row, not blank the whole Recent list.
@@ -21,9 +21,9 @@ export async function GET(request: Request) {
       return {
         ...meta,
         title: typeof d.frontmatter?.title === 'string' && d.frontmatter.title.trim()
-          ? d.frontmatter.title : name,
+          ? d.frontmatter.title : d.conversationTitle || name,
         // Raw frontmatter would render as a stray "---" in a two-line preview.
-        preview: metadataError ? '' : String(d.content || '').trim().slice(0, 200),
+        preview: metadataError ? '' : d.conversationPreview ?? String(d.content || '').trim().slice(0, 200),
         frontmatter: d.frontmatter,
         metadataError,
       };

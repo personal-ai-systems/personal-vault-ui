@@ -22,10 +22,11 @@ interface FolderTreeProps {
   onSelectFile: (path: string) => void;
   /** Changes whenever files on disk may have changed, to drop cached listings. */
   refreshKey?: number;
+  presentation?: string;
 }
 
-async function listDirectory(path: string): Promise<DirectoryListing> {
-  const params = path ? `?path=${encodeURIComponent(path)}` : '';
+async function listDirectory(path: string, presentation = 'original'): Promise<DirectoryListing> {
+  const params = `?path=${encodeURIComponent(path)}&presentation=${presentation}`;
   const response = await fetch(`/api/files${params}`);
   const data = await response.json();
   if (!response.ok || data.error) throw new Error(data.error || 'Could not list this folder.');
@@ -126,7 +127,7 @@ function TreeNode({ path, name, depth, selectedPath, onSelectFolder, onSelectFil
   );
 }
 
-export default function FolderTree({ selectedPath, onSelectFolder, onSelectFile, refreshKey = 0 }: FolderTreeProps) {
+export default function FolderTree({ selectedPath, onSelectFolder, onSelectFile, refreshKey = 0, presentation = 'original' }: FolderTreeProps) {
   const [listings, setListings] = useState<Record<string, DirectoryListing>>({});
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
@@ -134,12 +135,12 @@ export default function FolderTree({ selectedPath, onSelectFolder, onSelectFile,
   const load = useCallback(async (path: string) => {
     setError(null);
     try {
-      const listing = await listDirectory(path);
+      const listing = await listDirectory(path, presentation);
       setListings((current) => ({ ...current, [path]: listing }));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, []);
+  }, [presentation]);
 
   const toggle = useCallback((path: string) => {
     setExpanded((current) => {

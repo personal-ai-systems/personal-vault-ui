@@ -1,6 +1,6 @@
 {
   "comment": "The exact Personal Vault package the desktop app ships. Nothing is copied by hand: the build installs this ref as a real dependency, so the app and the server cannot drift apart without the build failing.",
   "remote": "git+https://github.com/personal-ai-systems/personal-vault.git",
-  "ref": "5510727d117394d97c02dce3b982ee30f9ae21f1",
+  "ref": "e7c6fc87d073ec56e6097b2e3ede0c948c33edb3",
   "refKind": "commit"
 }

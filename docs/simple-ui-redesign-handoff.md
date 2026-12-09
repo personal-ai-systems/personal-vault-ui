@@ -555,3 +555,88 @@ Do not run a default server command that might select the user's real folder.
    Google Chrome and verify it is displayed. An embedded preview or response
    link is not a substitute. If external verification is unavailable, retain the
    artifact, report the precise blocker and leave handoff status pending.
+
+## 9 December 2026 (Sydney) — direct dialogue in Recent
+
+Owner-approved scope: fix capture and ordinary presentation; retain all existing
+files. No migration, archival, deletion, release or installed-app replacement.
+
+Files changed for this UI correction:
+
+- `lib/conversation-view.mjs`: recognizes the existing Codex transcript envelope,
+  suppresses proven service-only sessions, excludes paired service turns from
+  mixed-conversation display, and derives readable titles/previews. Unknown,
+  malformed and unreadable sources remain visible. A disposable per-reader cache
+  retains at most 512 small presentation records; mtime/size changes invalidate
+  an entry. No database or persisted replacement content is introduced.
+- `lib/content-view.mjs`, `lib/recent-files.mjs`, `lib/search-scope.mjs`,
+  `app/api/recent/route.ts`, `app/api/materials/route.ts`: apply classification
+  before selecting the newest 50 ordinary memories, consistently across Memory
+  and ordinary search. Files/Archive/Recently Deleted retain their source views.
+- `lib/vault-client.ts`, `components/MarkdownModal.tsx`,
+  `components/FileBrowser.tsx`: display only the readable dialogue in ordinary
+  previews, retaining exact raw content for Files, editing, copying and download.
+- `scripts/test-content-views.mjs`, `desktop/simple-ui-qa.cjs`: cover service-only
+  and mixed sessions, real user/assistant messages, Unicode, quoted terminology,
+  unknown/corrupt/unreadable formats, Recent backfill past 55 service files,
+  ordinary versus Files search, external-edit invalidation and unchanged bytes.
+- `scripts/test-desktop.mjs`: optional `--source-root` selects an isolated staged
+  source app for the existing rendered acceptance suite, without changing the
+  pinned installed or published application.
+
+Validation passed: `npm test`, `npm run build`, and
+`npm run test:desktop -- --source --source-root <temporary-staged-app>`.
+The rendered Electron suite clicked a direct-conversation row, verified the
+readable user/assistant view without provenance bookkeeping, excluded the legacy
+service file from Recent/Memory, found it in Files, and compared original bytes.
+The isolated app used the current production web build and the existing pinned
+Vault backend `115c249`/MCP0.6.1; this is UI source acceptance, not a new signed
+package or acceptance of a packaged MCP0.6.2 runtime.
+
+Actual external macOS Chrome acceptance used a task-owned tab and a temporary
+fixture Vault: direct dialogue appeared in Recent, opened as You/Assistant,
+Recent search returned zero matches for the automatic service session, and Files
+opened that same original with its metadata intact. The completed QA tab and
+fixture-only local browser services were closed. No real Vault files were changed
+by the test. The installed app and public preview remain unchanged. GitHub review
+of these local edits is pending authorized publication; no remote diff is claimed.
+
+Separate observed dependency issue: Next's build emitted a security advisory
+notice; the requested rerun completed. `npm audit --omit=dev` reported 8 dependency
+entries (1 critical, 2 high, 5 moderate), including Next16.4.2. Applicability to
+this app was not assessed and dependencies were not upgraded as part of this
+presentation/capture correction. Do not describe this run as security clearance.
+
+## 9 December 2026 — all-month daily conversation navigation
+
+Owner approved the December demonstration and requested this view for all
+historical months. Files still opens the real root. Under raw, optional Daily
+conversations uses the shared source-linked JSON index; Original files selects
+the physical tree. Other folders are unchanged. No duplicate transcript archive
+or physical raw migration was created. See Core `docs/daily-conversations.md`.
+
+Changed here: `lib/conversation-navigation.mjs`, existing file list/read routes,
+`components/FileBrowser.tsx`, `FolderTree.tsx`, `Sidebar.tsx`, `app/page.tsx`, UI
+package test command, `scripts/test-conversation-navigation.mjs` and
+`desktop/simple-ui-qa.cjs`. Preserve the other uncommitted redesign work.
+
+Daily rows resolve source/message hashes through generic MCP reads. They cannot
+edit/archive/delete the underlying source; Original sources opens the actual
+file. Relative attachments use the source path. Missing times, unknown titles
+and unknown older assistant channels are disclosed. Stale offsets fail clearly.
+
+Full UI tests and production build passed. Four focused reader cases passed.
+Rendered isolated source-desktop QA passed, including calendar navigation,
+original mode, source integrity failure and absence of mutation controls. Exact
+real-Chrome acceptance and local review runtime are recorded privately. Code is
+local/uncommitted; no new desktop package/install/public release is claimed.
+
+## Preview.6 publication and local install request — 9 December 2026
+
+The owner explicitly authorized commit/push, rebuilding and replacement of the
+local app. Version is `0.2.1-preview.6` (the existing installed app was preview.5);
+Core is pinned to `e7c6fc87d073ec56e6097b2e3ede0c948c33edb3`. Pending tested UI/design-token and conversation
+changes are published together as the reviewed interface. Packaging, installation
+and rollback receipts are verified independently and saved in the private project
+checkpoint. No user Vault, app settings, release upload or second-Mac acceptance
+is included in the source commit itself.

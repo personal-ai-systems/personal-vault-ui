@@ -161,7 +161,7 @@ export default function MarkdownModal({ file, content, loading, onClose }: Markd
                   </pre>
                 ) : (
                   <MarkdownRenderer 
-                    content={content.content}
+                    content={content.displayContent ?? content.content}
                     sourcePath={file.relativePath}
                   />
                 )}

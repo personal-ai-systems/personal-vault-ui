@@ -42,13 +42,20 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
   const notesButton = 'aside button[aria-label="Memory"]';
   const userPath = 'custom/logs/2026-10-30-Идеи.md';
   const userSource = '---\ntitle: Идеи 📝\n---\n# Идеи 📝\n\nSurfaceNeedle — ordinary user content in a custom folder.\n';
+  const transcript = messages => `<!-- personal-vault-codex-session:${'a'.repeat(64)} -->\n# Codex conversation\n\nSession: "fixture"\n` + messages.map(([role, text]) => `\n<!-- personal-vault-codex-event:${'b'.repeat(64)} -->\n## ${role} — 2026-12-09T00:00:00Z\n\nProvenance: ${JSON.stringify({ turnId: 'fixture-turn', contentSha256: 'c'.repeat(64) })}\n\n${text}\n`).join('');
+  const conversationPath = 'raw/2026/12/09/Direct dialogue.md';
+  const conversationSource = transcript([['user', 'DialogueNeedle: keep my direct conversation.'], ['assistant', 'Confirmed answer with the original context.']])
+    .replace('# Codex conversation', '# Direct dialogue')
+    .replaceAll(/Provenance: ([^\n]+)/g, '<!-- provenance: $1 -->');
   const serviceSources = new Map([
     ['indexes/technical.md', '# Technical index\n\nServiceNeedle index fixture.\n'],
     ['logs/technical.md', '# Technical log\n\nServiceNeedle log fixture.\n'],
     ['AGENTS.md', '# Agent instructions fixture\n\nServiceNeedle root fixture.\n'],
+    ['raw/2026-12-09-codex-aaaaaaaaaaaaaaaa.md', transcript([['user', 'This is an app-generated request for a suggested next user message. The user did not write this message.\nServiceNeedle suggestion.'], ['assistant', 'Generated suggestion.']])],
   ]);
   for (const [file, content] of serviceSources) await invoke('create', { path: file, content });
   await invoke('create', { path: userPath, content: userSource });
+  await invoke('create', { path: conversationPath, content: conversationSource });
   const duplicatePaths = ['files-a/shared-result.md', 'files-b/shared-result.md'];
   for (const file of duplicatePaths) await invoke('create', { path: file, content: '# DuplicatePathNeedle\n' });
   const exportMemoryPath = 'exports/2026-10-30-export-memory.md';
@@ -89,7 +96,7 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
   await invoke('create', { path: deletePath, content: deleteSource });
   await invoke('attach', { markdownPath: deletePath, name: 'kept.png', dataBase64: pngBase64 });
   const unchanged = new Map();
-  for (const file of [...serviceSources.keys(), ...previewSources.keys(), ...duplicatePaths, exportMemoryPath, userPath, imagePath, pdfPath]) unchanged.set(file, await fs.readFile(path.join(realRoot, file)));
+  for (const file of [...serviceSources.keys(), ...previewSources.keys(), ...duplicatePaths, exportMemoryPath, userPath, conversationPath, imagePath, pdfPath]) unchanged.set(file, await fs.readFile(path.join(realRoot, file)));
   const recentScopeFixtures = [];
 
   try {
@@ -102,6 +109,12 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     assert.equal(await js(`/(?:AGENTS\.md|technical\.md|indexes|^logs$)/m.test(document.querySelector('aside').innerText)`), false, 'Normal navigation must not show service folders/files.');
     for (const file of serviceSources.keys()) assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', file))}))`), false, `Service file leaked into Recent: ${file}`);
     assert.equal(await js(`document.querySelector('main').innerText.includes('ServiceNeedle')`), false);
+
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', conversationPath))}))`, 'direct conversation in Recent');
+    await click(row('data-recent-path', conversationPath), 'direct conversation row');
+    await wait(`document.querySelector('[role="dialog"] .markdown-content')?.textContent.includes('Confirmed answer with the original context.')`, 'readable direct conversation');
+    assert.equal(await js(`/Provenance:|Session:|contentSha256/.test(document.querySelector('[role="dialog"] .markdown-content').textContent)`), false, 'Dialogue display must not expose capture bookkeeping.');
+    await click('[role="dialog"] button[title="Close"]', 'close conversation preview');
 
     await search('SurfaceNeedle');
     await wait(`document.querySelector('main').innerText.includes('1 result for "SurfaceNeedle"') && document.querySelector('main').innerText.includes('SurfaceNeedle')`, 'ordinary user search result');
@@ -185,7 +198,7 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     await search('sample.png');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-search-path', imagePath))}))`, 'Files search includes binary filenames');
     await search('ServiceNeedle');
-    await wait(`document.querySelector('main').innerText.includes('3 results for "ServiceNeedle"')`, 'Files search includes technical content globally');
+    await wait(`document.querySelector('main').innerText.includes('${serviceSources.size} results for "ServiceNeedle"')`, 'Files search includes technical content globally');
     for (const file of serviceSources.keys()) assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-search-path', file))}))`), true, `Global Files search omitted ${file}`);
     await search('shared-result.md');
     await wait(`document.querySelector('main').innerText.includes('2 results for "shared-result.md"')`, 'same-named files in different folders');
@@ -318,6 +331,42 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     assert.equal(await js(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label')`), 'Memory');
     for (const [file, bytes] of unchanged) assert.deepEqual(await fs.readFile(path.join(realRoot, file)), bytes, `Inspection must not change source bytes: ${file}`);
     if (process.env.PV_SIMPLE_UI_SCREENSHOT) await fs.writeFile(process.env.PV_SIMPLE_UI_SCREENSHOT, (await window.webContents.capturePage()).toPNG());
+    // The daily projection is opt-in through a derived locator file. It must
+    // browse all calendar levels, read exact original content, and offer no
+    // mutation controls for a synthetic day/chat row.
+    const crypto = require('node:crypto');
+    const hash = value => crypto.createHash('sha256').update(value).digest('hex');
+    const dailySourcePath = 'raw/2026/01/legacy-daily-fixture.md';
+    const dailyText = '# Original source\n\nDailyProjectionNeedle — original dialogue.\n';
+    await invoke('create', { path: dailySourcePath, content: dailyText });
+    const dailyMessageText = 'DailyProjectionNeedle — original dialogue.';
+    const dailyGroup = { id: hash('daily-fixture'), date: '2026-11-30', title: 'Readable daily chat', titleBasis: 'saved-export-title', messages: [{ role: 'user', eventId: hash('event'), recordedAt: '2026-11-30T00:00:00Z', dateBasis: 'source-message-time', sourcePath: dailySourcePath, sourceSha256: hash(dailyText), contentStart: dailyText.indexOf(dailyMessageText), contentEnd: dailyText.indexOf(dailyMessageText) + dailyMessageText.length, contentSha256: hash(dailyMessageText) }] };
+    dailyGroup.path = `raw/2026/11/30/Readable daily chat (${dailyGroup.id.slice(0,12)}).md`;
+    const dailyIndex = { kind: 'daily-conversation-index', schemaVersion: 1, timeZone: 'Australia/Sydney', builtAt: new Date().toISOString(), groups: [dailyGroup], sources: [], gaps: [], counts: {} };
+    dailyIndex.contentSha256 = hash(JSON.stringify([dailyIndex.groups,dailyIndex.sources,dailyIndex.gaps,dailyIndex.timeZone]));
+    await invoke('create', { path: 'indexes/conversations/index.json', content: JSON.stringify(dailyIndex) });
+    await click('aside button[aria-label="Files"]', 'daily Files navigation');
+    await wait(`Boolean(document.querySelector('[data-vault-folder="raw"]'))`, 'raw root');
+    for (const [folder,next] of [['raw','raw/2026'], ['raw/2026','raw/2026/11'], ['raw/2026/11','raw/2026/11/30']]) {
+      await click(row('data-vault-folder', folder), folder);
+      await wait(`document.querySelector('main').innerText.includes('Conversations by message date.') && Boolean(document.querySelector(${JSON.stringify(row('data-vault-folder', next))})) && !document.querySelector('main .animate-spin')`, 'daily listing ' + folder);
+    }
+    await click(row('data-vault-folder','raw/2026/11/30'),'daily day');
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-vault-file', dailyGroup.path))}))`, 'named daily chat');
+    await click(row('data-vault-file', dailyGroup.path), 'daily chat');
+    await wait(`Boolean(document.querySelector('[data-daily-conversation="2026-11-30"]')) && document.querySelector('main .markdown-content')?.textContent.includes('DailyProjectionNeedle')`, 'source-linked daily conversation');
+    assert.equal(await js(`Array.from(document.querySelectorAll('main button')).some(button => ['Edit','Delete','Archive'].includes(button.textContent.trim()))`), false, 'Synthetic chat must not edit or delete its source.');
+    await clickButton('Original files');
+    await wait(`!document.querySelector('[data-daily-conversation]') && !document.querySelector('main .animate-spin')`, 'original Files mode');
+    assert.equal(await fs.readFile(path.join(realRoot,dailySourcePath),'utf8'),dailyText);
+    await clickButton('Daily conversations');
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-vault-file', dailyGroup.path))}))`, 'daily mode restored');
+    await fs.appendFile(path.join(realRoot,dailySourcePath),'External edit.\n');
+    await click(row('data-vault-file',dailyGroup.path));
+    await wait(`document.querySelector('main [role="alert"]')?.textContent.includes('changed after indexing')`, 'changed source is reported, not read with stale offsets');
+    await click(notesButton,'final Memory after daily projection test');
+    await wait(finalMemoryReady,'final Memory after daily projection test');
+    console.log('DESKTOP_DAILY_CONVERSATIONS_OK: year/month/day/chat navigation, original mode, source integrity and read-only derived views.');
     console.log('DESKTOP_SIMPLE_UI_QA_OK: default Recent, quiet Recent/Memory, contextual search labels and scopes including newest50 Recent, Files root/tree/breadcrumbs and global filename/content search, duplicate paths, unchanged source bytes, Unicode memory/editor, cancel/delete/restore with assets, narrow layout, Settings Escape; final view Memory.');
   } finally {
     for (const file of recentScopeFixtures) await fs.unlink(path.join(realRoot, file)).catch(error => { if (error.code !== 'ENOENT') throw error; });

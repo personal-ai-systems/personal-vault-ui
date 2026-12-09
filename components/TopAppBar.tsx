@@ -39,7 +39,7 @@ export default function TopAppBar({ currentView, searchQuery, onSearchQueryChang
           {/* App logo/name */}
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">PV</span>
+              <span className="text-on-primary font-bold text-sm">PV</span>
             </div>
             <div>
               <h1 className="text-lg font-medium text-on-surface">Personal Vault</h1>
@@ -78,7 +78,7 @@ export default function TopAppBar({ currentView, searchQuery, onSearchQueryChang
           {onNewNote && (
             <button
               onClick={onNewNote}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-dark"
               title="Add to memory"
             >
               <Plus className="w-4 h-4" />

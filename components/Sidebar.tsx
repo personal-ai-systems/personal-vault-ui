@@ -13,10 +13,11 @@ interface SidebarProps {
   onSelectPath?: (path: string) => void;
   onSelectFile?: (path: string) => void;
   refreshKey?: number;
+  presentation?: string;
   onRefresh?: () => void;
 }
 
-export default function Sidebar({ currentView, onViewChange, currentPath = '', onSelectPath, onSelectFile, refreshKey = 0 }: SidebarProps) {
+export default function Sidebar({ currentView, onViewChange, currentPath = '', onSelectPath, onSelectFile, refreshKey = 0, presentation = 'original' }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const { info } = useVaultInfo();
   const isFiles = currentView === 'files' || currentView === 'browse';
@@ -49,7 +50,7 @@ export default function Sidebar({ currentView, onViewChange, currentPath = '', o
         <div className="space-y-1">{primary.map(item)}</div>
         {isFiles && !collapsed && <div className="hidden sm:block mt-4 max-h-[45vh] overflow-y-auto border-t border-border pt-3">
           <button onClick={() => onSelectPath?.('')} aria-label="Vault root" className="mb-2 w-full truncate rounded-lg px-3 py-2 text-left text-xs text-on-surface-variant hover:bg-hover">{info?.name || 'My Vault'}</button>
-          <FolderTree selectedPath={currentPath} refreshKey={refreshKey}
+          <FolderTree selectedPath={currentPath} refreshKey={refreshKey} presentation={presentation}
             onSelectFolder={path => onSelectPath?.(path)}
             onSelectFile={path => { onSelectPath?.(path.split('/').slice(0, -1).join('/')); onSelectFile?.(path); }} />
         </div>}

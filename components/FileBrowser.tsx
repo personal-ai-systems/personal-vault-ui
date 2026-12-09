@@ -12,6 +12,8 @@ interface FileItem {
   relativePath: string;
   size: number;
   mtime: number;
+  conversation?: boolean;
+  messageCount?: number;
 }
 
 interface DirectoryItem {
@@ -35,15 +37,20 @@ interface FileBrowserProps {
   openFile?: string | null;
   /** Called once the note above has been opened. */
   onOpenedFile?: () => void;
+  presentation?: string;
+  onPresentationChange?: (value: string) => void;
+  onOpenOriginal?: (path: string) => void;
   detailOnly?: boolean;
   onClosePreview?: () => void;
 }
 
-export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpenAI, importBusy = false, importMessage, refreshKey = 0, onChanged, openFile, onOpenedFile, detailOnly = false, onClosePreview }: FileBrowserProps) {
+export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpenAI, importBusy = false, importMessage, refreshKey = 0, onChanged, openFile, onOpenedFile, presentation = 'original', onPresentationChange, onOpenOriginal, detailOnly = false, onClosePreview }: FileBrowserProps) {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [directories, setDirectories] = useState<DirectoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [conversationView, setConversationView] = useState(false);
+  const [conversationGaps, setConversationGaps] = useState(0);
   const [selectedFile, setSelectedFile] = useState<FileItem | null>(null);
   const [fileContent, setFileContent] = useState<any>(null);
   const [contentLoading, setContentLoading] = useState(false);
@@ -63,6 +70,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
     try {
       const params = new URLSearchParams();
       if (target) params.set('path', target);
+      params.set('presentation', presentation);
 
       const response = await fetch(`/api/files?${params}`, { signal: controller.signal });
       const data = await response.json();
@@ -71,6 +79,8 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
       if (!response.ok || data.error) {
         setError(data.error || 'Could not open this folder.');
       } else {
+        setConversationView(Boolean(data.conversationView));
+        setConversationGaps(data.gapCount || 0);
         setFiles(data.files || []);
         setDirectories(data.directories || []);
       }
@@ -95,7 +105,8 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
         return;
       }
       const encodedPath = encodeURIComponent(filePath);
-      const response = await fetch(`/api/files/${encodedPath}`, { signal: controller.signal });
+      const presentationQuery = filePath.startsWith('raw/') ? `?presentation=${presentation}` : '';
+      const response = await fetch(`/api/files/${encodedPath}${presentationQuery}`, { signal: controller.signal });
       const data = await response.json();
       if (controller.signal.aborted) return;
 
@@ -116,7 +127,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
   useEffect(() => {
     void fetchDirectory(path);
     return () => directoryRequest.current?.abort();
-  }, [path, refreshKey]);
+  }, [path, refreshKey, presentation]);
 
   useEffect(() => () => {
     directoryRequest.current?.abort();
@@ -261,7 +272,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
       {!detailOnly && <div className="flex-1 min-w-0 flex flex-col">
         {/* Breadcrumbs */}
         <div className="px-4 py-2 border-b border-border bg-surface-variant/50">
-          <div className="flex items-center text-sm">
+          <div className="flex items-center flex-wrap gap-y-1 text-sm">
             {breadcrumbs.map((crumb, index) => (
               <div key={index} className="flex items-center">
                 {index > 0 && <ChevronRight className="w-3 h-3 mx-1 text-on-surface-variant" />}
@@ -277,7 +288,12 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
                 </button>
               </div>
             ))}
+            {onPresentationChange && /^raw(?:\/|$)/.test(path) && <div className="ml-auto flex gap-1" aria-label="Raw navigation">
+              <button aria-pressed={presentation === 'conversations'} onClick={() => onPresentationChange('conversations')} className={`rounded px-2 py-1 text-xs ${presentation === 'conversations' ? 'bg-active text-primary' : 'hover:bg-hover'}`}>Daily conversations</button>
+              <button aria-pressed={presentation === 'original'} onClick={() => onPresentationChange('original')} className={`rounded px-2 py-1 text-xs ${presentation === 'original' ? 'bg-active text-primary' : 'hover:bg-hover'}`}>Original files</button>
+            </div>}
           </div>
+          {conversationView && <p className="mt-1 text-xs text-on-surface-variant">Conversations by message date. Original files are unchanged.{conversationGaps > 0 ? ' Some older records need source review; open Original files for all saved material.' : ''}</p>}
         </div>
 
         {/* File list */}
@@ -336,7 +352,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
                     <div className="text-xs text-on-surface-variant mt-0.5 flex items-center space-x-3">
                       <span>{formatDate(file.mtime)}</span>
                       <span>•</span>
-                      <span>{formatSize(file.size)}</span>
+                      <span>{file.conversation ? `${file.messageCount} messages` : formatSize(file.size)}</span>
                     </div>
                   </div>
                 </div>
@@ -348,7 +364,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
                   <p className="text-on-surface-variant">This folder is empty</p>
                   <button
                     onClick={onNewNote}
-                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark"
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-dark"
                   >
                     <Plus className="w-4 h-4" /> Add to memory here
                   </button>
@@ -367,7 +383,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
                 <button
                   onClick={() => void onImportOpenAI()}
                   disabled={importBusy}
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
                 >
                   {importBusy ? <LoaderCircle className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
                   <span><span className="block">1. Import OpenAI data</span><span className="block text-xs font-normal opacity-80">Choose the ZIP from ChatGPT and turn conversations into .md files</span></span>
@@ -428,10 +444,21 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
                     {fileContent.rawContent ?? fileContent.content}
                   </pre>
                 </>
-              ) : <MarkdownRenderer content={fileContent.content || ''} sourcePath={selectedFile.relativePath} />
+              ) : fileContent.conversation ? <div data-daily-conversation={fileContent.date}>
+                <h1 className="mb-2 text-2xl font-semibold">{fileContent.title}</h1>
+                <p className="mb-4 text-xs text-on-surface-variant">{fileContent.date} · {fileContent.timeZone}</p>
+                {fileContent.provisionalTitle && <p role="status" className="mb-3 text-xs text-on-surface-variant">Original chat title is unavailable; this title is provisional.</p>}
+                {fileContent.unknownAssistantChannels > 0 && <p role="status" className="mb-3 text-xs text-on-surface-variant">This older export did not preserve assistant channels. Saved answers are shown without certifying them as final-only.</p>}
+                {fileContent.messages.map((message: any) => <section key={message.eventId} className="mb-5 border-t border-border pt-4">
+                  <h2 className="mb-2 text-sm font-semibold">{message.role === 'user' ? 'You' : 'Assistant'} · {new Intl.DateTimeFormat('en-GB', { timeZone: fileContent.timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(message.recordedAt))}</h2>
+                  <MarkdownRenderer content={message.content} sourcePath={message.sourcePath} />
+                </section>)}
+              </div> : <MarkdownRenderer content={(detailOnly ? fileContent.displayContent : undefined) ?? fileContent.content ?? ''} sourcePath={selectedFile.relativePath} />
             ) : null}
           </div>
 
+          {fileContent?.conversation && !contentLoading && !contentError && <details className="border-t border-border p-3 text-xs text-on-surface-variant"><summary className="cursor-pointer">Original sources</summary><p className="mt-2">This daily view is read-only. Edit, archive or restore the original file.</p>{fileContent.sourcePaths.map((source: string) => <button key={source} onClick={() => onOpenOriginal?.(source)} className="mt-2 block break-all text-left text-primary underline">{source}</button>)}</details>}
+          {contentError && <button onClick={() => void fetchFileContent(selectedFile.relativePath)} className="border-t border-border p-3 text-xs text-primary">Refresh conversation</button>}
           {fileContent && typeof fileContent.rawContent === 'string' && !contentLoading && !contentError && (
             <NoteActions
               path={selectedFile.relativePath}

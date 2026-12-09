@@ -1,20 +1,21 @@
 @import "tailwindcss";
+@import "../styles/vendor/personal-ai-systems/variables.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #202124;
-  --primary: #1a73e8;
-  --primary-dark: #0d47a1;
-  --surface: #ffffff;
-  --surface-variant: #f8f9fa;
-  --on-surface: #202124;
-  --on-surface-variant: #5f6368;
-  --border: #dadce0;
-  --hover: #f1f3f4;
-  --active: #e8f0fe;
-  --error: #d93025;
-  --success: #1e8e3e;
-  --warning: #f9ab00;
+  --background: var(--pas-color-surface);
+  --foreground: var(--pas-color-on-surface);
+  --primary: var(--pas-color-primary);
+  --primary-dark: var(--pas-color-primary-hover);
+  --surface: var(--pas-color-surface);
+  --surface-variant: var(--pas-color-surface-container);
+  --on-surface: var(--pas-color-on-surface);
+  --on-surface-variant: var(--pas-color-on-surface-muted);
+  --border: var(--pas-color-outline);
+  --hover: var(--pas-color-surface-hover);
+  --active: var(--pas-color-primary-container);
+  --error: var(--pas-color-error);
+  --success: var(--pas-color-success);
+  --warning: var(--pas-color-warning);
 }
 
 @theme inline {
@@ -32,15 +33,16 @@
   --color-error: var(--error);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-on-primary: var(--pas-color-on-primary);
   
-  --font-sans: 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Roboto Mono', 'Consolas', 'Monaco', monospace;
+  --font-sans: var(--pas-font-interface-family);
+  --font-mono: var(--pas-font-code-family);
   
-  --radius-sm: 4px;
-  --radius-md: 6px;  /* More compact */
-  --radius-lg: 8px;  /* More compact */
-  --radius-xl: 12px; /* More compact */
-  --radius-full: 9999px;
+  --radius-sm: var(--pas-radius-sm);
+  --radius-md: var(--pas-radius-md);
+  --radius-lg: var(--pas-radius-lg);
+  --radius-xl: var(--pas-radius-lg);
+  --radius-full: var(--pas-radius-full);
   
   --shadow-sm: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
   --shadow-md: 0 1px 3px 0 rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
@@ -49,28 +51,13 @@
   
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #202124;
-    --foreground: #e8eaed;
-    --surface: #292a2d;
-    --surface-variant: #3c4043;
-    --on-surface: #e8eaed;
-    --on-surface-variant: #9aa0a6;
-    --border: #5f6368;
-    --hover: #3c4043;
-    --active: #41331c;
-    --primary: #8ab4f8;
-    --primary-dark: #669df6;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-size: 13px; /* Slightly smaller for compactness */
-  line-height: 1.4286;
+  font-size: var(--pas-font-interface-size);
+  line-height: var(--pas-font-interface-leading);
+  letter-spacing: var(--pas-font-interface-tracking);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -105,34 +92,24 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #dadce0;
+  background: var(--border);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #bdc1c6;
-}
-
-@media (prefers-color-scheme: dark) {
-  ::-webkit-scrollbar-thumb {
-    background: #5f6368;
-  }
-  
-  ::-webkit-scrollbar-thumb:hover {
-    background: #80868b;
-  }
+  background: var(--on-surface-variant);
 }
 
 /* Selection */
 ::selection {
-  background-color: rgba(26, 115, 232, 0.2);
+  background-color: var(--pas-color-primary-container);
   color: inherit;
 }
 
 /* Focus styles */
 :focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px; /* More compact */
+  outline: var(--pas-border-strong) solid var(--pas-color-focus);
+  outline-offset: 2px;
 }
 
 /* Utility classes */

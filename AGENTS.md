@@ -15,7 +15,9 @@ infer a user's language profile from their messages. Keep multilingual and
 Unicode preservation tests. See the shared product boundary for this decision.
 
 ## Architecture
-- **Storage**: `~/personal-vault/raw/YYYY/MM/YYYY-MM-DD-topic.md`
+- **Storage**: readable originals, including new `raw/YYYY/MM/DD/<chat title>.md`
+  captures and unchanged legacy/imported files. Optional source-linked daily
+  navigation is documented in `../personal-vault/docs/daily-conversations.md`.
 - **Frontend**: Next.js 16 (App Router) + TypeScript
 - **UI Library**: shadcn/ui + Tailwind CSS
 - **Markdown**: optional frontmatter parsed with `js-yaml`, `unified` for rendering
@@ -83,3 +85,12 @@ the public preview.3 must not be described as containing it.
 - Research references and old mixed-product plans do not override the product boundary.
 - Focus on simplicity over features
 - Ensure the UI works without internet connection
+
+## Approved daily conversation navigation — 9 December 2026
+
+Under Files → raw, an owner-enabled shared conversation index supplies the
+year/month/day/chat view. Original files remains an explicit mode; other folders
+keep normal browsing. Projected chat rows are read-only and resolve current
+source/message hashes through generic MCP reads. Their relative attachments use
+the original source path. No physical raw migration or duplicate transcript
+archive follows from this presentation. See the shared daily-conversations doc.
