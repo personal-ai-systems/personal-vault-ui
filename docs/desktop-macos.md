@@ -4,6 +4,14 @@ Status: **public early preview**, not a production release. Vault and UI source
 repositories are public. New archives require tests and separate publication;
 local preparation does not update an existing GitHub download.
 
+## Preview.8 shared conversation classification — 10 December 2026
+
+Version `0.2.1-preview.8` pins Core `1fcfc96540d2872a258d31ad36435571775882bd` in both the UI dependency and desktop MCP runtime. Recent and Memory import the shared `personal-vault/conversations` parser/classifier, rather than maintaining their own service-envelope rules. Lists, searches and ordinary previews omit known service messages while preserving real clarification replies and genuine same-turn dialogue. Related source files are classified together; previews recheck known siblings before hiding paired replies. Unknown, damaged and unreadable sources stay visible.
+
+The disposable preview cache stores bounded message previews/identities and includes parser/classifier versions in its signature. Files keeps the exact original bytes. No raw migration, archive, deletion or duplicate transcript store is part of the change. Packaging refuses divergent UI/MCP Core pins. Regression fixtures use genuine source/message hashes and cover both ordinary collections and original-file search.
+
+Build, packaged acceptance and installation are verified separately in the private upgrade receipt. This source version does not publish a public installer, close the existing dependency security advisory or establish second-Mac acceptance.
+
 ## Preview.7 local upgrade candidate — 10 December 2026
 
 Version `0.2.1-preview.7` pins Core `1116c228529081997d815393458f5f81074834f7`. It preserves structured human clarification replies and genuine same-turn dialogue, invalidates older parser/classifier caches, and excludes known service-only captures from ordinary context lookup without moving raw originals. Mixed-source passages retain original roles, line locators and source hashes.

@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { vault, document, failure } from '@/lib/vault-client';
+import { vault, rawDocument, failure } from '@/lib/vault-client';
 import { searchScope, searchSectionFiles } from '@/lib/search-scope.mjs';
 export async function GET(request: NextRequest) {
   try {
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const matches = (data?.matches || []) as any[];
     const searched = await searchSectionFiles(
       (path: string) => vault('list', { path, recursive: false, limit: 1000 }),
-      document,
+      rawDocument,
       query,
       { scope, limit: 100, signal: request.signal,
         listDeleted: () => vault('list_deleted', { limit: 200 }),

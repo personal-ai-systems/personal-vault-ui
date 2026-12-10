@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import {
   contentDate,
   emptyState,
@@ -265,7 +266,8 @@ console.log('CONTENT_VIEWS_OK: narrow service paths, raw/structured/custom notes
 
 // Recognized legacy machine conversations stay intact in Files, while ordinary
 // collections and their searches select real dialogue before the Recent limit.
-const wrapConversation = messages => `<!-- personal-vault-codex-session:${'a'.repeat(64)} -->\n# Codex conversation\n\nSession: "fixture"\n` + messages.map(([role, turnId, text]) => `\n<!-- personal-vault-codex-event:${'b'.repeat(64)} -->\n## ${role} — 2026-12-09T00:00:00Z\n\nProvenance: ${JSON.stringify({ turnId, contentSha256: 'c'.repeat(64) })}\n\n${text}\n`).join('');
+const hash = value => createHash('sha256').update(value).digest('hex');
+const wrapConversation = messages => `<!-- personal-vault-codex-session:${hash('fixture')} -->\n# Codex conversation\n\nSession: "fixture"\n` + messages.map(([role, turnId, text]) => `\n<!-- personal-vault-codex-event:${hash(JSON.stringify(['fixture', turnId, role, text]))} -->\n## ${role} — 2026-12-09T00:00:00Z\n\nProvenance: ${JSON.stringify({ turnId, contentSha256: hash(text) })}\n\n${text}\n`).join('');
 const machinePrompt = 'This is an app-generated request for a suggested next user message. The user did not write this message.\nServiceOnlyNeedle';
 const machineSource = wrapConversation([['user', 'service', machinePrompt], ['assistant', 'service', 'Generated suggestion.']]);
 assert.equal(conversationPresentation(machineSource).serviceOnly, true);

@@ -640,3 +640,9 @@ changes are published together as the reviewed interface. Packaging, installatio
 and rollback receipts are verified independently and saved in the private project
 checkpoint. No user Vault, app settings, release upload or second-Mac acceptance
 is included in the source commit itself.
+
+## 10 December 2026 — shared Core conversation classifier
+
+Recent and Memory now use the pinned Core conversation parser and classifier, including message-integrity checks, structured human replies, context-only wrappers, same-turn dialogue and cross-file pairing. List/search snapshots share classified message identities; ordinary previews re-read known siblings rather than trusting stale message bodies. Corrupt, unknown or unreadable sources remain visible. Raw file editing/download and Files search keep the originals. The parser runs only on the server; the client imports its pure empty-state helper separately.
+
+The UI package dependency, lockfile and desktop Vault pin must agree; packaging checks parser/capture bytes as well as commit pins. Added source tests and real packaged UI assertions cover Recent/Memory lists, searches and previews, service-only sessions, human answer envelopes, same-turn and split-file dialogue, changed sibling evidence, damaged sources and unchanged raw fixture bytes. No user Vault is used for automated write tests.

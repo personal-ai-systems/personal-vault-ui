@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 module.exports = async (window, { root, invoke, uiURL, token }) => {
   assert.ok(process.env.PV_DESKTOP_SMOKE_ROOT, 'Simple UI QA requires the isolated desktop smoke harness.');
@@ -42,9 +43,10 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
   const notesButton = 'aside button[aria-label="Memory"]';
   const userPath = 'custom/logs/2026-10-30-Идеи.md';
   const userSource = '---\ntitle: Идеи 📝\n---\n# Идеи 📝\n\nSurfaceNeedle — ordinary user content in a custom folder.\n';
-  const transcript = messages => `<!-- personal-vault-codex-session:${'a'.repeat(64)} -->\n# Codex conversation\n\nSession: "fixture"\n` + messages.map(([role, text]) => `\n<!-- personal-vault-codex-event:${'b'.repeat(64)} -->\n## ${role} — 2026-12-09T00:00:00Z\n\nProvenance: ${JSON.stringify({ turnId: 'fixture-turn', contentSha256: 'c'.repeat(64) })}\n\n${text}\n`).join('');
+  const sourceHash = value => createHash('sha256').update(value).digest('hex');
+  const transcript = (messages, id = 'service-fixture') => `<!-- personal-vault-codex-session:${sourceHash(id)} -->\n# Codex conversation\n\nSession: ${JSON.stringify(id)}\n` + messages.map(([role, text, turnId = 'fixture-turn']) => `\n<!-- personal-vault-codex-event:${sourceHash(JSON.stringify([id, turnId, role, text]))} -->\n## ${role} — 2026-12-09T00:00:00Z\n\nProvenance: ${JSON.stringify({ turnId, contentSha256: sourceHash(text) })}\n\n${text}\n`).join('');
   const conversationPath = 'raw/2026/12/09/Direct dialogue.md';
-  const conversationSource = transcript([['user', 'DialogueNeedle: keep my direct conversation.'], ['assistant', 'Confirmed answer with the original context.']])
+  const conversationSource = transcript([['user', 'DialogueNeedle: keep my direct conversation.'], ['assistant', 'Confirmed answer with the original context.']], 'direct-fixture')
     .replace('# Codex conversation', '# Direct dialogue')
     .replaceAll(/Provenance: ([^\n]+)/g, '<!-- provenance: $1 -->');
   const serviceSources = new Map([
@@ -53,9 +55,20 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     ['AGENTS.md', '# Agent instructions fixture\n\nServiceNeedle root fixture.\n'],
     ['raw/2026-12-09-codex-aaaaaaaaaaaaaaaa.md', transcript([['user', 'This is an app-generated request for a suggested next user message. The user did not write this message.\nServiceNeedle suggestion.'], ['assistant', 'Generated suggestion.']])],
   ]);
+  const ownerReply = '<send_user_message_question_reply>\n[{"question":"How long?","answer":"OwnerReplyNeedle — six months, полгода"}]\n</send_user_message_question_reply>';
+  const referencePrompt = '## Referenced ChatGPT conversation:\nReferenceServiceNeedle';
+  const maintenancePrompt = 'Consolidate the supplied rollout summaries into `memory_summary.md`\nMaintenanceServiceNeedle';
+  serviceSources.set('raw/2026-12-09-codex-dddddddddddddddd.md', transcript([['user', maintenancePrompt], ['assistant', 'MaintenanceServiceNeedle automatic result.']], 'maintenance-fixture'));
+  serviceSources.set('raw/2026-12-09-codex-eeeeeeeeeeeeeeee.md', transcript([['user', referencePrompt, 'shared'], ['user', maintenancePrompt, 'service-split']], 'classification-fixture'));
+  const ownerDialoguePath = 'raw/2026/12/09/Real clarification replies.md';
+  const ownerDialogueSource = transcript([
+    ['user', referencePrompt, 'shared'], ['user', ownerReply, 'shared'], ['user', 'Keep my genuine six-month request.', 'shared'],
+    ['assistant', 'OwnerAnswerNeedle — genuine answer.', 'shared'], ['assistant', 'PairedServiceNeedle — automatic result.', 'service-split'],
+  ], 'classification-fixture');
   for (const [file, content] of serviceSources) await invoke('create', { path: file, content });
   await invoke('create', { path: userPath, content: userSource });
   await invoke('create', { path: conversationPath, content: conversationSource });
+  await invoke('create', { path: ownerDialoguePath, content: ownerDialogueSource });
   const duplicatePaths = ['files-a/shared-result.md', 'files-b/shared-result.md'];
   for (const file of duplicatePaths) await invoke('create', { path: file, content: '# DuplicatePathNeedle\n' });
   const exportMemoryPath = 'exports/2026-10-30-export-memory.md';
@@ -96,7 +109,7 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
   await invoke('create', { path: deletePath, content: deleteSource });
   await invoke('attach', { markdownPath: deletePath, name: 'kept.png', dataBase64: pngBase64 });
   const unchanged = new Map();
-  for (const file of [...serviceSources.keys(), ...previewSources.keys(), ...duplicatePaths, exportMemoryPath, userPath, conversationPath, imagePath, pdfPath]) unchanged.set(file, await fs.readFile(path.join(realRoot, file)));
+  for (const file of [...serviceSources.keys(), ...previewSources.keys(), ...duplicatePaths, exportMemoryPath, userPath, conversationPath, ownerDialoguePath, imagePath, pdfPath]) unchanged.set(file, await fs.readFile(path.join(realRoot, file)));
   const recentScopeFixtures = [];
 
   try {
@@ -116,6 +129,16 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     assert.equal(await js(`/Provenance:|Session:|contentSha256/.test(document.querySelector('[role="dialog"] .markdown-content').textContent)`), false, 'Dialogue display must not expose capture bookkeeping.');
     await click('[role="dialog"] button[title="Close"]', 'close conversation preview');
 
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', ownerDialoguePath))}))`, 'real clarification in Recent');
+    await click(row('data-recent-path', ownerDialoguePath), 'real clarification preview');
+    await wait(`document.querySelector('[role="dialog"] .markdown-content')?.textContent.includes('OwnerReplyNeedle')`, 'human answer envelope in Recent preview');
+    assert.equal(await js(`/ReferenceServiceNeedle|MaintenanceServiceNeedle|PairedServiceNeedle/.test(document.querySelector('[role="dialog"] .markdown-content').textContent)`), false, 'Recent preview must use shared cross-file classification.');
+    await click('[role="dialog"] button[title="Close"]', 'close real clarification preview');
+    for (const query of ['ReferenceServiceNeedle', 'MaintenanceServiceNeedle', 'PairedServiceNeedle']) {
+      await search(query);
+      await wait(`document.querySelector('main').innerText.includes(${JSON.stringify(`0 results for "${query}"`)}) && !document.querySelector('[data-search-path]')`, `Recent excludes ${query}`);
+    }
+
     await search('SurfaceNeedle');
     await wait(`document.querySelector('main').innerText.includes('1 result for "SurfaceNeedle"') && document.querySelector('main').innerText.includes('SurfaceNeedle')`, 'ordinary user search result');
     assert.equal(await js(`document.querySelector('main').innerText.includes('ServiceNeedle')`), false);
@@ -127,12 +150,17 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     assert.equal(await js(`Array.from(document.querySelectorAll('input[data-vault-search]')).every(input => input.value === '')`), true, 'Changing tabs must clear the previous search.');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', userPath))}))`, 'custom-folder memory in Memory');
     for (const file of serviceSources.keys()) assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', file))}))`), false, `Service file leaked into Memory: ${file}`);
-    for (const query of ['ServiceNeedle', 'sample.png', 'ExportOnlyNeedle']) {
+    for (const query of ['ServiceNeedle', 'ReferenceServiceNeedle', 'MaintenanceServiceNeedle', 'PairedServiceNeedle', 'sample.png', 'ExportOnlyNeedle']) {
       await search(query);
       await wait(`document.querySelector('main').innerText.includes(${JSON.stringify(`0 results for "${query}"`)}) && !document.querySelector('[data-search-path]')`, `Memory search excludes ${query}`);
     }
     await search('');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', userPath))}))`, 'Memory collection restored after search');
+    await click(row('data-material-path', ownerDialoguePath), 'real clarification in Memory');
+    await wait(`document.querySelector('main .markdown-content')?.textContent.includes('OwnerReplyNeedle') && document.querySelector('main .markdown-content')?.textContent.includes('OwnerAnswerNeedle')`, 'real dialogue in Memory preview');
+    assert.equal(await js(`/ReferenceServiceNeedle|PairedServiceNeedle/.test(document.querySelector('main .markdown-content').textContent)`), false, 'Memory preview excludes reference and paired service messages.');
+    await click('button[title="Close memory"]', 'close real dialogue in Memory');
+    console.log('DESKTOP_SHARED_CLASSIFICATION_OK: Recent/Memory lists, searches and previews hide service envelopes and cross-file paired replies, preserve human answer envelopes/same-turn dialogue, and leave raw bytes unchanged.');
     await click(row('data-material-path', userPath), 'Unicode user-memory row');
     await wait(`document.querySelector('.markdown-content')?.textContent.includes('SurfaceNeedle')`, 'memory opened through the rendered Memory row');
     assert.equal(await js(`(() => { const summary = Array.from(document.querySelectorAll('main summary')).find(summary => summary.textContent.trim() === 'File details'); return !!summary && !summary.parentElement.open; })()`), true, 'The source path belongs in a closed File details disclosure.');
@@ -198,8 +226,9 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     await search('sample.png');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-search-path', imagePath))}))`, 'Files search includes binary filenames');
     await search('ServiceNeedle');
-    await wait(`document.querySelector('main').innerText.includes('${serviceSources.size} results for "ServiceNeedle"')`, 'Files search includes technical content globally');
+    await wait(`document.querySelector('main').innerText.includes('${serviceSources.size + 1} results for "ServiceNeedle"')`, 'Files search includes technical content globally');
     for (const file of serviceSources.keys()) assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-search-path', file))}))`), true, `Global Files search omitted ${file}`);
+    assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-search-path', ownerDialoguePath))}))`), true, 'Files retains service text inside a mixed original too.');
     await search('shared-result.md');
     await wait(`document.querySelector('main').innerText.includes('2 results for "shared-result.md"')`, 'same-named files in different folders');
     for (const file of duplicatePaths) assert.equal(await js(`document.querySelector(${JSON.stringify(row('data-search-path', file))})?.innerText.includes(${JSON.stringify(file)})`), true, `Duplicate filename must show its path: ${file}`);

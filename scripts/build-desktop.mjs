@@ -94,6 +94,13 @@ if (process.platform !== 'darwin' || process.arch !== 'arm64') throw Error('Buil
 
 const pin = JSON.parse(await readFile(path.join(root, 'desktop', 'vault-dependency.json'), 'utf8'));
 if (!pin.ref) throw Error('desktop/vault-dependency.json must pin a ref.');
+// UI presentation and the MCP runtime must ship the same classifier revision.
+const uiManifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+const uiLock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'utf8'));
+if (!uiManifest.dependencies?.['personal-vault']?.endsWith(`#${pin.ref}`)
+  || !uiLock.packages?.['node_modules/personal-vault']?.resolved?.endsWith(`#${pin.ref}`)) {
+  throw Error('The UI shared conversation parser and desktop Vault runtime must pin the same Core commit.');
+}
 
 const hasCheckout = spawnSync('git', ['-C', vaultCheckout, 'rev-parse', 'HEAD']).status === 0;
 if (hasCheckout) {
@@ -114,6 +121,11 @@ if (hasCheckout) {
       'npm installs the pinned commit, not your working tree, so those changes would not be in the app.',
       'Commit them, or set PERSONAL_VAULT_ALLOW_DIRTY=1 if you are certain they are irrelevant.',
     ].join('\n'));
+  }
+  for (const relative of ['integrations/codex/transcript.mjs', 'integrations/codex/capture.mjs']) {
+    if (await sha256(path.join(root, 'node_modules/personal-vault', relative)) !== await sha256(path.join(vaultCheckout, relative))) {
+      throw Error(`The installed UI conversation parser differs from the pinned Core source: ${relative}`);
+    }
   }
 }
 

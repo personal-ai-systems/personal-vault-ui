@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { FileText, Files, LoaderCircle, RefreshCw, Upload } from 'lucide-react';
 import FileBrowser from './FileBrowser';
-import { emptyState } from '@/lib/content-view.mjs';
+import { emptyState } from '@/lib/collection-state.mjs';
 
 interface Material {
   path: string; relativePath: string; name: string; title?: string; mtime: number; size: number;

@@ -1,7 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import matter from './frontmatter';
-import { conversationPresentation } from './conversation-view.mjs';
+import { conversationDocument } from './conversation-view.mjs';
 
 export async function vault(operation: string, args: Record<string, unknown> = {}) {
   const client = new Client({ name: 'personal-vault-ui', version: '0.1.0' });
@@ -14,16 +14,19 @@ export async function vault(operation: string, args: Record<string, unknown> = {
     return result.structuredContent as any;
   } finally { await client.close(); }
 }
-export async function document(file: string) {
+export async function rawDocument(file: string) {
   const result = await vault('read', { path: file });
   const parsed = matter(result.content);
-  const view = conversationPresentation(result.content);
   return { path: file, fullPath: file, frontmatter: parsed.data, content: parsed.content, rawContent: result.content,
-    displayContent: view?.content, conversationTitle: view?.title, conversationPreview: view?.preview,
     // Non-null when the file's metadata is not valid YAML. The caller shows
     // rawContent and a warning instead of failing the request.
     metadataError: parsed.metadataError,
     stats: { size: result.sizeBytes, mtime: Date.parse(result.modifiedAt), ctime: Date.parse(result.modifiedAt) } };
+}
+
+export async function document(file: string) {
+  const { document, view } = await conversationDocument(file, rawDocument);
+  return { ...document, displayContent: view?.content, conversationTitle: view?.title, conversationPreview: view?.preview };
 }
 
 /**
