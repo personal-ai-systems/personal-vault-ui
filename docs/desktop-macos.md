@@ -4,6 +4,34 @@ Status: **public early preview**, not a production release. Vault and UI source
 repositories are public. New archives require tests and separate publication;
 local preparation does not update an existing GitHub download.
 
+## Preview.12 security and installer update — 10 December 2026
+
+Next.js is pinned to 16.4.6, including the November security fixes; compatible
+dependency updates address cross-spawn and Hono advisories. The production
+dependency audit is clean. The separate build-tool audit still has 12 findings;
+see [the dated security status](security-status.md) for scope and limits.
+
+This preview also includes the attachment-location UI from preview.11 and the
+earlier conversation browsing, shared service classification, expanded reader
+and authenticated local Codex connection. Original Vault files are not migrated.
+The DMG/ZIP, full packaged acceptance and local installation are separate gates.
+This remains an ad-hoc-signed Apple Silicon preview, without notarization or an
+automatic updater. Use the [current install/upgrade checklist](testing-preview.md).
+
+## Preview.11 attachment locations — 10 December 2026
+
+The local candidate removes the attachment-filename banner from Recent while
+retaining genuine incomplete-list warnings. Files offers a collapsed Attachment
+folders list, loaded on demand, with exact relative paths and Open in Files
+navigation. A differently named memory is not proof of lost data.
+
+Preview Open folder actions reveal the selected file in its containing Finder
+folder. Root actions still open the Vault. Desktop validation rejects absolute,
+traversing, missing and symlink paths; files are never opened as executables.
+All source/packaged tests use temporary folders. Build, installation and native
+acceptance are recorded separately; this does not publish a release or migrate
+any Vault files.
+
 ## Preview.10 expanded reading — 10 December 2026
 
 Files and Memory now offer double-click and an Expand preview button for a large in-app reader. Expansion reuses the preview content/editor, preserving drafts and scroll state; Escape returns to preview and restores focus. Long dialogue scrolls independently, narrow windows remain supported, and projected daily chats remain read-only. Core/runtime pin and original Vault data are unchanged.

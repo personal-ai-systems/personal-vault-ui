@@ -76,7 +76,8 @@ assert.ok(files.some((item) => item.path === 'structured/work/user-data.json'), 
 assert.deepEqual(new Set(exports.map((item) => item.path)), new Set(['exports/report.pdf', 'exports/2026-08-12-published.md', 'output/movie.mp4']));
 assert.deepEqual(scan.ownedAssetFolders, ['raw/2026-09-01-capture.assets']);
 assert.deepEqual(scan.orphanAssetFolders, ['raw/orphan.assets']);
-assert.match(scan.listingWarning, /no matching memory file/);
+assert.equal(scan.listingWarning, null, 'attachment filename diagnostics must not become an ordinary warning');
+assert.deepEqual(scan.warnings, []);
 assert.equal(scan.incomplete, false);
 assert.ok(!visited.includes('raw/2026-09-01-capture.assets'));
 assert.ok(!visited.includes('archive'));
@@ -85,6 +86,7 @@ assert.throws(() => selectMaterials(scan.items, 'anything'), /Choose Memory/);
 
 const recent = await recentFiles(list, 50, { ordinary: true });
 assert.equal(recent.total, notes.length);
+assert.equal(recent.listingWarning, null, 'Recent stays quiet while orphan attachment files remain accessible');
 assert.deepEqual(new Set(recent.items.map((item) => item.path)), new Set(notes.map((item) => item.path)));
 assert.ok(!recent.items.some((item) => isExportPath(item.path)));
 // Preserve newest-modified Recent order; date groups are not a new sort rule.

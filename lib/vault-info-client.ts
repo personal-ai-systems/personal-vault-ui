@@ -42,11 +42,11 @@ export function useVaultActions() {
   const [busy, setBusy] = useState<'reveal' | 'choose' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const run = useCallback(async (action: 'reveal' | 'choose') => {
+  const run = useCallback(async (action: 'reveal' | 'choose', relativePath?: string) => {
     setBusy(action);
     setMessage(null);
     try {
-      const data = await request('POST', { action });
+      const data = await request('POST', { action, ...(relativePath !== undefined ? { path: relativePath } : {}) });
       if (!data.ok) setMessage(data.reason || 'That action is only available in the Personal Vault app.');
       return data.ok as boolean;
     } catch (err) {

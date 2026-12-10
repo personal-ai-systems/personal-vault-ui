@@ -29,7 +29,7 @@ Personal Vault does not bundle model subscriptions or automatically connect ever
 
 ## Try the early preview
 
-**[Download preview.3 for Mac — Apple Silicon (.dmg)](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.3/Personal.Vault-0.2.1-preview.3-arm64.dmg)**
+**[Download preview.12 for Mac — Apple Silicon (.dmg)](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.12/Personal.Vault-0.2.1-preview.12-arm64.dmg)**
 
 For Macs with an Apple M-series chip. Intel Macs and Windows are not supported by this build.
 
@@ -37,7 +37,7 @@ For Macs with an Apple M-series chip. Intel Macs and Windows are not supported b
 2. Open the app. This preview is ad-hoc signed but is not Developer ID signed or notarized: macOS may block it. If you choose to proceed, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. A new preview build may require this approval again. Do not disable macOS security globally.
 3. Create a new Vault or open an existing folder. Personal Vault does not move or import anything automatically.
 4. To bring your ChatGPT history with you, choose **1. Import OpenAI data** and select the ZIP downloaded from **ChatGPT → Settings → Data controls → Export data**. Each conversation becomes a readable `.md` file under `raw/year/month`.
-5. Or create a note, attach a file, search for it, and try archiving and restoring it.
+5. Or choose **Add to memory**, save a test note, attach a file and search for it. Delete the test note and restore it from **Recently Deleted**.
 
 The OpenAI import is also available later under **Settings → Import OpenAI data**. Re-importing the same export skips conversations already in the Vault. The current importer converts conversation text; files and images referenced inside conversations remain in the original export. See [OpenAI's data export guide](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) for how to request the ZIP.
 
@@ -45,7 +45,7 @@ This is an early test version, with rough edges. Start with copies of files you 
 
 **[Report a problem or suggest an improvement](https://github.com/personal-ai-systems/personal-vault-ui/issues)** — tell us what you tried, what happened, and your macOS version. Please leave private notes and personal information out of reports and screenshots.
 
-[Release notes and ZIP download](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.3) · [First-time testing guide](docs/testing-preview.md)
+[Release notes and ZIP download](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.12) · [First-time testing guide](docs/testing-preview.md)
 
 Importing does not automatically connect ChatGPT to your folder or change its built-in memory. To ask about an imported conversation immediately, attach its Markdown file to a ChatGPT conversation. Automatic Vault search needs a separately configured MCP connection; the desktop app alone does not provide remote ChatGPT access.
 

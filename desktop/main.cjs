@@ -6,7 +6,9 @@ const net = require('node:net');
 const { pathToFileURL } = require('node:url');
 const { randomBytes } = require('node:crypto');
 const { publishConnection, removeConnection, codexCommand } = require('./mcp-connection.cjs');
+const { resolveRevealTarget } = require('./reveal-location.cjs');
 let window, children = [], quitting = false, vaultRoot;
+const smokeRevealRequests = [];
 let connectionFile;
 const token = randomBytes(32).toString('hex');
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -161,11 +163,19 @@ async function switchVault() {
   app.relaunch();
   app.quit();
 }
-// Opens the folder the app selected in Finder. The renderer cannot name a path.
-async function revealVault() {
+// File requests reveal the actual selected item in its containing folder. Root
+// actions still open the selected Vault; no outside/symlink target is accepted.
+async function revealVault(relativePath = '') {
   if (!vaultRoot) return;
-  const error = await shell.openPath(vaultRoot);
-  if (error) console.error('Could not open the Vault folder:', error);
+  try {
+    const target = await resolveRevealTarget(vaultRoot, relativePath);
+    if (process.env.PV_DESKTOP_SMOKE_ROOT) { smokeRevealRequests.push({ relativePath, target }); return; }
+    if (relativePath) shell.showItemInFolder(target);
+    else {
+      const error = await shell.openPath(target);
+      if (error) throw new Error('The Vault folder could not be opened.');
+    }
+  } catch (error) { dialog.showErrorBox('Could not open folder', error.message); }
 }
 
 function runOpenAIImporter(script, inputPath, root) {
@@ -229,11 +239,11 @@ ipcMain.handle('vault:import-openai', (event) => {
   if (!window || event.sender !== window.webContents) return { ok: false, error: 'Import request was refused.' };
   return importOpenAI();
 });
-// The bundled web server asks for these through POST /api/vault-info. It never
-// sends a path: the main process only ever reveals or opens the folder it owns.
+// The bundled web server asks through its authenticated POST endpoint. Relative
+// reveal targets are checked in this process against the selected Vault.
 async function onWebServerMessage(message) {
   if (!message || typeof message !== 'object') return;
-  if (message.type === 'vault:reveal') { await revealVault(); return; }
+  if (message.type === 'vault:reveal') { await revealVault(message.path); return; }
   if (message.type === 'vault:choose') { await switchVault(); return; }
 }
 
@@ -362,7 +372,7 @@ async function boot() {
       const screenshot=await window.webContents.capturePage();
       await fs.writeFile(process.env.PV_DESKTOP_SMOKE_SCREENSHOT,screenshot.toPNG());
     }
-    await require('./qa-smoke.cjs')(window, { root, invoke, uiURL, backendURL, token, resources });
+    await require('./qa-smoke.cjs')(window, { root, invoke, uiURL, backendURL, token, resources, smokeRevealRequests });
     console.log('DESKTOP_OPENAI_IMPORT_OK: first onboarding action and native bridge are available');
     console.log(`DESKTOP_NEW_NOTE_OK: dialog width ${newNoteDialog.width}px`);
     console.log('DESKTOP_SMOKE_OK: packaged window, visible Add to memory dialog, UI -> MCP -> files, create/update/attach/search/archive/restore, auth, vault info');app.quit();

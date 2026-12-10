@@ -9,10 +9,12 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const { action } = await request.json().catch(() => ({ action: null }));
+  const { action, path } = await request.json().catch(() => ({ action: null }));
   if (action === 'reveal') {
-    // The main process reveals the folder it selected; no path crosses this API.
-    const ok = desktopRequest({ type: 'vault:reveal' });
+    if (path !== undefined && typeof path !== 'string') return Response.json({ error: 'Choose a relative Vault path.' }, { status: 400 });
+    // The desktop process validates containment and every path component before
+    // revealing a selected item. An omitted path retains the root-folder action.
+    const ok = desktopRequest({ type: 'vault:reveal', path: path ?? '' });
     return Response.json({ ok, reason: ok ? null : 'Desktop actions are only available in the Personal Vault app.' });
   }
   if (action === 'choose') {

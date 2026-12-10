@@ -108,3 +108,17 @@ is retained across expansion/collapse; preserve drafts, source/classification
 semantics and independent scrolling. Escape collapses to the existing preview;
 keyboard focus stays inside the dialog and returns to its opener afterward.
 Daily conversation projections remain read-only in both sizes.
+
+## Attachment locations — 10 December 2026
+
+Recent must not warn merely because an `.assets` folder has no exactly
+same-named Markdown sibling. Keep real incomplete-list/error messages. Files
+provides an optional collapsed Attachment folders disclosure with relative
+paths and Open in Files navigation, loaded only on demand. This never moves,
+renames, repairs or deletes saved material.
+
+Preview Open folder actions pass the selected file's relative path through the
+authenticated desktop endpoint. The main process checks the selected Vault and
+rejects traversal, absolute paths and symlink components, then asks the system
+file manager to reveal the exact item. Root-only actions keep their root target.
+Include rendered navigation/IPC checks and temporary containment fixtures.

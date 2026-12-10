@@ -653,6 +653,49 @@ The owner requested removing Archive from the UI. Normal navigation is Recent, M
 
 Root listing/tree presentation omits empty legacy archive/attachments branches after a bounded generic listing. Populated, incomplete or unreadable branches remain visible. Other folders, direct paths and recursive/global search are unchanged. This presentation never moves or deletes user files. Source and packaged regressions verify both empty and populated cases, retained bytes, removal of Archive controls and legacy recovery. Packaging/install evidence is saved separately; this does not publish an installer release.
 
+## 10 December 2026 — actionable attachment locations
+
+Implemented and installed locally in preview.11: attachment folders without an exactly same-named
+Markdown sibling no longer produce an ordinary Recent/Memory warning. Keep
+genuine capped-list and read failures. Files owns a collapsed, on-demand list
+of those relative paths with Open in Files buttons. Navigation selects the
+actual folder through the existing original-file browser; no association is
+guessed and no file is changed.
+
+Open folder in a preview now passes the selected file's relative path through
+the authenticated web/desktop channel. The desktop process resolves it inside
+the selected root, rejecting absolute/traversing/missing/symlink targets, and
+uses the system reveal action for the exact item. The global Vault-folder
+action retains its root target. Regression coverage includes differently named
+memories, Unicode/spaces/# paths, the rendered unsupported-file action through
+desktop IPC, source bytes, and path containment. Build/install/native evidence
+belongs to the private upgrade checkpoint; no release publication is implied.
+
+Full source, bridge, production packaging and packaged rendered-window/signature
+checks passed. The regression also preserves Daily conversations mode after
+opening an attachment folder. Actual installed-app acceptance verified quiet
+Recent, collapsed disclosure, exact-folder navigation and Finder selecting the
+chosen nested log in its containing folder. Candidate/installed bytes and
+settings matched; the existing attachment-byte snapshot was unchanged. Source
+edits remain local and uncommitted. The pre-existing Next.js security advisory
+is unresolved; ordinary build retry did not disable the check or remediate it.
+
+## 10 December 2026 — preview.12 security and installer refresh
+
+Preview.12 supersedes the earlier Next.js warning: Next.js is now pinned to
+16.4.6, with compatible lockfile updates for cross-spawn and Hono. Production
+audits for the UI and the staged MCP runtime report zero known vulnerabilities.
+The full development audit retains 12 build-tool findings; do not describe it
+as clean. See `security-status.md` and `release-notes-preview12.md`.
+
+After a clean lockfile installation, source tests, MCP bridge, pinned Core
+tests, production build/typecheck, complete packaged rendered-window acceptance
+and post-launch signature checks passed. DMG checksum and ZIP integrity checks
+passed. The build no longer reports the old Next.js warning. The original
+attachment-location and expanded-reader regressions remain included. Release
+publication, downloaded-asset verification and installation are tracked as
+separate operations in the private execution receipt.
+
 ## 10 December 2026 — restore expanded reading in Files and Memory
 
 Preview.10 adds double-click and a labelled diagonal-arrow control to the shared FileBrowser preview used by Files and Memory. The same panel expands over the application viewport, retaining content, scroll element and unsaved editor state. Escape/collapse returns to preview, with trapped/restored keyboard focus. The content area has an explicit shrinking scroll region; daily source-linked conversations retain read-only semantics and shared classification. Recent/search keep their existing large preview. No storage or file-operation change is included. Packaged regression evidence and local installation are verified separately.

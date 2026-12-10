@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-module.exports = async (window, { root, invoke, uiURL, backendURL, token, resources }) => {
+module.exports = async (window, { root, invoke, uiURL, backendURL, token, resources, smokeRevealRequests }) => {
   const packagePaths = { paths: [path.join(resources, 'vault')] };
   const { Client } = require(require.resolve('@modelcontextprotocol/sdk/client/index.js', packagePaths));
   const { StreamableHTTPClientTransport } = require(require.resolve('@modelcontextprotocol/sdk/client/streamableHttp.js', packagePaths));
@@ -189,6 +189,6 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   await js(`window.dispatchEvent(new CustomEvent('vault:open-note',{detail:${JSON.stringify(createdPath)}}))`);
   await wait(`Boolean(document.querySelector('.markdown-content img')?.naturalWidth)`, 'final memory preview');
   if (process.env.PV_DESKTOP_QA_SCREENSHOT) await fs.writeFile(process.env.PV_DESKTOP_QA_SCREENSHOT, (await window.webContents.capturePage()).toPNG());
-  await require('./simple-ui-qa.cjs')(window, { root, invoke, uiURL, token });
+  await require('./simple-ui-qa.cjs')(window, { root, invoke, uiURL, token, smokeRevealRequests });
   console.log('DESKTOP_QA_OK: rendered controls — newest-first list/tree, linked memory, create during search, duplicate refusal, edit/save, image attachment, legacy archive recovery through Files, Recent/Settings, original Markdown download, copy payload (clipboard stub); independent MCP read, protected binary preview and rejected foreign Origin.');
 };

@@ -1,4 +1,4 @@
-# Try Personal Vault preview.3
+# Try Personal Vault preview.12
 
 Personal Vault keeps your conversations and notes as ordinary files you own. You can read them without AI, or share selected context with an AI without starting from scratch. Importing your history is not training a model and does not automatically change ChatGPT's memory.
 
@@ -7,11 +7,11 @@ This installer is for Apple Silicon Macs (M1/M2/M3 and later), not Intel Macs or
 ## Install
 
 1. Save any open notes and quit the old Personal Vault app.
-2. Download [Personal Vault 0.2.1-preview.3 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.3/Personal.Vault-0.2.1-preview.3-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.3/Personal.Vault-0.2.1-preview.3-arm64-mac.zip) is also available.
+2. Download [Personal Vault 0.2.1-preview.12 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.12/Personal.Vault-0.2.1-preview.12-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.12/Personal.Vault-0.2.1-preview.12-arm64-mac.zip) is also available.
 3. Open the DMG and drag Personal Vault into Applications. Choose **Replace** if asked. **Do not delete the old app first or choose Keep Both.** Replacing the app does not migrate or delete your separate Vault folder. Do not use an app-cleaning utility or remove Library settings during an ordinary upgrade.
 4. Open Personal Vault from Applications, not an older Chrome shortcut named Personal Vault.
 5. This preview is ad-hoc signed, not Apple-notarized. macOS may block it again even if you approved an older build. After attempting to open it, use System Settings → Privacy & Security → Open Anyway only if you trust this download. Do not disable Gatekeeper or your Mac's security globally. If there is no safe approval option, stop and send the exact message.
-6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.3**.
+6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.12**.
 7. On first launch, create a new Vault and choose a test location. If the app remembers an existing folder, that is expected: use Personal Vault → Open another Vault… → Create a new Vault. Check the full folder path in the sidebar before testing.
 
 ## Upgrade an existing installation
@@ -33,11 +33,12 @@ quarantine as an update mechanism.
 
 ### Local Codex is the primary connection scenario
 
-The tester's client is local Codex. The prepared **Connect Codex…** menu connects
+The tester's client is local Codex. The **Connect Codex…** menu connects
 it to the app-owned server; it does not need a public endpoint or web tunnel.
 Follow [the Codex and upgrade guide](../../personal-vault/docs/connecting-ai-clients.md).
-Its connection menu is not yet in the published preview.3 installer. The ChatGPT
-web section below is optional and is not a prerequisite for local Codex.
+Its connection menu supplies a registration command; run it in Codex's supported
+configuration workflow and start a new chat. The ChatGPT web section below is
+optional and is not a prerequisite for local Codex.
 
 ## The first ten checks
 
@@ -48,13 +49,13 @@ writing system where possible; no particular language is required.
 
 | Check | What to do | Expected result |
 | --- | --- | --- |
-| 1. Your folder | Open the Vault location menu in the sidebar and choose Show in Finder. | Finder opens the exact folder shown in the app. Your notes are not hidden inside the application. |
-| 2. Any language | Choose New note. Use your test title as the filename, with a `.md` extension, and enter your test sentence. Save. | The note opens, a readable `.md` file exists in Finder, and the exact original characters, punctuation and emoji stay intact. |
+| 1. Your folder | In Files, open a file and choose Open folder, or use the app's Open Vault folder command. | The file action opens its containing Finder folder and selects the file. The global command opens the selected Vault root. Your notes are not hidden inside the application. |
+| 2. Any language | Choose Add to memory. Use your test title as the filename, with a `.md` extension, and enter your test sentence. Save. | The memory opens, a readable `.md` file exists in Finder, and the exact original characters, punctuation and emoji stay intact. |
 | 3. Latest first | Create a second note. Then edit and save the first one. Open Recent and the containing folder. | The most recently modified note is above the older note. No scrolling to the bottom is needed. |
 | 4. Find it | Search for a distinctive phrase from your saved test sentence, then open the result. | The correct note and its full content appear. Clear the search to return to browsing. |
 | 5. Save safely | Try creating another note with the same filename in the same folder. | The app refuses to replace the existing note. Its original content remains. |
 | 6. Attachment | Open the first note, attach a disposable picture, and inspect its folder in Finder. | The image appears in the note; a visible sibling `.assets` folder holds the attachment. |
-| 7. Archive and restore | Archive that note, open Archive, and restore it. | The note leaves its original folder, is visible in Archive, then returns with its picture and working link. |
+| 7. Delete and restore | Delete that test memory, open Recently Deleted, and restore it. | The memory leaves its original folder, remains recoverable in Recently Deleted, then returns with its picture and working link. |
 | 8. Reopen | Quit and reopen Personal Vault. | The same selected folder, saved notes and attachment remain. Settings contains import controls, not a version or local server address. |
 | 9. Import history | If your ChatGPT account offers Export data, request the ZIP from Settings → Data controls. In the test Vault choose Import OpenAI data and select it. | Conversations become `.md` files in `raw/year/month`. Open a familiar conversation and search for a distinctive phrase. Export availability depends on your account/workspace. |
 | 10. Repeat import | Select that same export again. | Previously imported conversations are skipped, not duplicated or overwritten. |
@@ -100,7 +101,7 @@ Expected: the answer agrees with the file you can inspect yourself. ChatGPT only
 
 For the prepared local Codex connection update, see the sibling Vault repository's
 [client connection guide](../../personal-vault/docs/connecting-ai-clients.md).
-Published preview.3 does not yet contain its Connect Codex menu or token fix.
+Preview.12 includes the Connect Codex menu and authenticated local connection.
 
 **Not connected automatically in this preview.** The bundled server is local to the Mac. A local compatible client can be configured separately. ChatGPT on the web needs a reachable server or a separately configured Secure MCP Tunnel, with access limited to **your** selected folder. Do not paste `localhost` into ChatGPT and expect it to reach your Mac. Never use another person's Vault endpoint or expose an unauthenticated server to the internet.
 

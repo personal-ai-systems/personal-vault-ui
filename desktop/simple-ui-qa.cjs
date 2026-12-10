@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 
-module.exports = async (window, { root, invoke, uiURL, token }) => {
+module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequests }) => {
   assert.ok(process.env.PV_DESKTOP_SMOKE_ROOT, 'Simple UI QA requires the isolated desktop smoke harness.');
   const realRoot = await fs.realpath(root);
   const smokeRoot = await fs.realpath(process.env.PV_DESKTOP_SMOKE_ROOT);
@@ -105,6 +105,12 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
   for (const directory of ['exports', 'output']) await fs.mkdir(path.join(realRoot, directory), { recursive: true });
   await fs.writeFile(path.join(realRoot, imagePath), png, { flag: 'wx' });
   await fs.writeFile(path.join(realRoot, pdfPath), pdf, { flag: 'wx' });
+  const orphanFolder = 'review/Inbox # Тест.assets';
+  const orphanFile = `${orphanFolder}/nested/ngrok.out.log`;
+  const orphanBytes = Buffer.from('unsupported-file fixture; do not change\n');
+  await fs.mkdir(path.dirname(path.join(realRoot, orphanFile)), { recursive: true });
+  await fs.writeFile(path.join(realRoot, orphanFile), orphanBytes, { flag: 'wx' });
+  await invoke('create', { path: 'review/Inbox # Тест-agent.md', content: '# A differently named memory\n' });
 
   const deletePath = 'notes/2026-10-30-simple-ui-delete.md';
   const assetPath = deletePath.replace(/\.md$/, '.assets/kept.png');
@@ -112,7 +118,7 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
   await invoke('create', { path: deletePath, content: deleteSource });
   await invoke('attach', { markdownPath: deletePath, name: 'kept.png', dataBase64: pngBase64 });
   const unchanged = new Map();
-  for (const file of [...serviceSources.keys(), ...previewSources.keys(), ...duplicatePaths, exportMemoryPath, userPath, conversationPath, ownerDialoguePath, readerPath, imagePath, pdfPath]) unchanged.set(file, await fs.readFile(path.join(realRoot, file)));
+  for (const file of [...serviceSources.keys(), ...previewSources.keys(), ...duplicatePaths, exportMemoryPath, userPath, conversationPath, ownerDialoguePath, readerPath, imagePath, pdfPath, orphanFile]) unchanged.set(file, await fs.readFile(path.join(realRoot, file)));
   const recentScopeFixtures = [];
   await fs.mkdir(path.join(realRoot, 'archive/2026-09-19/tmp'), { recursive: true });
   await fs.mkdir(path.join(realRoot, 'attachments/empty'), { recursive: true });
@@ -124,6 +130,8 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     await searchLabel('Search in Recent');
     assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Archive"]'))`), false, 'Archive must stay out of navigation.');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', userPath))}))`, 'custom-folder user memory in Recent');
+    assert.equal(await js(`document.querySelector('main').innerText.includes('no matching memory file')`), false, 'Attachment filename diagnostics must not become a Recent banner.');
+    assert.equal(await js(`Boolean(document.querySelector('main [data-attachment-folders]'))`), false, 'Attachment diagnostics belong only in Files.');
     assert.equal(await js(`Boolean(document.querySelector('aside [data-vault-folder], aside button[aria-label^="Expand "]'))`), false, 'Normal navigation must not expose the original folder tree.');
     assert.equal(await js(`/(?:AGENTS\.md|technical\.md|indexes|^logs$)/m.test(document.querySelector('aside').innerText)`), false, 'Normal navigation must not show service folders/files.');
     for (const file of serviceSources.keys()) assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', file))}))`), false, `Service file leaked into Recent: ${file}`);
@@ -198,6 +206,25 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     assert.equal(await fs.readFile(path.join(realRoot, 'archive/2026-10-30/legacy.md'), 'utf8'), '# Legacy original retained\n');
     assert.deepEqual(await fs.readFile(path.join(realRoot, 'attachments/legacy.png')), png);
     console.log('DESKTOP_NAVIGATION_CLEANUP_OK: no Archive navigation/action; empty legacy roots omitted, populated originals and recovery preserved.');
+    await wait(`Boolean(document.querySelector('[data-attachment-folders] summary'))`, 'Files attachment disclosure');
+    assert.equal(await js(`document.querySelector('[data-attachment-folders]').open`), false, 'Attachment details start collapsed.');
+    await click('[data-attachment-folders] summary', 'attachment-folder disclosure');
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-attachment-folder', orphanFolder))}))`, 'specific folder path in the disclosure');
+    await click(`${row('data-attachment-folder', orphanFolder)} button`, 'Open in Files for the selected folder');
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-vault-folder', orphanFolder + '/nested'))}))`, 'Open in Files navigates to the exact attachment folder');
+    assert.equal(await js(`document.querySelector('[data-attachment-folders]').open`), false, 'Opening the folder closes the optional disclosure.');
+    await click(row('data-vault-folder', orphanFolder + '/nested'), 'nested attachment folder');
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-vault-file', orphanFile))}))`, 'nested unsupported file');
+    await click(row('data-vault-file', orphanFile), 'unsupported log preview');
+    await wait(`document.querySelector('[data-file-preview]')?.textContent.includes('Open it with your usual app.')`, 'unsupported-file folder action');
+    const revealsBefore = smokeRevealRequests.length;
+    await clickButton('Open folder', '[data-file-preview]');
+    for (let attempt = 0; attempt < 100 && smokeRevealRequests.length === revealsBefore; attempt++) await pause();
+    assert.deepEqual(smokeRevealRequests.at(-1), { relativePath: orphanFile, target: path.join(realRoot, orphanFile) }, 'Rendered Open folder must send the exact file through authenticated API and checked desktop IPC, not the Vault root.');
+    assert.deepEqual(await fs.readFile(path.join(realRoot, orphanFile)), orphanBytes);
+    await click('aside button[aria-label="Files"]', 'return to original Files root');
+    await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-vault-file', readerPath))}))`, 'root files after exact-folder navigation');
+    console.log('DESKTOP_ATTACHMENT_LOCATIONS_OK: Recent is quiet; Files disclosure lists exact paths, opens the correct folder and preserves bytes; unsupported-file reveal reaches the checked desktop target.');
     await click(row('data-vault-file', readerPath), 'long file preview');
     await wait(`document.querySelector('[data-file-preview] .markdown-content')?.textContent.includes('ReaderEndNeedle')`, 'long file content');
     await js(`window.__readerScroll = document.querySelector('[data-reader-scroll]'); window.__readerScroll.scrollTop = 100; true`);
@@ -207,6 +234,10 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     assert.equal(await js(`(() => { const r=document.querySelector('[role="dialog"][data-expanded]').getBoundingClientRect(); return r.width > innerWidth*0.85 && r.height > innerHeight*0.85; })()`), true, 'The expanded reader uses the application viewport.');
     const wheelPoint = await js(`(() => { const e=document.querySelector('[data-reader-scroll]');e.scrollTop=0;const r=e.getBoundingClientRect();return {x:Math.round(r.right-30),y:Math.round(r.top+r.height/2)}; })()`);
     window.focus();
+    window.webContents.focus();
+    await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    assert.equal(await js(`document.querySelector('[data-reader-scroll]').contains(document.elementFromPoint(${wheelPoint.x}, ${wheelPoint.y}))`), true, 'Native wheel input must target the visible reader after layout settles.');
+    window.webContents.sendInputEvent({ type: 'mouseMove', ...wheelPoint });
     window.webContents.sendInputEvent({ type: 'mouseWheel', ...wheelPoint, deltaX: 0, deltaY: -500, canScroll: true });
     await wait(`document.querySelector('[data-reader-scroll]').scrollTop > 0`, 'wheel scroll inside expanded reader');
     await js(`(() => { const e=document.querySelector('[data-reader-scroll]');e.scrollTop=e.scrollHeight;return true; })()`);
