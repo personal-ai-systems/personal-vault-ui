@@ -25,6 +25,7 @@ export default function LibraryView({ kind, refreshKey, onChanged, onNewNote, on
   const [selected, setSelected] = useState<Material | null>(null);
   const [previewFolder, setPreviewFolder] = useState('');
   const [openRequest, setOpenRequest] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     const abort = new AbortController(); setLoading(true); setError(null);
     const read = async (collection: string) => {
@@ -38,7 +39,7 @@ export default function LibraryView({ kind, refreshKey, onChanged, onNewNote, on
     }).catch(err => { if (!abort.signal.aborted) setError(err.message); }).finally(() => { if (!abort.signal.aborted) setLoading(false); });
     return () => abort.abort();
   }, [kind, refreshKey]);
-  useEffect(() => { setSelected(null); setOpenRequest(null); setFilter(kind === 'files' ? 'documents' : 'all'); setYear('all'); }, [kind]);
+  useEffect(() => { setSelected(null); setExpanded(false); setOpenRequest(null); setFilter(kind === 'files' ? 'documents' : 'all'); setYear('all'); }, [kind]);
   useEffect(() => {
     if (!initialOpen) return;
     setSelected({ path: initialOpen, relativePath: initialOpen, name: initialOpen.split('/').pop() || initialOpen, size: 0, mtime: Date.now(), type: 'Note', groupYear: null, groupMonth: null });
@@ -58,7 +59,7 @@ export default function LibraryView({ kind, refreshKey, onChanged, onNewNote, on
   for (const file of visible) { const key = file.groupYear && file.groupMonth ? `${file.groupYear}-${file.groupMonth}` : 'unknown'; groups.set(key, [...(groups.get(key) || []), file]); }
   const grouped = [...groups.entries()].sort(([a], [b]) => a === 'unknown' ? 1 : b === 'unknown' ? -1 : b.localeCompare(a));
   const title = kind === 'notes' ? 'Memory' : 'Files';
-  const open = (file: Material) => { setSelected(file); setPreviewFolder(file.relativePath.split('/').slice(0, -1).join('/')); setOpenRequest(file.relativePath); };
+  const open = (file: Material, expand = false) => { setExpanded(expand); setSelected(file); setPreviewFolder(file.relativePath.split('/').slice(0, -1).join('/')); setOpenRequest(file.relativePath); };
   return <div className="flex h-full min-w-0">
     <div className={`${selected ? 'hidden md:flex' : 'flex'} min-w-0 flex-1 flex-col`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
@@ -77,7 +78,7 @@ export default function LibraryView({ kind, refreshKey, onChanged, onNewNote, on
           {grouped.map(([group, items]) => <section key={group} aria-label={group === 'unknown' ? 'Date unknown' : group}>
             <h3 className="sticky top-0 border-b border-border bg-surface px-5 py-3 text-sm font-medium text-on-surface-variant">{group === 'unknown' ? 'Date unknown' : new Date(Number(group.slice(0, 4)), Number(group.slice(5)) - 1, 1).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</h3>
             {items.sort((a, b) => b.mtime - a.mtime).map(file => (
-              <button key={file.relativePath} data-material-path={file.relativePath} onClick={() => open(file)}
+              <button key={file.relativePath} data-material-path={file.relativePath} onClick={() => open(file)} onDoubleClick={event => { event.currentTarget.focus({ preventScroll: true }); open(file, true); }}
                 className={`flex w-full items-center gap-3 border-b border-border px-5 py-4 text-left hover:bg-hover ${selected?.relativePath === file.relativePath ? 'bg-active' : ''}`}>
                 <FileText className="h-5 w-5 shrink-0 text-primary" />
                 <span className="min-w-0 flex-1">
@@ -91,6 +92,6 @@ export default function LibraryView({ kind, refreshKey, onChanged, onNewNote, on
         {importMessage && <p role="status" className="p-4 text-sm text-on-surface-variant">{importMessage}</p>}
       </div>
     </div>
-    {selected && <div className="w-full min-w-0 md:w-[48%] md:border-l border-border"><FileBrowser detailOnly path={previewFolder} onPathChange={setPreviewFolder} openFile={openRequest} onOpenedFile={() => setOpenRequest(null)} onClosePreview={() => setSelected(null)} onNewNote={onNewNote} onImportOpenAI={onImportOpenAI} refreshKey={refreshKey} onChanged={onChanged} /></div>}
+    {selected && <div className="h-full min-h-0 w-full min-w-0 md:w-[48%] md:border-l border-border"><FileBrowser detailOnly expanded={expanded} onExpandedChange={setExpanded} path={previewFolder} onPathChange={setPreviewFolder} openFile={openRequest} onOpenedFile={() => setOpenRequest(null)} onClosePreview={() => { setSelected(null); setExpanded(false); }} onNewNote={onNewNote} onImportOpenAI={onImportOpenAI} refreshKey={refreshKey} onChanged={onChanged} /></div>}
   </div>;
 }

@@ -99,3 +99,12 @@ keep normal browsing. Projected chat rows are read-only and resolve current
 source/message hashes through generic MCP reads. Their relative attachments use
 the original source path. No physical raw migration or duplicate transcript
 archive follows from this presentation. See the shared daily-conversations doc.
+
+## Expanded reading — 10 December 2026
+
+Files and Memory use single-click preview, double-click expanded reading, and
+a labelled diagonal-arrow Expand preview button. The same content/editor DOM
+is retained across expansion/collapse; preserve drafts, source/classification
+semantics and independent scrolling. Escape collapses to the existing preview;
+keyboard focus stays inside the dialog and returns to its opener afterward.
+Daily conversation projections remain read-only in both sizes.

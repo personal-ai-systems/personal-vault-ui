@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, FileText, Folder, FolderOpen, File, FileCode, FileImage, FileArchive, FileVideo, FileAudio, LoaderCircle, Plus, ExternalLink, Upload } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronRight, FileText, Folder, FolderOpen, File, FileCode, FileImage, FileArchive, FileVideo, FileAudio, LoaderCircle, Plus, ExternalLink, Upload, Maximize2, Minimize2 } from 'lucide-react';
 import MarkdownRenderer from './MarkdownRenderer';
 import NoteActions from './NoteActions';
 import { useVaultActions, useVaultInfo } from '@/lib/vault-info-client';
@@ -42,9 +42,11 @@ interface FileBrowserProps {
   onOpenOriginal?: (path: string) => void;
   detailOnly?: boolean;
   onClosePreview?: () => void;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
-export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpenAI, importBusy = false, importMessage, refreshKey = 0, onChanged, openFile, onOpenedFile, presentation = 'original', onPresentationChange, onOpenOriginal, detailOnly = false, onClosePreview }: FileBrowserProps) {
+export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpenAI, importBusy = false, importMessage, refreshKey = 0, onChanged, openFile, onOpenedFile, presentation = 'original', onPresentationChange, onOpenOriginal, detailOnly = false, onClosePreview, expanded, onExpandedChange }: FileBrowserProps) {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [directories, setDirectories] = useState<DirectoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,6 +58,45 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
   const [contentLoading, setContentLoading] = useState(false);
   const [contentError, setContentError] = useState<string | null>(null);
   const [noteMessage, setNoteMessage] = useState<string | null>(null);
+  const [localExpanded, setLocalExpanded] = useState(false);
+  const panelExpanded = expanded ?? localExpanded;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const setPanelExpanded = useCallback((next: boolean, opener?: HTMLElement) => {
+    if (next) returnFocus.current = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setLocalExpanded(next);
+    onExpandedChange?.(next);
+  }, [onExpandedChange]);
+
+  useEffect(() => {
+    if (!panelExpanded || !selectedFile) return;
+    const previous = returnFocus.current ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const panel = panelRef.current;
+    panel?.focus({ preventScroll: true });
+    const keyboard = (event: KeyboardEvent) => {
+      // A later application dialog owns its own keyboard interaction.
+      if (Array.from(document.querySelectorAll('[role="dialog"]')).at(-1) !== panel) return;
+      if (event.key === 'Escape') {
+        event.preventDefault(); event.stopPropagation(); setPanelExpanded(false);
+      } else if (event.key === 'Tab' && panel) {
+        const controls = Array.from(panel.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), summary, [tabindex="0"]'))
+          .filter(element => element.getClientRects().length > 0);
+        const first = controls[0], last = controls.at(-1);
+        if (!first) { event.preventDefault(); panel.focus(); }
+        else if (event.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement as HTMLElement))) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !controls.includes(document.activeElement as HTMLElement))) { event.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', keyboard);
+    return () => {
+      document.removeEventListener('keydown', keyboard);
+      returnFocus.current = null;
+      if (previous?.isConnected && previous.getClientRects().length) previous.focus({ preventScroll: true });
+      else expandButton.current?.focus({ preventScroll: true });
+    };
+  }, [panelExpanded, selectedFile?.relativePath, setPanelExpanded]);
+
   const directoryRequest = useRef<AbortController | null>(null);
   const contentRequest = useRef<AbortController | null>(null);
   const { info } = useVaultInfo();
@@ -150,7 +191,9 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
     setFileContent(null);
   };
 
-  const handleFileClick = (file: FileItem) => {
+  const handleFileClick = (file: FileItem, expand?: boolean, opener?: HTMLElement) => {
+    if (expand !== undefined) setPanelExpanded(expand, opener);
+    if (expand && selectedFile?.relativePath === file.relativePath) return;
     setNoteMessage(null);
     setSelectedFile(file);
     setFileContent(null);
@@ -165,6 +208,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
   };
 
   const handleClosePanel = () => {
+    setPanelExpanded(false);
     contentRequest.current?.abort();
     setSelectedFile(null);
     setFileContent(null);
@@ -268,7 +312,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
   const isEmpty = !loading && !error && directories.length === 0 && files.length === 0 && path === '';
 
   return (
-    <div className="flex h-full min-w-0">
+    <div className="flex h-full min-h-0 min-w-0">
       {!detailOnly && <div className="flex-1 min-w-0 flex flex-col">
         {/* Breadcrumbs */}
         <div className="px-4 py-2 border-b border-border bg-surface-variant/50">
@@ -338,11 +382,12 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
                   data-vault-file={file.relativePath}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleFileClick(file); } }}
+                  onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleFileClick(file, event.key === 'Enter', event.currentTarget); } }}
                   className={`px-4 py-3 hover:bg-hover cursor-pointer transition-colors flex items-center ${
                     selectedFile?.relativePath === file.relativePath ? 'bg-active' : ''
                   }`}
-                  onClick={() => handleFileClick(file)}
+                  onClick={() => handleFileClick(file, false)}
+                  onDoubleClick={event => handleFileClick(file, true, event.currentTarget)}
                 >
                   <div className="mr-3">
                     {getFileIcon(file.name)}
@@ -411,20 +456,32 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
       </div>}
 
       {/* Detail panel: the selected note, with its own contextual actions. */}
-      {selectedFile && (
-        <div className={`${detailOnly ? 'w-full min-w-0' : 'w-[26rem] max-w-[45%] border-l'} border-border bg-surface flex flex-col flex-shrink-0`}>
-          <div className="p-3 border-b border-border flex items-start justify-between gap-2">
+      {selectedFile && <>
+        {panelExpanded && <div key="preview-backdrop" className="fixed inset-0 z-40 bg-black/50" onClick={() => setPanelExpanded(false)} aria-hidden="true" />}
+        <div key="preview-panel" ref={panelRef} data-file-preview={selectedFile.relativePath} data-expanded={panelExpanded ? 'true' : 'false'}
+          role={panelExpanded ? 'dialog' : undefined} aria-modal={panelExpanded || undefined}
+          aria-label={panelExpanded ? `Read ${selectedFile.name}` : undefined} tabIndex={panelExpanded ? -1 : undefined}
+          className={`${panelExpanded ? 'fixed inset-3 sm:inset-6 z-50 rounded-xl border shadow-2xl' : detailOnly ? 'w-full min-w-0' : 'w-[26rem] max-w-[45%] border-l'} min-h-0 border-border bg-surface flex flex-col flex-shrink-0`}>
+          <div className="shrink-0 p-3 border-b border-border flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-on-surface truncate">{detailOnly && typeof fileContent?.frontmatter?.title === 'string' && fileContent.frontmatter.title.trim() ? fileContent.frontmatter.title : selectedFile.name}</h2>
               <details className="mt-1 text-xs text-on-surface-variant"><summary className="cursor-pointer">File details</summary><p className="mt-1 break-all font-mono">{selectedFile.relativePath}</p></details>
               {noteMessage && <p role="status" className="text-[11px] text-primary mt-0.5">{noteMessage}</p>}
             </div>
-            <button onClick={handleClosePanel} className="text-xs text-on-surface-variant hover:text-on-surface px-2 py-1 rounded hover:bg-hover" title="Close memory">
-              Close
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <button ref={expandButton} onClick={event => setPanelExpanded(!panelExpanded, event.currentTarget)}
+                aria-label={panelExpanded ? 'Collapse preview' : 'Expand preview'} title={panelExpanded ? 'Collapse preview' : 'Expand preview'}
+                className="rounded p-2 text-on-surface-variant hover:bg-hover hover:text-on-surface">
+                {panelExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+              <button onClick={handleClosePanel} className="text-xs text-on-surface-variant hover:text-on-surface px-2 py-1 rounded hover:bg-hover" title="Close memory">
+                Close
+              </button>
+            </div>
           </div>
 
-          <div className="flex-1 overflow-auto p-4">
+          <div data-reader-scroll tabIndex={0} aria-label="Memory content" className="min-h-0 flex-1 overflow-auto overscroll-contain p-4 sm:p-6">
+            <div className={panelExpanded ? 'mx-auto w-full max-w-5xl' : undefined}>
             {contentLoading ? (
               <div className="flex items-center gap-2 text-sm text-on-surface-variant">
                 <LoaderCircle className="w-4 h-4 animate-spin" /> Loading memory…
@@ -455,6 +512,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
                 </section>)}
               </div> : <MarkdownRenderer content={(detailOnly ? fileContent.displayContent : undefined) ?? fileContent.content ?? ''} sourcePath={selectedFile.relativePath} />
             ) : null}
+            </div>
           </div>
 
           {fileContent?.conversation && !contentLoading && !contentError && <details className="border-t border-border p-3 text-xs text-on-surface-variant"><summary className="cursor-pointer">Original sources</summary><p className="mt-2">This daily view is read-only. Edit, archive or restore the original file.</p>{fileContent.sourcePaths.map((source: string) => <button key={source} onClick={() => onOpenOriginal?.(source)} className="mt-2 block break-all text-left text-primary underline">{source}</button>)}</details>}
@@ -470,7 +528,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
           )}
           {fileContent?.assetURL && !contentLoading && <section className="flex flex-wrap gap-2 border-t border-border p-3"><button onClick={() => void runDesktopAction('reveal')} className="rounded-lg border border-border px-3 py-2 text-xs">Open folder</button><button onClick={() => void deleteSelectedFile()} className="ml-auto rounded-lg px-3 py-2 text-xs text-red-600">Delete</button></section>}
         </div>
-      )}
+      </>}
     </div>
   );
 }

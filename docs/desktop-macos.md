@@ -4,6 +4,10 @@ Status: **public early preview**, not a production release. Vault and UI source
 repositories are public. New archives require tests and separate publication;
 local preparation does not update an existing GitHub download.
 
+## Preview.10 expanded reading — 10 December 2026
+
+Files and Memory now offer double-click and an Expand preview button for a large in-app reader. Expansion reuses the preview content/editor, preserving drafts and scroll state; Escape returns to preview and restores focus. Long dialogue scrolls independently, narrow windows remain supported, and projected daily chats remain read-only. Core/runtime pin and original Vault data are unchanged.
+
 ## Preview.9 navigation cleanup — 10 December 2026
 
 Version `0.2.1-preview.9` removes the separate Archive screen and active-memory Archive action. Recently Deleted remains recoverable. Existing archives remain readable/restorable through Files; no library/MCP operation is removed. Empty root archive/attachments branches are omitted from the list and sidebar tree; populated or unverified branches stay accessible. The Core runtime/parser pin is unchanged from preview.8. This is presentation only, with no migration or automatic cleanup of any user's files. Build, fixture acceptance and local installation are separate verified gates.

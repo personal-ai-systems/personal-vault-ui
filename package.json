@@ -1,6 +1,6 @@
 {
   "name": "personal-vault-ui",
-  "version": "0.2.1-preview.9",
+  "version": "0.2.1-preview.10",
   "private": true,
   "scripts": {
     "sync:design-system": "node scripts/sync-design-system.mjs",
