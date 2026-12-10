@@ -1,0 +1,11 @@
+{
+  "name": "temp",
+  "version": "0.9.4+pv.1",
+  "private": true,
+  "description": "MIT node-temp0.9.4 compatibility backport using native literal filesystem cleanup for desktop build tools.",
+  "main": "lib/temp.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

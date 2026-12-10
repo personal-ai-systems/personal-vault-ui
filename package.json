@@ -1,11 +1,11 @@
 {
   "name": "personal-vault-ui",
-  "version": "0.2.1-preview.12",
+  "version": "0.2.1-preview.13",
   "private": true,
   "scripts": {
     "sync:design-system": "node scripts/sync-design-system.mjs",
     "test:design-system": "node scripts/test-design-system.mjs",
-    "test": "node scripts/test-ui-rules.mjs && node scripts/test-frontmatter.mjs && node scripts/test-content-views.mjs && node scripts/test-editor-text.mjs && node scripts/test-product-boundary.mjs && node scripts/test-design-system.mjs && node scripts/test-conversation-navigation.mjs && node --test scripts/test-conversation-classification.mjs && node --test scripts/test-root-folders.mjs && node --test scripts/test-reveal-location.cjs",
+    "test": "node scripts/test-ui-rules.mjs && node scripts/test-frontmatter.mjs && node scripts/test-content-views.mjs && node scripts/test-editor-text.mjs && node scripts/test-product-boundary.mjs && node scripts/test-design-system.mjs && node scripts/test-conversation-navigation.mjs && node --test scripts/test-conversation-classification.mjs && node --test scripts/test-root-folders.mjs && node --test scripts/test-reveal-location.cjs && node --test scripts/test-build-toolchain.mjs",
     "test:mcp-bridge": "node scripts/test-mcp-bridge.mjs",
     "dev": "next dev",
     "build": "next build",
@@ -16,7 +16,9 @@
     "desktop:dev": "electron .",
     "test:desktop": "node scripts/test-desktop.mjs",
     "test:onboarding": "bash scripts/smoke-onboarding.sh",
-    "test:security": "npm audit --omit=dev"
+    "test:security": "npm audit",
+    "test:security:production": "npm audit --omit=dev",
+    "test:toolchain": "node --test scripts/test-build-toolchain.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
@@ -48,9 +50,10 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "electron": "^44.4.2",
-    "electron-builder": "^26.15.3",
+    "electron-builder": "26.18.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "temp": "file:vendor/node-temp"
   },
   "main": "desktop/main.cjs",
   "build": {
@@ -133,5 +136,18 @@
     "afterPack": "desktop/after-pack.cjs",
     "afterSign": "desktop/notarize.cjs"
   },
-  "description": "Local-first Personal Vault desktop app"
+  "description": "Local-first Personal Vault desktop app",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "@electron/asar": "4.3.4",
+    "@electron/universal": "3.0.6",
+    "tar": "8.1.7",
+    "glob": "14.0.9",
+    "minimatch@>=7 <11.0.8": "11.0.12"
+  },
+  "workspaces": [
+    "vendor/node-temp"
+  ]
 }

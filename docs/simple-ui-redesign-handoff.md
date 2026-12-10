@@ -696,6 +696,23 @@ attachment-location and expanded-reader regressions remain included. Release
 publication, downloaded-asset verification and installation are tracked as
 separate operations in the private execution receipt.
 
+## 10 December 2026 — preview.13 build-tool remediation
+
+The previous 12 development-tool findings are resolved. The complete npm audit,
+including development dependencies, returns zero after a clean install. Builder
+26.18.1 is retained with explicit patched archive/pattern versions, and a private
+MIT node-temp compatibility workspace removes obsolete cleanup dependencies.
+No audit ignore, forced builder downgrade or post-install source patch is used.
+Node.js 22.12+ is now checked before packaging; end users need no Node install.
+
+Seven regression fixtures pass on Node.js 22.12.0 and 24.15.0. Full source, pinned
+Core, bridge, production build/typecheck, packaged rendered-window acceptance,
+post-launch signature, DMG checksum and ZIP integrity checks passed. Actual
+Windows/universal installer generation is not claimed. UI behavior, Core pin
+and Vault data are unchanged. Publication and local installation are recorded
+separately in the private execution receipt. See `security-status.md` and
+`release-notes-preview13.md` for current public details.
+
 ## 10 December 2026 — restore expanded reading in Files and Memory
 
 Preview.10 adds double-click and a labelled diagonal-arrow control to the shared FileBrowser preview used by Files and Memory. The same panel expands over the application viewport, retaining content, scroll element and unsaved editor state. Escape/collapse returns to preview, with trapped/restored keyboard focus. The content area has an explicit shrinking scroll region; daily source-linked conversations retain read-only semantics and shared classification. Recent/search keep their existing large preview. No storage or file-operation change is included. Packaged regression evidence and local installation are verified separately.

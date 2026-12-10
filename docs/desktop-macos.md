@@ -4,6 +4,19 @@ Status: **public early preview**, not a production release. Vault and UI source
 repositories are public. New archives require tests and separate publication;
 local preparation does not update an existing GitHub download.
 
+## Preview.13 build-tool security — 10 December 2026
+
+The full dependency audit now includes build tools and reports zero known
+vulnerabilities. The existing builder is retained with patched archive/pattern
+dependencies and a source-controlled MIT temporary-file compatibility workspace.
+Build with Node.js 22.12 or newer; end users still need only the Mac app.
+See [security details and compatibility limits](security-status.md).
+
+The app's UI, Core pin and Vault files are unchanged from preview.12. Tests cover
+archive contents, exclusions, unsafe TAR symlinks and actual temporary-directory
+cleanup. DMG/ZIP packaging, packaged desktop acceptance, publication and local
+installation remain separate release gates.
+
 ## Preview.12 security and installer update — 10 December 2026
 
 Next.js is pinned to 16.4.6, including the November security fixes; compatible

@@ -27,6 +27,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const stage = path.join(root, '.desktop-stage');
 const vaultCheckout = path.resolve(process.env.PERSONAL_VAULT_SOURCE || path.join(root, '..', 'personal-vault'));
 
+const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
+if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 12)) {
+  throw Error('Desktop builds require Node.js 22.12 or newer for the patched Electron archive tools.');
+}
+
 function run(command, args, cwd = root) {
   const r = spawnSync(command, args, {
     cwd,

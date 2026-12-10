@@ -1,4 +1,4 @@
-# Try Personal Vault preview.12
+# Try Personal Vault preview.13
 
 Personal Vault keeps your conversations and notes as ordinary files you own. You can read them without AI, or share selected context with an AI without starting from scratch. Importing your history is not training a model and does not automatically change ChatGPT's memory.
 
@@ -7,11 +7,11 @@ This installer is for Apple Silicon Macs (M1/M2/M3 and later), not Intel Macs or
 ## Install
 
 1. Save any open notes and quit the old Personal Vault app.
-2. Download [Personal Vault 0.2.1-preview.12 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.12/Personal.Vault-0.2.1-preview.12-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.12/Personal.Vault-0.2.1-preview.12-arm64-mac.zip) is also available.
+2. Download [Personal Vault 0.2.1-preview.13 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.13/Personal.Vault-0.2.1-preview.13-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.13/Personal.Vault-0.2.1-preview.13-arm64-mac.zip) is also available.
 3. Open the DMG and drag Personal Vault into Applications. Choose **Replace** if asked. **Do not delete the old app first or choose Keep Both.** Replacing the app does not migrate or delete your separate Vault folder. Do not use an app-cleaning utility or remove Library settings during an ordinary upgrade.
 4. Open Personal Vault from Applications, not an older Chrome shortcut named Personal Vault.
 5. This preview is ad-hoc signed, not Apple-notarized. macOS may block it again even if you approved an older build. After attempting to open it, use System Settings → Privacy & Security → Open Anyway only if you trust this download. Do not disable Gatekeeper or your Mac's security globally. If there is no safe approval option, stop and send the exact message.
-6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.12**.
+6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.13**.
 7. On first launch, create a new Vault and choose a test location. If the app remembers an existing folder, that is expected: use Personal Vault → Open another Vault… → Create a new Vault. Check the full folder path in the sidebar before testing.
 
 ## Upgrade an existing installation
