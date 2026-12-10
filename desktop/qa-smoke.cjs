@@ -86,7 +86,11 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   await js(`(() => {const data=Uint8Array.from(atob(${JSON.stringify(png)}),c=>c.charCodeAt(0));const transfer=new DataTransfer();transfer.items.add(new File([data],'qa.png',{type:'image/png'}));const input=document.querySelector('section input[type="file"]');input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await wait(`Boolean(document.querySelector('.markdown-content img')?.naturalWidth)`, 'inline attachment image');
   assert.match(await fs.readFile(path.join(root, createdPath), 'utf8'), /!\[qa.png\]\(/);
-  await click('Archive', 'section');
+  assert.equal(await js(`Array.from(document.querySelectorAll('section button')).some(b=>b.textContent.trim()==='Archive')`), false, 'Active memories must not offer archiving.');
+  // Preserve recovery of existing archives through Files, without a separate view.
+  const legacyArchive = await invoke('archive', { path: createdPath });
+  await allFiles();
+  await js(`window.dispatchEvent(new CustomEvent('vault:open-note',{detail:${JSON.stringify(legacyArchive.to)}})); true`);
   await wait(`Array.from(document.querySelectorAll('section button')).some(b=>b.textContent.trim()==='Restore')`, 'archived memory');
   await wait(`Boolean(document.querySelector('.markdown-content img')?.naturalWidth)`, 'archived attachment');
   await click('Restore', 'section');
@@ -96,12 +100,7 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   await set('input[data-vault-search]', 'QA-edited');
   await click('Recent', 'aside');
   await wait(`document.body.innerText.includes('Recent Changes') && document.body.innerText.includes('QA-edited')`, 'Recent view');
-  await click('Archive', 'aside');
-  await wait(`document.body.innerText.includes('Nothing archived yet') || document.body.innerText.includes('Memories you archived')`, 'Archive view');
-  assert.equal(await js(`Array.from(document.querySelectorAll('input[data-vault-search]')).find(input=>input.getClientRects().length)?.placeholder`), 'Search in Archive');
-  await set('input[data-vault-search]', 'QA-edited');
-  await wait(`document.querySelector('main').innerText.includes('0 results for "QA-edited"')`, 'Archive search excludes the restored active memory');
-  await set('input[data-vault-search]', '');
+  assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Archive"]'))`), false, 'Archive is not a navigation section.');
   await js(`document.querySelector('button[title="Settings"]').click()`);
   await wait(`Boolean(document.querySelector('[role="menu"]'))`, 'Settings menu');
   assert.equal(await js(`Array.from(document.querySelectorAll('[role="menu"] button')).some(b=>b.textContent.includes('Import OpenAI'))`), true);
@@ -191,5 +190,5 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   await wait(`Boolean(document.querySelector('.markdown-content img')?.naturalWidth)`, 'final memory preview');
   if (process.env.PV_DESKTOP_QA_SCREENSHOT) await fs.writeFile(process.env.PV_DESKTOP_QA_SCREENSHOT, (await window.webContents.capturePage()).toPNG());
   await require('./simple-ui-qa.cjs')(window, { root, invoke, uiURL, token });
-  console.log('DESKTOP_QA_OK: rendered controls — newest-first list/tree, linked memory, create during search, duplicate refusal, edit/save, image attachment, archive/restore, Recent/Archive/Settings, original Markdown download, copy payload (clipboard stub); independent MCP read, protected binary preview and rejected foreign Origin.');
+  console.log('DESKTOP_QA_OK: rendered controls — newest-first list/tree, linked memory, create during search, duplicate refusal, edit/save, image attachment, legacy archive recovery through Files, Recent/Settings, original Markdown download, copy payload (clipboard stub); independent MCP read, protected binary preview and rejected foreign Origin.');
 };

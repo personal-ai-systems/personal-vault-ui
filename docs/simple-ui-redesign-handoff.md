@@ -646,3 +646,9 @@ is included in the source commit itself.
 Recent and Memory now use the pinned Core conversation parser and classifier, including message-integrity checks, structured human replies, context-only wrappers, same-turn dialogue and cross-file pairing. List/search snapshots share classified message identities; ordinary previews re-read known siblings rather than trusting stale message bodies. Corrupt, unknown or unreadable sources remain visible. Raw file editing/download and Files search keep the originals. The parser runs only on the server; the client imports its pure empty-state helper separately.
 
 The UI package dependency, lockfile and desktop Vault pin must agree; packaging checks parser/capture bytes as well as commit pins. Added source tests and real packaged UI assertions cover Recent/Memory lists, searches and previews, service-only sessions, human answer envelopes, same-turn and split-file dialogue, changed sibling evidence, damaged sources and unchanged raw fixture bytes. No user Vault is used for automated write tests.
+
+## 10 December 2026 — remove redundant archive UI
+
+The owner requested removing Archive from the UI. Normal navigation is Recent, Memory, Files and Recently Deleted. Active-memory actions no longer offer Archive; existing archived originals can still be read/restored through Files and neutral Core operations remain compatible. The unused Archive view is removed.
+
+Root listing/tree presentation omits empty legacy archive/attachments branches after a bounded generic listing. Populated, incomplete or unreadable branches remain visible. Other folders, direct paths and recursive/global search are unchanged. This presentation never moves or deletes user files. Source and packaged regressions verify both empty and populated cases, retained bytes, removal of Archive controls and legacy recovery. Packaging/install evidence is saved separately; this does not publish an installer release.

@@ -19,7 +19,7 @@ interface TopAppBarProps {
 export default function TopAppBar({ currentView, searchQuery, onSearchQueryChange, onNewNote, onImportOpenAI, importBusy = false, importMessage, onOpenFolder, onChooseFolder, desktopMessage }: TopAppBarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
-  const section = { recent: 'Recent', notes: 'Memory', files: 'Files', browse: 'Files', archive: 'Archive', deleted: 'Recently Deleted' }[currentView];
+  const section = { recent: 'Recent', notes: 'Memory', files: 'Files', browse: 'Files', deleted: 'Recently Deleted' }[currentView];
   const searchLabel = `Search in ${section}`;
 
   useEffect(() => {

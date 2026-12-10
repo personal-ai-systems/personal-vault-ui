@@ -61,18 +61,23 @@ Health, Today and Planner belong to Assistant, not this desktop browser.
 ## Current redesign
 
 Continue from `docs/simple-ui-redesign-handoff.md`. Normal navigation is Recent,
-Memory and Files, with Recently Deleted and Archive separated below. User-facing
+Memory and Files, with Recently Deleted below. Archive is not a navigation
+section or an action for active memories; legacy archived originals remain
+readable and restorable through Files. User-facing
 content is memory, not Note, Node, Capture, Entry or Record. Preserve internal
 API names and readable paths; a vocabulary change is not a storage migration.
 The default home remains Recent. Files is the original filesystem browser,
 starting at the selected Vault root, with folders, files and breadcrumbs.
 Technical folders are intentionally accessible there, not in Memory or Recent.
+Empty root archive/attachments trees are omitted from presentation only; populated
+or unverified folders stay visible, and the file API remains unchanged.
 Do not replace Files with a filtered media collection or duplicate it in Settings.
 Search follows the selected section: Recent searches its newest 50 memories,
 Memory searches its full memory collection, and Files searches the whole visible
 Vault tree regardless of the current folder. Global results show relative paths.
-Archive and Recently Deleted search only their own collections. Preserve custom
-memory and exact files; this is not a storage migration or cleanup.
+Recently Deleted searches only its own collection; legacy Archive API search
+remains compatible. Preserve custom memory and exact files; this is not a
+storage migration or cleanup.
 
 Recently Deleted is recoverable, distinct from Archive, and has no automatic
 purge or permanent-delete action. File movement belongs in the shared Vault

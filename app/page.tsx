@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import ArchiveView from "@/components/ArchiveView";
 import FileBrowser from "@/components/FileBrowser";
 import RecentView from "@/components/RecentView";
 import SearchView from "@/components/SearchView";
@@ -136,9 +135,7 @@ export default function Home() {
               <LibraryView kind="notes" refreshKey={refreshKey} onChanged={refresh} onNewNote={() => setNewNoteOpen(true)} onImportOpenAI={importOpenAI} importBusy={openAIImport.busy} importMessage={openAIImport.message} initialOpen={openFile} onOpened={() => setOpenFile(null)} />
             ) : currentView === 'deleted' ? (
               <DeletedView refreshKey={refreshKey} onChanged={refresh} />
-            ) : (
-              <ArchiveView refreshKey={refreshKey} onChanged={refresh} />
-            )}
+            ) : null}
           </main>
         </div>
       </div>

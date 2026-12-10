@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Archive, ArchiveRestore, FileText, LoaderCircle, Paperclip, Save, Trash2, X } from 'lucide-react';
+import { ArchiveRestore, FileText, LoaderCircle, Paperclip, Save, Trash2, X } from 'lucide-react';
 import { noteEditingParts } from '@/lib/editor-text.mjs';
 
 async function callVault(operation: string, args: object) {
@@ -123,7 +123,7 @@ interface NoteActionsProps {
 }
 
 /**
- * Actions for the note that is currently open. Attach/archive/restore live here
+ * Actions for the note that is currently open. Attach and legacy restore live here
  * so they are contextual: they always apply to the visible note, never to a
  * free-text path the user typed somewhere else.
  */
@@ -171,13 +171,6 @@ export default function NoteActions({ path, rawContent, onChanged, onDeleted, si
                 Edit
               </button>
             )}
-            <button
-              disabled={busy || editing}
-              onClick={() => void run('archive', { path }, 'Memory archived')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs hover:bg-hover disabled:opacity-60"
-            >
-              <Archive className="w-3.5 h-3.5" /> Archive
-            </button>
           </>
         )}
         {archived && (

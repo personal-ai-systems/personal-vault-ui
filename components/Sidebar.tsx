@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, BookOpen, Clock, Files, PanelLeft, PanelLeftClose, Trash2 } from 'lucide-react';
+import { BookOpen, Clock, Files, PanelLeft, PanelLeftClose, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import FolderTree from './FolderTree';
 import { useVaultInfo } from '@/lib/vault-info-client';
@@ -28,7 +28,6 @@ export default function Sidebar({ currentView, onViewChange, currentPath = '', o
   ] as const;
   const secondary = [
     { id: 'deleted', label: 'Recently Deleted', icon: Trash2 },
-    { id: 'archive', label: 'Archive', icon: Archive },
   ] as const;
   const item = ({ id, label, icon: Icon }: { id: VaultView; label: string; icon: typeof Clock }) => (
     <button key={id} onClick={() => onViewChange(id)} aria-current={(currentView === id || id === 'files' && isFiles) ? 'page' : undefined}

@@ -111,12 +111,15 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
   const unchanged = new Map();
   for (const file of [...serviceSources.keys(), ...previewSources.keys(), ...duplicatePaths, exportMemoryPath, userPath, conversationPath, ownerDialoguePath, imagePath, pdfPath]) unchanged.set(file, await fs.readFile(path.join(realRoot, file)));
   const recentScopeFixtures = [];
+  await fs.mkdir(path.join(realRoot, 'archive/2026-09-19/tmp'), { recursive: true });
+  await fs.mkdir(path.join(realRoot, 'attachments/empty'), { recursive: true });
 
   try {
     window.setSize(1200, 850);
     window.webContents.reload();
     await wait(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label') === 'Recent'`, 'Recent as the default view');
     await searchLabel('Search in Recent');
+    assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Archive"]'))`), false, 'Archive must stay out of navigation.');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', userPath))}))`, 'custom-folder user memory in Recent');
     assert.equal(await js(`Boolean(document.querySelector('aside [data-vault-folder], aside button[aria-label^="Expand "]'))`), false, 'Normal navigation must not expose the original folder tree.');
     assert.equal(await js(`/(?:AGENTS\.md|technical\.md|indexes|^logs$)/m.test(document.querySelector('aside').innerText)`), false, 'Normal navigation must not show service folders/files.');
@@ -181,6 +184,17 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     await searchLabel('Search in Files');
     await wait(`Boolean(document.querySelector('[data-vault-folder="indexes"]')) && Boolean(document.querySelector('[data-vault-folder="logs"]')) && Boolean(document.querySelector('[data-vault-file="AGENTS.md"]'))`, 'Files opens the original Vault root, including technical folders');
     assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Expand indexes"]')) && Boolean(document.querySelector('aside button[aria-label="Expand logs"]'))`), true, 'Files retains the original expandable folder tree.');
+    assert.equal(await js(`Boolean(document.querySelector('[data-vault-folder="archive"], [data-vault-folder="attachments"], aside button[aria-label="Expand archive"], aside button[aria-label="Expand attachments"]'))`), false, 'Empty legacy roots must be absent from the root list and tree.');
+    assert.deepEqual(await fs.readdir(path.join(realRoot, 'archive/2026-09-19/tmp')), [], 'Presentation must not delete empty folders.');
+    await invoke('create', { path: 'archive/2026-10-30/legacy.md', content: '# Legacy original retained\n' });
+    await fs.writeFile(path.join(realRoot, 'attachments/legacy.png'), png);
+    await click(notesButton, 'Memory before refreshed Files');
+    await wait(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label') === 'Memory'`, 'Memory navigation');
+    await click('aside button[aria-label="Files"]', 'Files with populated legacy roots');
+    await wait(`Boolean(document.querySelector('[data-vault-folder="archive"]')) && Boolean(document.querySelector('[data-vault-folder="attachments"]')) && Boolean(document.querySelector('aside button[aria-label="Expand archive"]')) && Boolean(document.querySelector('aside button[aria-label="Expand attachments"]'))`, 'Populated legacy roots remain accessible in Files and the tree');
+    assert.equal(await fs.readFile(path.join(realRoot, 'archive/2026-10-30/legacy.md'), 'utf8'), '# Legacy original retained\n');
+    assert.deepEqual(await fs.readFile(path.join(realRoot, 'attachments/legacy.png')), png);
+    console.log('DESKTOP_NAVIGATION_CLEANUP_OK: no Archive navigation/action; empty legacy roots omitted, populated originals and recovery preserved.');
     await click('[data-vault-file="qa-preview-a.md"]', 'preview fixture before Files reset');
     await wait(`document.querySelector('.markdown-content')?.textContent.includes('PreviewANeedle')`, 'first preview fixture');
     await clickButton('Edit', 'main section');
@@ -306,7 +320,7 @@ module.exports = async (window, { root, invoke, uiURL, token }) => {
     assert.equal(await js(`document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1`), true, 'The narrow window must not overflow horizontally.');
     assert.equal(await js(`Array.from(document.querySelectorAll('input[data-vault-search]')).some(input => { const bounds = input.getBoundingClientRect(); return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth && bounds.bottom <= innerHeight; })`), true, 'Search must remain visible in the narrow window.');
     await searchLabel('Search in Memory');
-    assert.equal(await js(`['Recent', 'Memory', 'Files', 'Recently Deleted', 'Archive'].every(label => { const button = Array.from(document.querySelectorAll('aside button')).find(button => button.getAttribute('aria-label') === label); if (!button) return false; const bounds = button.getBoundingClientRect(); return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight; })`), true, 'All navigation actions need visible, labelled controls in the narrow window.');
+    assert.equal(await js(`['Recent', 'Memory', 'Files', 'Recently Deleted'].every(label => { const button = Array.from(document.querySelectorAll('aside button')).find(button => button.getAttribute('aria-label') === label); if (!button) return false; const bounds = button.getBoundingClientRect(); return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight; })`), true, 'All navigation actions need visible, labelled controls in the narrow window.');
     await click('aside button[aria-label="Files"]', 'narrow Files navigation');
     await searchLabel('Search in Files');
     await wait(`Boolean(document.querySelector('[data-vault-folder="exports"]')) && Boolean(document.querySelector('[data-vault-file="AGENTS.md"]')) && !document.querySelector('main .animate-spin')`, 'narrow Files opens the Vault root');
