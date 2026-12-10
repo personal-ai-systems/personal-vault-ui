@@ -4,6 +4,14 @@ Status: **public early preview**, not a production release. Vault and UI source
 repositories are public. New archives require tests and separate publication;
 local preparation does not update an existing GitHub download.
 
+## Preview.7 local upgrade candidate — 10 December 2026
+
+Version `0.2.1-preview.7` pins Core `1116c228529081997d815393458f5f81074834f7`. It preserves structured human clarification replies and genuine same-turn dialogue, invalidates older parser/classifier caches, and excludes known service-only captures from ordinary context lookup without moving raw originals. Mixed-source passages retain original roles, line locators and source hashes.
+
+This revision updates only the runtime pin and preview version; unrelated local-model and roadmap work is excluded. Build, packaged acceptance, signature and installation are verified separately in the private upgrade receipt. It does not publish a GitHub installer release or claim Developer ID signing, notarization or second-Mac acceptance.
+
+The local build reported an existing Next.js security advisory, then completed on retry. Dependency remediation is outside this focused patch; passing local packaging is not security clearance.
+
 ## Preview.6 local upgrade candidate — 9 December 2026
 
 Version `0.2.1-preview.6` pins Core `e7c6fc87d073ec56e6097b2e3ede0c948c33edb3`. It includes the readable daily
