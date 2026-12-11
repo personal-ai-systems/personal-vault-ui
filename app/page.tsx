@@ -6,6 +6,8 @@ import RecentView from "@/components/RecentView";
 import SearchView from "@/components/SearchView";
 import Sidebar from "@/components/Sidebar";
 import LibraryView from '@/components/LibraryView';
+import MemoryHeader from '@/components/MemoryHeader';
+import ProjectsView from '@/components/ProjectsView';
 import DeletedView from '@/components/DeletedView';
 import TopAppBar from "@/components/TopAppBar";
 import { NewNoteDialog } from "@/components/NoteActions";
@@ -25,8 +27,9 @@ export default function Home() {
   const openAIImport = useOpenAIImport();
   const folderActions = useVaultActions();
   const isSearching = searchQuery.trim().length > 0;
+  const isMemory = currentView === 'recent' || currentView === 'notes';
   const searchScope = currentView === 'files' || currentView === 'browse' ? 'all'
-    : currentView === 'notes' ? 'memory' : currentView;
+    : currentView === 'notes' || currentView === 'projects' ? 'memory' : currentView;
 
   const refresh = useCallback(() => setRefreshKey((value) => value + 1), []);
 
@@ -109,9 +112,17 @@ export default function Home() {
             onChooseFolder={() => { void folderActions.run('choose'); }}
             desktopMessage={folderActions.message}
           />
-          <main className="flex-1 overflow-hidden">
-            {isSearching ? (
-              <SearchView key={searchScope} query={searchQuery} scope={searchScope} />
+          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {isMemory && <MemoryHeader range={currentView === 'recent' ? 'recent' : 'all'} onRefresh={refresh}
+              onRangeChange={range => { setOpenFile(null); setCurrentView(range === 'recent' ? 'recent' : 'notes'); }} />}
+            <div className="min-h-0 flex-1 overflow-hidden" id={isMemory ? 'memory-panel' : undefined}
+              role={isMemory ? 'tabpanel' : undefined} aria-labelledby={isMemory ? `memory-${currentView === 'recent' ? 'recent' : 'all'}-tab` : undefined}>
+            {currentView === 'projects' ? (
+              <ProjectsView query={searchQuery} onClearSearch={() => setSearchQuery('')} refreshKey={refreshKey} onChanged={refresh}
+                onNewNote={() => setNewNoteOpen(true)} onImportOpenAI={importOpenAI}
+                onOpenFolder={folder => { setSearchQuery(''); setCurrentView('files'); setFilePresentation('original'); setCurrentPath(folder); setOpenFile(null); setBrowserSession(n => n + 1); }} />
+            ) : isSearching ? (
+              <SearchView key={`${searchScope}:${refreshKey}`} query={searchQuery} scope={searchScope} />
             ) : currentView === 'browse' || currentView === 'files' ? (
               <FileBrowser
                 key={browserSession}
@@ -130,12 +141,13 @@ export default function Home() {
                 onOpenedFile={() => setOpenFile(null)}
               />
             ) : currentView === 'recent' ? (
-              <RecentView refreshKey={refreshKey} onNewNote={() => setNewNoteOpen(true)} onImportOpenAI={importOpenAI} importBusy={openAIImport.busy} importMessage={openAIImport.message} />
+              <RecentView embedded refreshKey={refreshKey} onNewNote={() => setNewNoteOpen(true)} onImportOpenAI={importOpenAI} importBusy={openAIImport.busy} importMessage={openAIImport.message} />
             ) : currentView === 'notes' ? (
-              <LibraryView kind="notes" refreshKey={refreshKey} onChanged={refresh} onNewNote={() => setNewNoteOpen(true)} onImportOpenAI={importOpenAI} importBusy={openAIImport.busy} importMessage={openAIImport.message} initialOpen={openFile} onOpened={() => setOpenFile(null)} />
+              <LibraryView embedded kind="notes" refreshKey={refreshKey} onChanged={refresh} onNewNote={() => setNewNoteOpen(true)} onImportOpenAI={importOpenAI} importBusy={openAIImport.busy} importMessage={openAIImport.message} initialOpen={openFile} onOpened={() => setOpenFile(null)} />
             ) : currentView === 'deleted' ? (
               <DeletedView refreshKey={refreshKey} onChanged={refresh} />
             ) : null}
+            </div>
           </main>
         </div>
       </div>

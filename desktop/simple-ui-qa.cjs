@@ -17,9 +17,23 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(uiURL).hostname), 'Simple UI QA requires the local fixture UI.');
   assert.ok(token, 'Simple UI QA requires the smoke harness UI token.');
 
-  const js = expression => window.webContents.executeJavaScript(expression, true).catch(error => { console.error('Simple UI expression failed:', expression); throw error; });
+  // A fixture window may be occluded by the owner's active application. Keep
+  // actual animation/paint checks running without changing production behavior.
+  const backgroundThrottling = window.webContents.getBackgroundThrottling();
+  window.webContents.setBackgroundThrottling(false);
+  const js = async expression => {
+    let timer;
+    try { return await Promise.race([window.webContents.executeJavaScript(expression, true), new Promise((_, reject) => { timer = setTimeout(() => reject(Error('UI expression timed out: ' + expression)), 20000); })]); }
+    catch (error) { console.error('Simple UI expression failed:', expression); throw error; }
+    finally { clearTimeout(timer); }
+  };
   const pause = () => new Promise(resolve => setTimeout(resolve, 50));
+  // capturePage waits for a compositor frame. Unlike requestAnimationFrame it
+  // also completes for an occluded macOS fixture window. Actual geometry,
+  // hit-testing, native wheel and saved screenshot assertions remain below.
+  const paint = () => window.webContents.capturePage();
   async function wait(expression, label) {
+    if (process.env.PV_QA_TRACE) console.log('UI_QA_STEP:', label);
     for (let attempt = 0; attempt < 200; attempt++) {
       if (await js(expression)) return;
       await pause();
@@ -41,6 +55,13 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
   }
   const row = (attribute, value) => `[${attribute}=${JSON.stringify(value)}]`;
   const notesButton = 'aside button[aria-label="Memory"]';
+  const recentTab = '#memory-recent-tab';
+  const allTab = '#memory-all-tab';
+  async function openAllMemory(label) {
+    await click(notesButton, label);
+    await wait(`document.querySelector('#memory-recent-tab')?.getAttribute('aria-selected') === 'true'`, 'sidebar entry defaults to Recent');
+    await click(allTab, 'All memories');
+  }
   const userPath = 'custom/logs/2026-10-30-Идеи.md';
   const userSource = '---\ntitle: Идеи 📝\n---\n# Идеи 📝\n\nSurfaceNeedle — ordinary user content in a custom folder.\n';
   const sourceHash = value => createHash('sha256').update(value).digest('hex');
@@ -125,9 +146,19 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
 
   try {
     window.setSize(1200, 850);
+    if (process.env.PV_QA_TRACE) console.log('UI_QA_WINDOW:', JSON.stringify({ visible: window.isVisible(), minimized: window.isMinimized(), focused: window.isFocused(), backgroundThrottling: window.webContents.getBackgroundThrottling() }));
+    await require('./projects-qa.cjs')(window, { root: realRoot, invoke, js, wait, click, clickButton, searchLabel });
+    await require('./folder-navigation-qa.cjs')(window, { root: realRoot, invoke, js, wait, click });
     window.webContents.reload();
-    await wait(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label') === 'Recent'`, 'Recent as the default view');
-    await searchLabel('Search in Recent');
+    await wait(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label') === 'Memory'`, 'Memory as the default section');
+    await searchLabel('Search recent memories');
+    assert.equal(await js(`document.querySelectorAll('aside button[aria-label="Memory"]').length`), 1);
+    assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Recent"]'))`), false, 'Recent is a Memory range, not a separate navigation section.');
+    await wait(`document.querySelector('#memory-recent-tab')?.getAttribute('aria-selected') === 'true' && document.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby') === 'memory-recent-tab'`, 'Recent is the default Memory range');
+    await js(`document.querySelector('#memory-recent-tab').focus(); document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true})); true`);
+    await wait(`document.querySelector('#memory-all-tab')?.getAttribute('aria-selected') === 'true' && document.activeElement.id === 'memory-all-tab'`, 'keyboard changes to All');
+    await js(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key:'Home', bubbles:true})); true`);
+    await wait(`document.querySelector('#memory-recent-tab')?.getAttribute('aria-selected') === 'true' && document.activeElement.id === 'memory-recent-tab'`, 'keyboard returns to Recent');
     assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Archive"]'))`), false, 'Archive must stay out of navigation.');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', userPath))}))`, 'custom-folder user memory in Recent');
     assert.equal(await js(`document.querySelector('main').innerText.includes('no matching memory file')`), false, 'Attachment filename diagnostics must not become a Recent banner.');
@@ -159,8 +190,8 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await search('ServiceNeedle');
     await wait(`document.querySelector('main').innerText.includes('0 results for "ServiceNeedle"') && !document.querySelector('[data-search-path]')`, 'Recent search excludes service content');
 
-    await click(notesButton, 'Memory navigation');
-    await searchLabel('Search in Memory');
+    await openAllMemory('Memory navigation');
+    await searchLabel('Search all memories');
     assert.equal(await js(`Array.from(document.querySelectorAll('input[data-vault-search]')).every(input => input.value === '')`), true, 'Changing tabs must clear the previous search.');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', userPath))}))`, 'custom-folder memory in Memory');
     for (const file of serviceSources.keys()) assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', file))}))`), false, `Service file leaked into Memory: ${file}`);
@@ -193,13 +224,14 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
 
     await click('aside button[aria-label="Files"]', 'Files navigation');
     await searchLabel('Search in Files');
+    assert.equal(await js(`Boolean(document.querySelector('[role="tablist"][aria-label="Memory range"]'))`), false, 'Files has no Memory range switch.');
     await wait(`Boolean(document.querySelector('[data-vault-folder="indexes"]')) && Boolean(document.querySelector('[data-vault-folder="logs"]')) && Boolean(document.querySelector('[data-vault-file="AGENTS.md"]'))`, 'Files opens the original Vault root, including technical folders');
     assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Expand indexes"]')) && Boolean(document.querySelector('aside button[aria-label="Expand logs"]'))`), true, 'Files retains the original expandable folder tree.');
     assert.equal(await js(`Boolean(document.querySelector('[data-vault-folder="archive"], [data-vault-folder="attachments"], aside button[aria-label="Expand archive"], aside button[aria-label="Expand attachments"]'))`), false, 'Empty legacy roots must be absent from the root list and tree.');
     assert.deepEqual(await fs.readdir(path.join(realRoot, 'archive/2026-09-19/tmp')), [], 'Presentation must not delete empty folders.');
     await invoke('create', { path: 'archive/2026-10-30/legacy.md', content: '# Legacy original retained\n' });
     await fs.writeFile(path.join(realRoot, 'attachments/legacy.png'), png);
-    await click(notesButton, 'Memory before refreshed Files');
+    await openAllMemory('Memory before refreshed Files');
     await wait(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label') === 'Memory'`, 'Memory navigation');
     await click('aside button[aria-label="Files"]', 'Files with populated legacy roots');
     await wait(`Boolean(document.querySelector('[data-vault-folder="archive"]')) && Boolean(document.querySelector('[data-vault-folder="attachments"]')) && Boolean(document.querySelector('aside button[aria-label="Expand archive"]')) && Boolean(document.querySelector('aside button[aria-label="Expand attachments"]'))`, 'Populated legacy roots remain accessible in Files and the tree');
@@ -235,7 +267,7 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     const wheelPoint = await js(`(() => { const e=document.querySelector('[data-reader-scroll]');e.scrollTop=0;const r=e.getBoundingClientRect();return {x:Math.round(r.right-30),y:Math.round(r.top+r.height/2)}; })()`);
     window.focus();
     window.webContents.focus();
-    await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    await paint();
     assert.equal(await js(`document.querySelector('[data-reader-scroll]').contains(document.elementFromPoint(${wheelPoint.x}, ${wheelPoint.y}))`), true, 'Native wheel input must target the visible reader after layout settles.');
     window.webContents.sendInputEvent({ type: 'mouseMove', ...wheelPoint });
     window.webContents.sendInputEvent({ type: 'mouseWheel', ...wheelPoint, deltaX: 0, deltaY: -500, canScroll: true });
@@ -267,7 +299,7 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     window.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' });
     await wait(`!document.querySelector('[role="dialog"][data-expanded]') && document.querySelector('section textarea')?.value === 'Unsaved reader draft'`, 'collapse preserves the unsaved draft');
     await clickButton('Cancel', 'main section');
-    await click(notesButton, 'Memory double-click');
+    await openAllMemory('Memory double-click');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', ownerDialoguePath))}))`, 'Memory dialogue row');
     await click(row('data-material-path', ownerDialoguePath));
     await wait(`Boolean(document.querySelector('[data-file-preview] .markdown-content'))`, 'Memory side preview');
@@ -291,8 +323,7 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await wait(`Boolean(document.querySelector('[data-vault-file="qa-preview-a.md"]')) && !document.querySelector('.markdown-content') && !document.querySelector('section textarea')`, 'active Files clears old preview/editor actions at the root');
     await click('[data-vault-file="qa-preview-a.md"]', 'preview fixture before breadcrumb reset');
     await wait(`document.querySelector('.markdown-content')?.textContent.includes('PreviewANeedle')`, 'preview before root breadcrumb');
-    const rootBreadcrumb = await js(`document.querySelector('main button')?.textContent.trim()`);
-    await clickButton(rootBreadcrumb);
+    await click('[data-folder-navigation="files"] button[data-breadcrumb-path=""]');
     await wait(`!document.querySelector('.markdown-content') && !document.querySelector('section textarea')`, 'root breadcrumb clears preview/actions even at the current root');
 
     // Complete A's real fixture read, then hold a copied response while B opens.
@@ -335,24 +366,24 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await wait(`document.querySelector('main').innerText.includes('2 results for "shared-result.md"')`, 'same-named files in different folders');
     for (const file of duplicatePaths) assert.equal(await js(`document.querySelector(${JSON.stringify(row('data-search-path', file))})?.innerText.includes(${JSON.stringify(file)})`), true, `Duplicate filename must show its path: ${file}`);
     if (process.env.PV_SIMPLE_UI_SEARCH_SCREENSHOT) {
-      await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+      await paint();
       await wait(`document.querySelectorAll('[data-search-path]').length === 2 && !document.querySelector('main .animate-spin') && document.querySelector('main').innerText.includes('2 results for "shared-result.md"')`, 'global search is ready for its screenshot');
       await fs.writeFile(process.env.PV_SIMPLE_UI_SEARCH_SCREENSHOT, (await window.webContents.capturePage()).toPNG());
     }
     await search('');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-vault-file', imagePath))}))`, 'clearing search returns to the browsed folder');
-    const fixtureVaultName = await js(`document.querySelector('main button')?.textContent.trim()`);
+    const fixtureVaultName = await js(`document.querySelector('[data-folder-navigation="files"] [data-breadcrumb-path=""]')?.textContent.trim()`);
     assert.ok(fixtureVaultName, 'Files has a Vault-root breadcrumb.');
-    await clickButton(fixtureVaultName);
+    await click('[data-folder-navigation="files"] button[data-breadcrumb-path=""]');
     await wait(`Boolean(document.querySelector('[data-vault-folder="exports"]')) && Boolean(document.querySelector('[data-vault-file="AGENTS.md"]'))`, 'root breadcrumb returns to the selected Vault root');
     await click('[data-vault-folder="exports"]', 'exports folder before leaving Files');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-vault-file', imagePath))}))`, 'nested Files view before tab change');
-    await click(notesButton, 'Memory between Files visits');
+    await openAllMemory('Memory between Files visits');
     await click('aside button[aria-label="Files"]', 'return to Files');
     await wait(`Boolean(document.querySelector('[data-vault-folder="exports"]')) && Boolean(document.querySelector('[data-vault-file="AGENTS.md"]'))`, 'returning to Files starts at the Vault root');
     if (process.env.PV_SIMPLE_UI_FILES_SCREENSHOT) await fs.writeFile(process.env.PV_SIMPLE_UI_FILES_SCREENSHOT, (await window.webContents.capturePage()).toPNG());
 
-    await click(notesButton, 'Memory navigation');
+    await openAllMemory('Memory navigation');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', deletePath))}))`, 'disposable memory');
     await click(row('data-material-path', deletePath), 'disposable memory row');
     await wait(`document.querySelector('.markdown-content')?.textContent.includes('RestoreNeedle') && Boolean(document.querySelector('.markdown-content img')?.naturalWidth)`, 'disposable memory and linked asset');
@@ -397,7 +428,7 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await click('[data-vault-file="AGENTS.md"]', 'root instruction file');
     await wait(`document.querySelector('.markdown-content')?.textContent.includes('ServiceNeedle')`, 'technical content remains readable in Files');
 
-    await click(notesButton, 'return to Memory');
+    await openAllMemory('return to Memory');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', deletePath))}))`, 'restored memory in Memory');
     await click(row('data-material-path', deletePath), 'restored memory row');
     await wait(`document.querySelector('.markdown-content')?.textContent.includes('RestoreNeedle') && Boolean(document.querySelector('.markdown-content img')?.naturalWidth)`, 'restored relative asset link still works');
@@ -407,18 +438,19 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await wait('window.innerWidth <= 600', 'narrow window');
     assert.equal(await js(`document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1`), true, 'The narrow window must not overflow horizontally.');
     assert.equal(await js(`Array.from(document.querySelectorAll('input[data-vault-search]')).some(input => { const bounds = input.getBoundingClientRect(); return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth && bounds.bottom <= innerHeight; })`), true, 'Search must remain visible in the narrow window.');
-    await searchLabel('Search in Memory');
-    assert.equal(await js(`['Recent', 'Memory', 'Files', 'Recently Deleted'].every(label => { const button = Array.from(document.querySelectorAll('aside button')).find(button => button.getAttribute('aria-label') === label); if (!button) return false; const bounds = button.getBoundingClientRect(); return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight; })`), true, 'All navigation actions need visible, labelled controls in the narrow window.');
+    await searchLabel('Search all memories');
+    assert.equal(await js(`['Memory', 'Files', 'Recently Deleted'].every(label => { const button = Array.from(document.querySelectorAll('aside button')).find(button => button.getAttribute('aria-label') === label); if (!button) return false; const bounds = button.getBoundingClientRect(); return bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight; })`), true, 'All navigation actions need visible, labelled controls in the narrow window.');
+    assert.equal(await js(`['memory-recent-tab', 'memory-all-tab'].every(id => { const tab = document.getElementById(id); const bounds = tab?.getBoundingClientRect(); return bounds && bounds.width > 0 && bounds.left >= 0 && bounds.right <= innerWidth && bounds.bottom <= innerHeight; })`), true, 'Both Memory ranges remain visible in a narrow window.');
     await click('aside button[aria-label="Files"]', 'narrow Files navigation');
     await searchLabel('Search in Files');
     await wait(`Boolean(document.querySelector('[data-vault-folder="exports"]')) && Boolean(document.querySelector('[data-vault-file="AGENTS.md"]')) && !document.querySelector('main .animate-spin')`, 'narrow Files opens the Vault root');
-    await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    await paint();
     assert.equal(await js(`document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1`), true, 'The narrow Files root must not overflow horizontally.');
     await search('shared-result.md');
     await wait(`document.querySelectorAll('[data-search-path]').length === 2 && !document.querySelector('main .animate-spin')`, 'narrow global Files search');
     assert.equal(await js(`document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1`), true, 'Narrow Files search results and their paths must not overflow horizontally.');
-    await click(notesButton, 'return to narrow Memory');
-    await searchLabel('Search in Memory');
+    await openAllMemory('return to narrow Memory');
+    await searchLabel('Search all memories');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-material-path', userPath))})) && !document.querySelector('main .animate-spin')`, 'Memory restored after narrow Files test');
     await click('button[title="Settings"]', 'narrow Settings');
     await wait(`Boolean(document.querySelector('[role="menu"]'))`, 'narrow Settings menu');
@@ -441,23 +473,24 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
       await invoke('create', { path: file, content: `# Newer fixture ${index}\n` });
       recentScopeFixtures.push(file);
     }
-    await click('aside button[aria-label="Recent"]', 'Recent search scope');
-    await searchLabel('Search in Recent');
+    await click(notesButton, 'Memory default Recent search scope');
+    await searchLabel('Search recent memories');
     await wait(`document.querySelectorAll('[data-recent-path]').length === 50`, 'Recent newest50 collection');
     assert.equal(await js(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', olderPath))}))`), false, 'The older memory is outside the displayed Recent collection.');
     await search('OlderScopeNeedle');
     await wait(`document.querySelector('main').innerText.includes('0 results for "OlderScopeNeedle"')`, 'Recent search does not reach outside its displayed collection');
-    await click(notesButton, 'Memory searches the complete memory collection');
-    await searchLabel('Search in Memory');
-    assert.equal(await js(`Array.from(document.querySelectorAll('input[data-vault-search]')).every(input => input.value === '')`), true, 'Search clears when changing from Recent to Memory.');
-    await search('OlderScopeNeedle');
+    await click(allTab, 'All searches the complete memory collection');
+    await searchLabel('Search all memories');
+    assert.equal(await js(`Array.from(document.querySelectorAll('input[data-vault-search]')).every(input => input.value === 'OlderScopeNeedle')`), true, 'Changing the Memory range preserves the query and reruns it in the new scope.');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-search-path', olderPath))}))`, 'Memory search includes older saved memory');
+    await click(recentTab, 'back to Recent with the same query');
+    await wait(`document.querySelector('main').innerText.includes('0 results for "OlderScopeNeedle"') && !document.querySelector('[data-search-path]')`, 'All results do not leak into Recent');
     await search('');
-    await click(notesButton, 'final Memory view');
-    await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    await openAllMemory('final Memory view');
+    await paint();
     const finalMemoryReady = `Boolean(document.querySelector(${JSON.stringify(row('data-material-path', userPath))})) && !document.querySelector('main .animate-spin') && !document.querySelector('main').innerText.includes('Loading your notes')`;
     await wait(finalMemoryReady, 'final Memory content after navigation and loading');
-    await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    await paint();
     await wait(finalMemoryReady, 'painted final Memory content, not a loading frame');
     assert.equal(await js(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label')`), 'Memory');
     for (const [file, bytes] of unchanged) assert.deepEqual(await fs.readFile(path.join(realRoot, file)), bytes, `Inspection must not change source bytes: ${file}`);
@@ -499,13 +532,19 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await fs.appendFile(path.join(realRoot,dailySourcePath),'External edit.\n');
     await click(row('data-vault-file',dailyGroup.path));
     await wait(`document.querySelector('main [role="alert"]')?.textContent.includes('changed after indexing')`, 'changed source is reported, not read with stale offsets');
-    await click(notesButton,'final Memory after daily projection test');
+    await openAllMemory('final Memory after daily projection test');
     await wait(finalMemoryReady,'final Memory after daily projection test');
+    window.webContents.reload();
+    await wait(`document.querySelector('#memory-recent-tab')?.getAttribute('aria-selected') === 'true' && document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label') === 'Memory'`, 'relaunch/reload defaults to Memory Recent, even after All');
+    await searchLabel('Search recent memories');
+    await wait(`document.querySelectorAll('[data-recent-path]').length === 50`, 'recent memories loaded after reload');
+    if (process.env.PV_SIMPLE_UI_SCREENSHOT) await fs.writeFile(process.env.PV_SIMPLE_UI_SCREENSHOT, (await window.webContents.capturePage()).toPNG());
     console.log('DESKTOP_DAILY_CONVERSATIONS_OK: year/month/day/chat navigation, original mode, source integrity and read-only derived views.');
-    console.log('DESKTOP_SIMPLE_UI_QA_OK: default Recent, quiet Recent/Memory, contextual search labels and scopes including newest50 Recent, Files root/tree/breadcrumbs and global filename/content search, duplicate paths, unchanged source bytes, Unicode memory/editor, cancel/delete/restore with assets, narrow layout, Settings Escape; final view Memory.');
+    console.log('DESKTOP_SIMPLE_UI_QA_OK: single Memory section with default Recent / All, keyboard range controls and preserved-query scoped search, quiet Recent/All, contextual search labels and scopes including newest50 Recent, Files root/tree/breadcrumbs and global filename/content search, duplicate paths, unchanged source bytes, Unicode memory/editor, cancel/delete/restore with assets, narrow layout, Settings Escape; final view Memory Recent.');
   } finally {
     for (const file of recentScopeFixtures) await fs.unlink(path.join(realRoot, file)).catch(error => { if (error.code !== 'ENOENT') throw error; });
     await js('if (window.__pvSimpleConfirm) { window.confirm = window.__pvSimpleConfirm; delete window.__pvSimpleConfirm; } delete window.__pvSimpleConfirmCalls; true').catch(() => {});
     window.setSize(1200, 850);
+    window.webContents.setBackgroundThrottling(backgroundThrottling);
   }
 };

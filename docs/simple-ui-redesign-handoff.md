@@ -1,5 +1,62 @@
 # Personal Vault desktop browser: implementation handoff
 
+## Shared breadcrumbs and Up — 11 December 2026
+
+The owner approved clickable hierarchy navigation in Projects and Files, with
+regression tests, rebuild and local installation. Keep Vault files unchanged:
+this slice must not update a private roadmap/checkpoint, generate indexes or
+write a receipt into the selected Vault. Runtime receipts stay outside it.
+
+FolderNavigation shares the root/current/ancestor presentation. Projects uses
+its project-folder base; Files uses the selected Vault root. Up stops at that
+base. Intermediate segments collapse into an accessible parent-folder menu for
+deep/narrow paths, with full names and a menu constrained to the content pane.
+Navigation uses the existing reset/cancellation callbacks so stale previews do
+not survive the folder change. Files retains its clickable root-reset action.
+No Back/Forward history or new file operation is introduced.
+See release-notes-preview16.md. Tests use temporary folders only; installation
+must preserve settings and the prior app for rollback. Source remains distinct
+from a pushed commit or public release.
+
+## Projects navigation — 11 December 2026
+
+The owner approved the first manual Projects version. Projects joins Memory and
+Files; existing structured/projects folders and their documents remain in place.
+Owner-created projects store a readable project-links.md. Add existing links
+to originals; Remove from project changes only membership. Multiple groups may
+share one original. The same file reader supports preview/expanded reading.
+Projects search filters the current view; its picker searches saved originals.
+Missing or unverified targets are explicit, and Open in Files selects the
+project folder. No automatic classification or source migration is included.
+
+All file operations use generic Vault tools; no new public MCP operation or
+database. Revision checks and per-server serialization prevent stale UI writes;
+the generic update is not a cross-process compare-and-swap. Test only with
+temporary Vaults. Whole-file/conversation links are implemented; individual
+message selection and optional model-authored grouping remain later work.
+See projects.md and release-notes-preview15.md. Build, rendered acceptance and
+installation are separate evidence gates, recorded in the private checkpoint.
+
+## Unified Memory navigation — 11 December 2026
+
+Owner approved one Memory section with Recent / All tabs, defaulting to Recent.
+Files and Recently Deleted remain separate. Recent still selects the newest 50
+ordinary memories; All shows the complete ordinary Markdown collection. Existing
+API scope names and storage/classification remain unchanged. The range control
+stays visible during search; switching range retains the query and searches the
+new scope, while sidebar navigation clears it. Keyboard arrows/Home/End move
+between tabs, and their panel labels expose the selected range. Linked/new
+memories open in All so their previews remain reachable. No raw migration.
+
+Local preview.14 is installed for owner testing; source remains uncommitted and
+unpushed. UI, bridge, pinned Core, production build, full rendered source and
+packaged checks passed; full npm audit is zero. Installed files/settings and
+post-launch ad-hoc signature were verified. DMG/ZIP integrity checks passed.
+Rendered acceptance covers default/re-entry Recent, one Memory sidebar item,
+keyboard switching, top 50 vs full search with a retained query, service/dialogue
+classification, Files independence and unchanged fixture source bytes.
+
+
 Prepared 30 October 2026. This is an additional handoff for a developer or another
 model to continue the requested redesign. Keep the earlier
 `docs/ui-ux-qa-handoff.md`: it records a different corrective QA task and contains

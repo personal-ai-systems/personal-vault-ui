@@ -60,21 +60,25 @@ Health, Today and Planner belong to Assistant, not this desktop browser.
 
 ## Current redesign
 
-Continue from `docs/simple-ui-redesign-handoff.md`. Normal navigation is Recent,
-Memory and Files, with Recently Deleted below. Archive is not a navigation
+Continue from `docs/simple-ui-redesign-handoff.md`. Normal navigation is Memory, Projects and Files, with Recently Deleted below. Projects is neutral folder/link organization under structured/projects; see docs/projects.md. It must not copy originals, infer assignments or start a model. Memory
+contains Recent / All tabs and defaults to Recent on launch and sidebar entry. Archive is not a navigation
 section or an action for active memories; legacy archived originals remain
 readable and restorable through Files. User-facing
 content is memory, not Note, Node, Capture, Entry or Record. Preserve internal
 API names and readable paths; a vocabulary change is not a storage migration.
-The default home remains Recent. Files is the original filesystem browser,
+The default home is Memory → Recent. Files is the original filesystem browser,
 starting at the selected Vault root, with folders, files and breadcrumbs.
 Technical folders are intentionally accessible there, not in Memory or Recent.
 Empty root archive/attachments trees are omitted from presentation only; populated
 or unverified folders stay visible, and the file API remains unchanged.
 Do not replace Files with a filtered media collection or duplicate it in Settings.
-Search follows the selected section: Recent searches its newest 50 memories,
-Memory searches its full memory collection, and Files searches the whole visible
-Vault tree regardless of the current folder. Global results show relative paths.
+Search follows the selected section/range: Memory → Recent searches its newest
+50 memories, Memory → All searches its full memory collection, and Files searches the whole visible
+Vault tree regardless of the current folder. Changing the Memory range preserves
+the query and reruns it in the new scope; changing sidebar sections clears it.
+Global results show relative paths.
+Projects search filters the current folder's project/file/link names and paths;
+the Add existing picker explicitly searches the original Vault files.
 Recently Deleted searches only its own collection; legacy Archive API search
 remains compatible. Preserve custom memory and exact files; this is not a
 storage migration or cleanup.

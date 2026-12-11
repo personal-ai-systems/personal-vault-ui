@@ -26,7 +26,7 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
     await wait(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label')==='Files'`, 'Files navigation');
   }
   await click('Cancel', '[role="dialog"]');
-  assert.equal(await js(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label')`), 'Recent');
+  assert.equal(await js(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label')`), 'Memory');
   await invoke('create', { path: 'qa/2024/01/older.md', content: '# Old fixture' });
   await invoke('create', { path: 'qa/2026/10/2029-old.md', content: '# Older modification' });
   await invoke('create', { path: 'qa/2026/10/2020-new.md', content: '---\ntitle: Newest fixture\n---\n# QA newest\n\n[Other note](./2029-old.md)\n\n[Website](https://example.com)\n' });
@@ -98,8 +98,8 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   assert.equal((await fs.readFile(path.join(root, createdPath.replace(/\.md$/, '.assets/qa.png')))).length > 0, true);
 
   await set('input[data-vault-search]', 'QA-edited');
-  await click('Recent', 'aside');
-  await wait(`document.body.innerText.includes('Recent Changes') && document.body.innerText.includes('QA-edited')`, 'Recent view');
+  await click('Memory', 'aside');
+  await wait(`document.querySelector('#memory-recent-tab')?.getAttribute('aria-selected') === 'true' && document.body.innerText.includes('QA-edited')`, 'Recent view');
   assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Archive"]'))`), false, 'Archive is not a navigation section.');
   await js(`document.querySelector('button[title="Settings"]').click()`);
   await wait(`Boolean(document.querySelector('[role="menu"]'))`, 'Settings menu');
@@ -132,6 +132,7 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   assert.equal(Number.isFinite(search.results[0].mtime), true);
 
   await click('Memory', 'aside');
+  await click('All', '[role="tablist"]');
   await set('input[data-vault-search]', 'QA newest');
   await wait(`Array.from(document.querySelectorAll('main button')).some(b=>b.textContent.includes('Newest fixture'))`, 'search result');
   await js(`Array.from(document.querySelectorAll('main button')).find(b=>b.textContent.includes('Newest fixture')).click()`);
@@ -169,7 +170,7 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   await wait(`Array.from(document.querySelectorAll('[role="status"]')).some(e=>e.textContent.includes('metadata could not be read')) && Boolean(document.querySelector('pre.whitespace-pre-wrap'))`, 'folder preview metadata warning and raw fallback');
   assert.equal(await js(`document.querySelector('pre.whitespace-pre-wrap').textContent`), malformedSource);
   assert.equal(await fs.readFile(path.join(root, malformedPath), 'utf8'), malformedSource);
-  await click('Recent', 'aside');
+  await click('Memory', 'aside');
   await wait(`document.body.innerText.includes('object-title.md') && document.body.innerText.includes('ошибка-метаданных.md')`, 'Recent survives malformed and non-text titles');
   const recent = await fetch(uiURL + '/api/recent', { headers: { 'x-vault-desktop-token': token } }).then(r => r.json());
   for (const [name] of unusualTitles) assert.equal(recent.files.find(f => f.name === name)?.title, name);

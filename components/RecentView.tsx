@@ -31,7 +31,7 @@ interface FileItem {
   mtime: number;
 }
 
-export default function RecentView({ refreshKey = 0, onNewNote, onImportOpenAI, importBusy, importMessage }: { refreshKey?: number; onNewNote?: () => void; onImportOpenAI?: () => Promise<boolean>; importBusy?: boolean; importMessage?: string | null }) {
+export default function RecentView({ embedded = false, refreshKey = 0, onNewNote, onImportOpenAI, importBusy, importMessage }: { embedded?: boolean; refreshKey?: number; onNewNote?: () => void; onImportOpenAI?: () => Promise<boolean>; importBusy?: boolean; importMessage?: string | null }) {
   const [files, setFiles] = useState<RecentFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -154,7 +154,7 @@ export default function RecentView({ refreshKey = 0, onNewNote, onImportOpenAI, 
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="px-4 py-2 border-b border-border bg-surface-variant/50 flex items-center justify-between">
+      {!embedded && <div className="px-4 py-2 border-b border-border bg-surface-variant/50 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Clock className="w-4 h-4 text-primary" />
           <h2 className="text-sm font-medium text-on-surface">Recent Changes</h2>
@@ -166,7 +166,7 @@ export default function RecentView({ refreshKey = 0, onNewNote, onImportOpenAI, 
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
         </button>
-      </div>
+      </div>}
 
       {/* Content */}
       {warning && <p role="status" className="px-4 py-2 text-sm text-amber-500">{warning}</p>}

@@ -1,1 +1,1 @@
-export type VaultView = 'recent' | 'notes' | 'files' | 'deleted' | 'browse';
+export type VaultView = 'recent' | 'notes' | 'projects' | 'files' | 'deleted' | 'browse';

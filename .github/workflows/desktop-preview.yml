@@ -1,0 +1,78 @@
+name: Desktop preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and build Apple Silicon preview
+    runs-on: macos-15
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: personal-vault-ui
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PERSONAL_VAULT_SOURCE: ${{ github.workspace }}/personal-vault
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          path: personal-vault-ui
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: personal-vault-ui/package-lock.json
+      - name: Resolve the pinned Core revision
+        id: core
+        run: node -p '"ref=" + require("./desktop/vault-dependency.json").ref' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: personal-ai-systems/personal-vault
+          ref: ${{ steps.core.outputs.ref }}
+          path: personal-vault
+          persist-credentials: false
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          npm ci --prefix ../personal-vault
+      - name: Regression tests and type checks
+        run: |
+          npm test
+          npx --no-install tsc --noEmit
+          npm run test:mcp-bridge
+      - name: Build the pinned desktop runtime
+        run: npm run desktop:stage
+      - name: Package DMG and ZIP
+        run: npx --no-install electron-builder --mac --arm64 --publish never
+      - name: Packaged application acceptance
+        run: npm run test:desktop
+      - name: Record checksums and source revisions
+        run: |
+          shasum -a 256 dist/*.dmg dist/*.zip > dist/SHA256SUMS.txt
+          cp .desktop-stage/build-info.json dist/build-info.json
+          node -e 'const fs=require("node:fs"); fs.writeFileSync("dist/source-revisions.json", JSON.stringify({version:require("./package.json").version, ui:process.env.GITHUB_SHA, core:require("./desktop/vault-dependency.json").ref, run:process.env.GITHUB_SERVER_URL+"/"+process.env.GITHUB_REPOSITORY+"/actions/runs/"+process.env.GITHUB_RUN_ID},null,2)+"\n")'
+          cat dist/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload tested preview installers
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: personal-vault-preview-arm64-${{ github.sha }}
+          path: |
+            personal-vault-ui/dist/*.dmg
+            personal-vault-ui/dist/*.zip
+            personal-vault-ui/dist/SHA256SUMS.txt
+            personal-vault-ui/dist/build-info.json
+            personal-vault-ui/dist/source-revisions.json
+          if-no-files-found: error
+          retention-days: 30

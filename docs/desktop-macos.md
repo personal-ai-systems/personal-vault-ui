@@ -393,3 +393,17 @@ xcrun stapler staple "dist/mac-arm64/Personal Vault.app"
 - Child service processes absent after successful test exit.
 - The extracted ZIP and mounted read-only DMG both passed the packaged UI/file journey and retained a valid ad-hoc bundle signature after launch.
 - No Developer ID signing, Apple notarization or manual clean-machine folder-dialog acceptance claimed.
+
+## GitHub preview builds
+
+The Desktop preview workflow runs on pushes to `main` and can also be started
+manually from Actions. It checks out the exact Core revision from
+`desktop/vault-dependency.json`, installs locked dependencies, runs regression
+tests and type checks, builds the desktop runtime, packages the Apple Silicon
+DMG/ZIP, and runs the packaged application tests against a temporary Vault.
+Only a successful run uploads the installers, SHA-256 checksums, build metadata
+and source revisions as a 30-day Actions artifact. No personal Vault is needed.
+
+These are ad-hoc-signed preview builds. This workflow does not create a GitHub
+Release, replace existing release downloads, or provide Developer ID signing or
+notarization. Open the successful workflow run and download its preview artifact.

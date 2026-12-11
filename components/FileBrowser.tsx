@@ -5,6 +5,7 @@ import { ChevronRight, FileText, Folder, FolderOpen, File, FileCode, FileImage, 
 import MarkdownRenderer from './MarkdownRenderer';
 import NoteActions from './NoteActions';
 import AttachmentFolders from './AttachmentFolders';
+import FolderNavigation from './FolderNavigation';
 import { useVaultActions, useVaultInfo } from '@/lib/vault-info-client';
 
 interface FileItem {
@@ -201,11 +202,9 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
     void fetchFileContent(file.relativePath);
   };
 
-  const handleBreadcrumbClick = (index: number) => {
+  const navigateFolder = (next: string) => {
     handleClosePanel();
-    if (index < 0) { onPathChange(''); return; }
-    const parts = path.split('/').filter(p => p);
-    onPathChange(parts.slice(0, index + 1).join('/'));
+    onPathChange(next);
   };
 
   const handleClosePanel = () => {
@@ -309,7 +308,6 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
   };
 
   const vaultName = info?.name || 'Vault';
-  const breadcrumbs = path ? [vaultName, ...path.split('/').filter(p => p)] : [vaultName];
   const isEmpty = !loading && !error && directories.length === 0 && files.length === 0 && path === '';
 
   return (
@@ -317,22 +315,8 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
       {!detailOnly && <div className="flex-1 min-w-0 flex flex-col">
         {/* Breadcrumbs */}
         <div className="px-4 py-2 border-b border-border bg-surface-variant/50">
-          <div className="flex items-center flex-wrap gap-y-1 text-sm">
-            {breadcrumbs.map((crumb, index) => (
-              <div key={index} className="flex items-center">
-                {index > 0 && <ChevronRight className="w-3 h-3 mx-1 text-on-surface-variant" />}
-                <button
-                  onClick={() => handleBreadcrumbClick(index - 1)}
-                  className={`px-2 py-1 rounded hover:bg-hover transition-colors ${
-                    index === breadcrumbs.length - 1
-                      ? 'font-medium text-on-surface'
-                      : 'text-on-surface-variant'
-                  }`}
-                >
-                  {crumb}
-                </button>
-              </div>
-            ))}
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <div className="min-w-0 flex-1 basis-64"><FolderNavigation path={path} rootLabel={vaultName} kind="files" onNavigate={navigateFolder} resetAtRoot /></div>
             {onPresentationChange && /^raw(?:\/|$)/.test(path) && <div className="ml-auto flex gap-1" aria-label="Raw navigation">
               <button aria-pressed={presentation === 'conversations'} onClick={() => onPresentationChange('conversations')} className={`rounded px-2 py-1 text-xs ${presentation === 'conversations' ? 'bg-active text-primary' : 'hover:bg-hover'}`}>Daily conversations</button>
               <button aria-pressed={presentation === 'original'} onClick={() => onPresentationChange('original')} className={`rounded px-2 py-1 text-xs ${presentation === 'original' ? 'bg-active text-primary' : 'hover:bg-hover'}`}>Original files</button>

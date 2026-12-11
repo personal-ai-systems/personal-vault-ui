@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Clock, Files, PanelLeft, PanelLeftClose, Trash2 } from 'lucide-react';
+import { BookOpen, Clock, Files, Folders, PanelLeft, PanelLeftClose, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import FolderTree from './FolderTree';
 import { useVaultInfo } from '@/lib/vault-info-client';
@@ -21,18 +21,19 @@ export default function Sidebar({ currentView, onViewChange, currentPath = '', o
   const [collapsed, setCollapsed] = useState(false);
   const { info } = useVaultInfo();
   const isFiles = currentView === 'files' || currentView === 'browse';
+  const isMemory = currentView === 'recent' || currentView === 'notes';
   const primary = [
-    { id: 'recent', label: 'Recent', icon: Clock },
-    { id: 'notes', label: 'Memory', icon: BookOpen },
+    { id: 'recent', label: 'Memory', icon: BookOpen },
+    { id: 'projects', label: 'Projects', icon: Folders },
     { id: 'files', label: 'Files', icon: Files },
   ] as const;
   const secondary = [
     { id: 'deleted', label: 'Recently Deleted', icon: Trash2 },
   ] as const;
   const item = ({ id, label, icon: Icon }: { id: VaultView; label: string; icon: typeof Clock }) => (
-    <button key={id} onClick={() => onViewChange(id)} aria-current={(currentView === id || id === 'files' && isFiles) ? 'page' : undefined}
+    <button key={id} onClick={() => onViewChange(id)} aria-current={(currentView === id || id === 'recent' && isMemory || id === 'files' && isFiles) ? 'page' : undefined}
       aria-label={label} title={label}
-      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm ${(currentView === id || id === 'files' && isFiles) ? 'bg-active text-primary font-medium' : 'text-on-surface hover:bg-hover'}`}>
+      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm ${(currentView === id || id === 'recent' && isMemory || id === 'files' && isFiles) ? 'bg-active text-primary font-medium' : 'text-on-surface hover:bg-hover'}`}>
       <Icon className="h-5 w-5 shrink-0" />
       {!collapsed && <span className="hidden sm:block text-left">{label}</span>}
     </button>

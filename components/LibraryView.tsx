@@ -10,12 +10,13 @@ interface Material {
   type: string; groupYear: string | null; groupMonth: string | null;
 }
 interface Props {
+  embedded?: boolean;
   kind: 'notes' | 'files'; refreshKey: number; onChanged: () => void;
   onNewNote: () => void; onImportOpenAI: () => Promise<boolean>;
   importBusy?: boolean; importMessage?: string | null;
   initialOpen?: string | null; onOpened?: () => void;
 }
-export default function LibraryView({ kind, refreshKey, onChanged, onNewNote, onImportOpenAI, importBusy, importMessage, initialOpen, onOpened }: Props) {
+export default function LibraryView({ embedded = false, kind, refreshKey, onChanged, onNewNote, onImportOpenAI, importBusy, importMessage, initialOpen, onOpened }: Props) {
   const [files, setFiles] = useState<Material[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -62,12 +63,12 @@ export default function LibraryView({ kind, refreshKey, onChanged, onNewNote, on
   const open = (file: Material, expand = false) => { setExpanded(expand); setSelected(file); setPreviewFolder(file.relativePath.split('/').slice(0, -1).join('/')); setOpenRequest(file.relativePath); };
   return <div className="flex h-full min-w-0">
     <div className={`${selected ? 'hidden md:flex' : 'flex'} min-w-0 flex-1 flex-col`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-        <div><h2 className="text-lg font-semibold text-on-surface">{title}</h2><p className="text-sm text-on-surface-variant">{kind === 'notes' ? 'Your saved thoughts and conversations' : 'Your documents, images, videos and other saved files'}</p></div>
-        <button onClick={onChanged} aria-label={`Refresh ${title}`} className="rounded-lg p-2 hover:bg-hover"><RefreshCw className="h-4 w-4" /></button>
+      {(!embedded || years.length > 1 || kind === 'files') && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+        {!embedded && <><div><h2 className="text-lg font-semibold text-on-surface">{title}</h2><p className="text-sm text-on-surface-variant">{kind === 'notes' ? 'Your saved thoughts and conversations' : 'Your documents, images, videos and other saved files'}</p></div>
+        <button onClick={onChanged} aria-label={`Refresh ${title}`} className="rounded-lg p-2 hover:bg-hover"><RefreshCw className="h-4 w-4" /></button></>}
         {years.length > 1 && <label className="flex items-center gap-2 text-sm text-on-surface-variant">Year<select aria-label="Year" value={year} onChange={e => setYear(e.target.value)} className="rounded-lg border border-border bg-surface p-2 text-on-surface"><option value="all">All years</option>{years.map(value => <option key={value!}>{value}</option>)}</select></label>}
         {kind === 'files' && <label className="flex items-center gap-2 text-sm text-on-surface-variant">Show<select aria-label="File type" value={filter} onChange={e => setFilter(e.target.value)} className="max-w-full rounded-lg border border-border bg-surface p-2 text-on-surface"><option value="documents">Documents & media</option><option value="all">All file types</option><option value="exports">Exports only</option>{['Image', 'Document', 'PDF', 'Video', 'Audio', 'Spreadsheet', 'Presentation', 'Other'].map(type => <option key={type}>{type}</option>)}</select></label>}
-      </div>
+      </div>}
       <div className="flex-1 overflow-auto">
         {loading ? <p role="status" className="p-8 text-center text-sm text-on-surface-variant"><LoaderCircle className="mx-auto mb-3 h-6 w-6 animate-spin" />Loading your {kind}…</p>
         : error ? <p role="alert" className="p-6 text-red-600">{error}</p>
