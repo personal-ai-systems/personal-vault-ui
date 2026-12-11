@@ -29,7 +29,13 @@ Personal Vault does not bundle model subscriptions or automatically connect ever
 
 ## Try the early preview
 
-**[Download preview.13 for Mac — Apple Silicon (.dmg)](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.13/Personal.Vault-0.2.1-preview.13-arm64.dmg)**
+**[Download preview.16 for Mac — Apple Silicon (.dmg)](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64.dmg)**
+
+[ZIP download](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64-mac.zip) · [SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/SHA256SUMS.txt) · [Release notes](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.16)
+
+These are public GitHub prerelease downloads: no sign-in is needed, and they have
+no 30-day Actions artifact expiry. The installers come from the
+[tested preview.16 build](https://github.com/personal-ai-systems/personal-vault-ui/actions/runs/48733944273).
 
 For Macs with an Apple M-series chip. Intel Macs and Windows are not supported by this build.
 
@@ -39,15 +45,41 @@ For Macs with an Apple M-series chip. Intel Macs and Windows are not supported b
 4. To bring your ChatGPT history with you, choose **1. Import OpenAI data** and select the ZIP downloaded from **ChatGPT → Settings → Data controls → Export data**. Each conversation becomes a readable `.md` file under `raw/year/month`.
 5. Or choose **Add to memory**, save a test note, attach a file and search for it. Delete the test note and restore it from **Recently Deleted**.
 
+**Upgrading?** Save open notes, quit Personal Vault and replace the app in
+Applications. Keep your existing Vault folder and settings; do not delete the
+old app first or choose Keep Both. Open the installed copy and check
+**Personal Vault → About Personal Vault → 0.2.1-preview.16**. No Vault migration is
+required. Automatic app updates are not included.
+
 The OpenAI import is also available later under **Settings → Import OpenAI data**. Re-importing the same export skips conversations already in the Vault. The current importer converts conversation text; files and images referenced inside conversations remain in the original export. See [OpenAI's data export guide](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) for how to request the ZIP.
 
 This is an early test version, with rough edges. Start with copies of files you can afford to lose. Cloud backup/sync and automatic app updates are not included.
 
 **[Report a problem or suggest an improvement](https://github.com/personal-ai-systems/personal-vault-ui/issues)** — tell us what you tried, what happened, and your macOS version. Please leave private notes and personal information out of reports and screenshots.
 
-[Release notes and ZIP download](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.13) · [First-time testing guide](docs/testing-preview.md)
+[First-time testing and upgrade guide](docs/testing-preview.md)
 
 Importing does not automatically connect ChatGPT to your folder or change its built-in memory. To ask about an imported conversation immediately, attach its Markdown file to a ChatGPT conversation. Automatic Vault search needs a separately configured MCP connection; the desktop app alone does not provide remote ChatGPT access.
+
+## Find your way around
+
+| Section | What it is for |
+| --- | --- |
+| **Memory → Recent** | The default view: your 50 most recently updated saved memories. |
+| **Memory → All** | Browse all your saved notes and conversations. Switching range preserves your search and reruns it in that range. |
+| **Projects** | Browse existing folders under `structured/projects`, create groups and link saved memories or files without copying their originals. |
+| **Files** | Browse the original Vault folders and files, including technical material. Use clickable breadcrumbs or **Up** to navigate. |
+| **Recently Deleted** | Restore memories deleted through the app. |
+
+Projects and Files both have breadcrumbs and an Up button, with a compact menu
+for long paths. Up stops at the project root in Projects and the selected Vault
+root in Files. Double-click a memory/file, or use **Expand preview**, to read it
+in a larger view.
+
+Project grouping is manual and links whole files. Several groups may refer to
+one original; removing a project link leaves that original untouched. Automatic
+topic assignment and individual-message selection are not included. See
+[Projects](docs/projects.md) for the readable link format and current limits.
 
 ## For developers
 

@@ -1,4 +1,4 @@
-# Try Personal Vault preview.13
+# Try Personal Vault preview.16
 
 Personal Vault keeps your conversations and notes as ordinary files you own. You can read them without AI, or share selected context with an AI without starting from scratch. Importing your history is not training a model and does not automatically change ChatGPT's memory.
 
@@ -7,11 +7,11 @@ This installer is for Apple Silicon Macs (M1/M2/M3 and later), not Intel Macs or
 ## Install
 
 1. Save any open notes and quit the old Personal Vault app.
-2. Download [Personal Vault 0.2.1-preview.13 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.13/Personal.Vault-0.2.1-preview.13-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.13/Personal.Vault-0.2.1-preview.13-arm64-mac.zip) is also available.
+2. Download [Personal Vault 0.2.1-preview.16 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64-mac.zip) and [SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/SHA256SUMS.txt) are also available. No GitHub sign-in is needed, and these release downloads have no Actions artifact expiry.
 3. Open the DMG and drag Personal Vault into Applications. Choose **Replace** if asked. **Do not delete the old app first or choose Keep Both.** Replacing the app does not migrate or delete your separate Vault folder. Do not use an app-cleaning utility or remove Library settings during an ordinary upgrade.
 4. Open Personal Vault from Applications, not an older Chrome shortcut named Personal Vault.
 5. This preview is ad-hoc signed, not Apple-notarized. macOS may block it again even if you approved an older build. After attempting to open it, use System Settings → Privacy & Security → Open Anyway only if you trust this download. Do not disable Gatekeeper or your Mac's security globally. If there is no safe approval option, stop and send the exact message.
-6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.13**.
+6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.16**.
 7. On first launch, create a new Vault and choose a test location. If the app remembers an existing folder, that is expected: use Personal Vault → Open another Vault… → Create a new Vault. Check the full folder path in the sidebar before testing.
 
 ## Upgrade an existing installation
@@ -31,11 +31,11 @@ separate unimplemented feature. Ordinary downloaded-app confirmation prompts can
 still occur for properly signed software. Do not disable Gatekeeper or strip
 quarantine as an update mechanism.
 
-### Local Codex is the primary connection scenario
+### Connect local Codex (optional)
 
-The tester's client is local Codex. The **Connect Codex…** menu connects
+If you use local Codex, the **Connect Codex…** menu connects
 it to the app-owned server; it does not need a public endpoint or web tunnel.
-Follow [the Codex and upgrade guide](../../personal-vault/docs/connecting-ai-clients.md).
+Follow [the Codex and upgrade guide](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/connecting-ai-clients.md).
 Its connection menu supplies a registration command; run it in Codex's supported
 configuration workflow and start a new chat. The ChatGPT web section below is
 optional and is not a prerequisite for local Codex.
@@ -51,7 +51,7 @@ writing system where possible; no particular language is required.
 | --- | --- | --- |
 | 1. Your folder | In Files, open a file and choose Open folder, or use the app's Open Vault folder command. | The file action opens its containing Finder folder and selects the file. The global command opens the selected Vault root. Your notes are not hidden inside the application. |
 | 2. Any language | Choose Add to memory. Use your test title as the filename, with a `.md` extension, and enter your test sentence. Save. | The memory opens, a readable `.md` file exists in Finder, and the exact original characters, punctuation and emoji stay intact. |
-| 3. Latest first | Create a second note. Then edit and save the first one. Open Recent and the containing folder. | The most recently modified note is above the older note. No scrolling to the bottom is needed. |
+| 3. Latest first | Create a second note. Then edit and save the first one. Open Memory → Recent and the containing folder. | The most recently modified note is above the older note. No scrolling to the bottom is needed. |
 | 4. Find it | Search for a distinctive phrase from your saved test sentence, then open the result. | The correct note and its full content appear. Clear the search to return to browsing. |
 | 5. Save safely | Try creating another note with the same filename in the same folder. | The app refuses to replace the existing note. Its original content remains. |
 | 6. Attachment | Open the first note, attach a disposable picture, and inspect its folder in Finder. | The image appears in the note; a visible sibling `.assets` folder holds the attachment. |
@@ -61,6 +61,21 @@ writing system where possible; no particular language is required.
 | 10. Repeat import | Select that same export again. | Previously imported conversations are skipped, not duplicated or overwritten. |
 
 The importer currently converts conversation text. Referenced images/files remain in the original export; keep that ZIP private and retain it. A large export can take time. Do not send your export or private screenshots with a bug report.
+
+## Check the preview.16 navigation
+
+Use disposable notes and groups in your test Vault for these checks.
+
+| Check | Expected result |
+| --- | --- |
+| Open Memory; switch Recent / All while searching. | Recent is the default and covers the newest 50 ordinary memories. All includes older memories. Switching range keeps the query and changes its scope. |
+| Create a project; use Add existing to link a test memory. | The project shows a link to the original. Add the same memory to a second project; there is still only one original file. |
+| Remove the test memory from one project. | Only that link disappears. The memory still opens in the other project and in Files. |
+| Open a nested project or folder; click an ancestor breadcrumb and use Up. | Each control reaches the indicated parent. Up is disabled at the project root in Projects and the Vault root in Files. Long paths have a parent-folder menu. |
+| Double-click a memory/file, or choose Expand preview. | A larger reading view opens inside the app. Escape returns to the previous preview. |
+
+Grouping is manual. No automatic AI classification, file movement or migration
+is part of these features.
 
 ## Regression checks for the two reported bugs (optional)
 
@@ -74,7 +89,7 @@ title: Thoughts: plans 📝
 Nothing in this file should be silently rewritten.
 ```
 
-The header deliberately has a formatting mistake: an unquoted colon inside the title. Recent must still list all notes. Opening it from the folder or Recent must show a short warning and the complete original text, including the header. Unicode characters and emoji are not the error.
+The header deliberately has a formatting mistake: an unquoted colon inside the title. Memory → Recent must still list the recent notes. Opening it from the folder or Memory → Recent must show a short warning and the complete original text, including the header. Unicode characters and emoji are not the error.
 
 Create a second file, `object-title.md`:
 
@@ -85,7 +100,7 @@ title: {nested: value}
 # Another readable note
 ```
 
-Its title is not text. Recent and search must use `object-title.md` as the display name, not crash or show `[object Object]`. Both original files must remain unchanged.
+Its title is not text. Memory → Recent and search must use `object-title.md` as the display name, not crash or show `[object Object]`. Both original files must remain unchanged.
 
 ## Ask ChatGPT about your imported history
 
@@ -100,8 +115,8 @@ Expected: the answer agrees with the file you can inspect yourself. ChatGPT only
 ### Optional: automatic search through MCP
 
 For the prepared local Codex connection update, see the sibling Vault repository's
-[client connection guide](../../personal-vault/docs/connecting-ai-clients.md).
-Preview.12 includes the Connect Codex menu and authenticated local connection.
+[client connection guide](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/connecting-ai-clients.md).
+This preview includes the Connect Codex menu and authenticated local connection.
 
 **Not connected automatically in this preview.** The bundled server is local to the Mac. A local compatible client can be configured separately. ChatGPT on the web needs a reachable server or a separately configured Secure MCP Tunnel, with access limited to **your** selected folder. Do not paste `localhost` into ChatGPT and expect it to reach your Mac. Never use another person's Vault endpoint or expose an unauthenticated server to the internet.
 
