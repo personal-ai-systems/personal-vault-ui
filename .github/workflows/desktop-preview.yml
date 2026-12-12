@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_prerelease:
+        description: Publish the tested installers as a public GitHub prerelease
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -90,3 +95,59 @@ jobs:
             personal-vault-ui/dist/source-revisions.json
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    name: Publish tested prerelease
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Download this run's tested installers
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name "personal-vault-preview-macos-arm64-$GITHUB_SHA" --dir artifacts/macos
+          gh run download "$GITHUB_RUN_ID" --name "personal-vault-preview-windows-x64-$GITHUB_SHA" --dir artifacts/windows
+      - name: Verify both native payloads and source revisions
+        run: node scripts/prepare-desktop-release.mjs
+      - name: Create and verify the prerelease
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { readFile, readdir } from 'node:fs/promises';
+          const gh = args => execFileSync('gh', args, { encoding: 'utf8' }).trim();
+          const { version } = JSON.parse(await readFile('package.json'));
+          const match = /^\d+\.\d+\.\d+-preview\.(\d+)$/.exec(version);
+          assert.ok(match, 'Only preview versions can use this publication job.');
+          const tag = 'v' + version;
+          const notes = `docs/release-notes-preview${match[1]}.md`;
+          await readFile(notes); // Missing release notes stop publication.
+          const assets = (await readdir('publish')).sort();
+          gh(['release', 'create', tag, ...assets.map(name => 'publish/' + name), '--target', process.env.GITHUB_SHA, '--title', 'Personal Vault ' + version, '--prerelease', '--draft', '--notes-file', notes]);
+          const release = JSON.parse(gh(['api', `repos/${process.env.GH_REPO}/releases/tags/${tag}`]));
+          assert.equal(release.draft, true);
+          assert.equal(release.prerelease, true);
+          assert.equal(release.target_commitish, process.env.GITHUB_SHA);
+          assert.deepEqual(release.assets.map(asset => asset.name).sort(), assets);
+          const checks = (await readFile('publish/SHA256SUMS.txt', 'utf8')).trim().split('\n');
+          for (const line of checks) {
+            const [, hash, name] = /^([a-f0-9]{64})  (.+)$/.exec(line);
+            const asset = release.assets.find(asset => asset.name === name);
+            assert.equal(asset.state, 'uploaded');
+            assert.equal(asset.digest, 'sha256:' + hash, `Uploaded payload changed: ${name}`);
+          }
+          gh(['release', 'edit', tag, '--draft=false', '--prerelease']);
+          console.log(gh(['release', 'view', tag, '--json', 'url,isDraft,isPrerelease,tagName']));
+          NODE

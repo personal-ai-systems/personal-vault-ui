@@ -1,20 +1,28 @@
-# Try Personal Vault preview.16
+# Try Personal Vault preview.17
 
 Personal Vault keeps your conversations and notes as ordinary files you own. You can read them without AI, or share selected context with an AI without starting from scratch. Importing your history is not training a model and does not automatically change ChatGPT's memory.
 
-This installer is for Apple Silicon Macs (M1/M2/M3 and later), not Intel Macs or Windows. Start with a separate test folder. Do not use your only copy of important notes.
+Preview.17 includes Windows x64 and Apple Silicon Mac installers. Start with a separate test folder. Do not use your only copy of important notes. Windows 11 manual download/install acceptance is still pending; the Windows installer and UI have been checked on a disposable CI runner.
 
-## Install
+## Install on Windows
+
+1. Save open notes and quit an existing Personal Vault installation.
+2. Download the [Windows x64 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64-setup.exe). A [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64.zip) is also available.
+3. Run the per-user installer, then open Personal Vault from the Start menu. It does not require administrator elevation. The preview is unsigned; keep Windows security protections enabled and report any block.
+4. Keep your existing Vault/settings when upgrading, or choose a disposable test folder on first use. Check About for **0.2.1-preview.17**.
+5. Run the common file/navigation checks below, using File Explorer wherever the instructions say Finder. Local Codex registration uses the copied command in PowerShell.
+
+## Install on Mac
 
 1. Save any open notes and quit the old Personal Vault app.
-2. Download [Personal Vault 0.2.1-preview.16 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64-mac.zip) and [SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/SHA256SUMS.txt) are also available. No GitHub sign-in is needed, and these release downloads have no Actions artifact expiry.
+2. Download [Personal Vault 0.2.1-preview.17 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal.Vault-0.2.1-preview.17-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal.Vault-0.2.1-preview.17-arm64-mac.zip) and [SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/SHA256SUMS.txt) are also available. No GitHub sign-in is needed, and these release downloads have no Actions artifact expiry.
 3. Open the DMG and drag Personal Vault into Applications. Choose **Replace** if asked. **Do not delete the old app first or choose Keep Both.** Replacing the app does not migrate or delete your separate Vault folder. Do not use an app-cleaning utility or remove Library settings during an ordinary upgrade.
 4. Open Personal Vault from Applications, not an older Chrome shortcut named Personal Vault.
 5. This preview is ad-hoc signed, not Apple-notarized. macOS may block it again even if you approved an older build. After attempting to open it, use System Settings → Privacy & Security → Open Anyway only if you trust this download. Do not disable Gatekeeper or your Mac's security globally. If there is no safe approval option, stop and send the exact message.
-6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.16**.
+6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.17**.
 7. On first launch, create a new Vault and choose a test location. If the app remembers an existing folder, that is expected: use Personal Vault → Open another Vault… → Create a new Vault. Check the full folder path in the sidebar before testing.
 
-## Upgrade an existing installation
+## Upgrade an existing Mac installation
 
 Save notes and quit Personal Vault before replacing it. If a local Codex session
 is using its MCP connection, end that session first. Replace the app in the same
@@ -62,7 +70,7 @@ writing system where possible; no particular language is required.
 
 The importer currently converts conversation text. Referenced images/files remain in the original export; keep that ZIP private and retain it. A large export can take time. Do not send your export or private screenshots with a bug report.
 
-## Check the preview.16 navigation
+## Check the preview.17 navigation
 
 Use disposable notes and groups in your test Vault for these checks.
 
@@ -132,4 +140,4 @@ Expected: an actual search and read of the test note with the exact phrase/path.
 
 ## Report the result
 
-Reply with the version from About, your macOS version, the check number, what you clicked, what you expected and what happened. A cropped screenshot is useful; remove private content. Mark a check as **passed**, **failed**, **not tested** or **connection not configured**. A successful local MCP test is not proof of ChatGPT access.
+Reply with the version from About, your operating-system version, the check number, what you clicked, what you expected and what happened. A cropped screenshot is useful; remove private content. Mark a check as **passed**, **failed**, **not tested** or **connection not configured**. A successful local MCP test is not proof of ChatGPT access.

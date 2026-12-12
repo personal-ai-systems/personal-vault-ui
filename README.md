@@ -4,7 +4,7 @@
 
 Personal Vault is your independent memory store. It keeps conversations, experiences, decisions and attachments as ordinary files in a folder you own. This desktop client lets you browse, search and edit that memory without Personal Assistant, a model account or a daily-planning workflow. The same files remain readable in Finder, Windows File Explorer, Obsidian, VS Code or any Markdown editor.
 
-This repository contains the first desktop client, and the current download is a macOS Apple Silicon preview. The Personal Vault engine itself is verified on macOS, Windows and Linux. Windows/Linux installers and secure access from ChatGPT or other compatible mobile MCP clients are **coming soon**; see the [platform support and architecture](https://github.com/personal-ai-systems/personal-vault#platform-support) in the main repository.
+This repository contains the desktop client, with previews for **Windows x64 and macOS Apple Silicon**. The Personal Vault engine itself is verified on macOS, Windows and Linux. Linux desktop packaging and secure access from ChatGPT or other compatible mobile MCP clients are **coming soon**; see the [platform support and architecture](https://github.com/personal-ai-systems/personal-vault#platform-support) in the main repository.
 
 The MVP interface and documentation are in English. Your saved files, memory,
 archives and indexes can contain any language and are not translated. Additional
@@ -15,13 +15,13 @@ your own content.
 
 - **Switch AI models without rebuilding your memory.** Your saved context lives in your folder instead of being trapped inside one provider's chat history.
 - **Choose the right model for each job.** Use OpenAI GPT or Codex models, Anthropic Claude, Google Gemini, DeepSeek, Kimi, or local models such as Llama, Qwen and Mistral through a suitable client.
-- **Use it without AI.** The Mac app and ordinary files work on their own. No connector or MCP setup is required.
+- **Use it without AI.** The desktop app and ordinary files work on their own. No connector or MCP setup is required.
 - **Connect AI when it helps.** A compatible client can use the optional MCP interface to list, read, search, create and update the same files.
 - **Stay in control.** There is no hidden canonical database, required account or cloud subscription. You choose the folder and your backup.
 
 ## Three ways to use it
 
-1. **As a Mac app:** choose a folder, then browse, search and edit your notes.
+1. **As a desktop app:** choose a folder, then browse, search and edit your notes.
 2. **As ordinary files:** open them directly or give selected files to any AI client that accepts file input.
 3. **Through MCP:** connect a compatible AI client for controlled access to the Vault's file tools.
 
@@ -29,15 +29,31 @@ Personal Vault does not bundle model subscriptions or automatically connect ever
 
 ## Try the early preview
 
-**[Download preview.16 for Mac — Apple Silicon (.dmg)](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64.dmg)**
+| Preview.17 | Installer | ZIP alternative |
+| --- | --- | --- |
+| Windows x64 | [Download EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64-setup.exe) | [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64.zip) |
+| Mac — Apple Silicon | [Download DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal.Vault-0.2.1-preview.17-arm64.dmg) | [Mac ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal.Vault-0.2.1-preview.17-arm64-mac.zip) |
 
-[ZIP download](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/Personal.Vault-0.2.1-preview.16-arm64-mac.zip) · [SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.16/SHA256SUMS.txt) · [Release notes](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.16)
+[SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/SHA256SUMS.txt) · [Release notes](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.17) · [Build/source receipt](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/source-revisions.json)
 
 These are public GitHub prerelease downloads: no sign-in is needed, and they have
-no 30-day Actions artifact expiry. The installers come from the
-[tested preview.16 build](https://github.com/personal-ai-systems/personal-vault-ui/actions/runs/48733944273).
+no scheduled Actions artifact expiry. Both native builds pass their automated
+UI/MCP checks; Windows also passes installer/uninstaller checks on a disposable
+Windows runner. Manual Windows 11 browser-download acceptance is still pending.
 
-For Macs with an Apple M-series chip. Intel Macs and Windows are not supported by this build.
+### Windows
+
+Download and run the EXE, then open **Personal Vault** from the Start menu.
+It installs for your user without administrator elevation. To update, save your
+notes, quit the app and run the new installer; keep your Vault folder and
+settings. See [Windows instructions](docs/desktop-windows.md).
+
+This preview is unsigned, so SmartScreen or organizational policy may warn or
+block it. Keep Windows security protections enabled. Windows ARM64 is not tested.
+
+### Mac
+
+For Macs with an Apple M-series chip; Intel Macs are not supported by this build.
 
 1. Open the DMG and drag **Personal Vault** into **Applications**.
 2. Open the app. This preview is ad-hoc signed but is not Developer ID signed or notarized: macOS may block it. If you choose to proceed, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. A new preview build may require this approval again. Do not disable macOS security globally.
@@ -48,14 +64,14 @@ For Macs with an Apple M-series chip. Intel Macs and Windows are not supported b
 **Upgrading?** Save open notes, quit Personal Vault and replace the app in
 Applications. Keep your existing Vault folder and settings; do not delete the
 old app first or choose Keep Both. Open the installed copy and check
-**Personal Vault → About Personal Vault → 0.2.1-preview.16**. No Vault migration is
+**Personal Vault → About Personal Vault → 0.2.1-preview.17**. No Vault migration is
 required. Automatic app updates are not included.
 
 The OpenAI import is also available later under **Settings → Import OpenAI data**. Re-importing the same export skips conversations already in the Vault. The current importer converts conversation text; files and images referenced inside conversations remain in the original export. See [OpenAI's data export guide](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) for how to request the ZIP.
 
 This is an early test version, with rough edges. Start with copies of files you can afford to lose. Cloud backup/sync and automatic app updates are not included.
 
-**[Report a problem or suggest an improvement](https://github.com/personal-ai-systems/personal-vault-ui/issues)** — tell us what you tried, what happened, and your macOS version. Please leave private notes and personal information out of reports and screenshots.
+**[Report a problem or suggest an improvement](https://github.com/personal-ai-systems/personal-vault-ui/issues)** — tell us what you tried, what happened, and your operating-system version. Please leave private notes and personal information out of reports and screenshots.
 
 [First-time testing and upgrade guide](docs/testing-preview.md)
 
@@ -85,6 +101,6 @@ topic assignment and individual-message selection are not included. See
 
 This repository contains the desktop interface and native packaging. The [Personal Vault engine](https://github.com/personal-ai-systems/personal-vault) handles file operations through a local MCP service, bundled with the desktop app. End users do not need Node.js or MCP configuration.
 
-Keep both source repositories as sibling directories. See [Mac desktop development](docs/desktop-macos.md) and the [Windows x64 installer pipeline](docs/desktop-windows.md) for build instructions and limitations. GitHub Actions builds and tests both platforms; successful jobs upload installers with checksums as 30-day artifacts. These are separate from the public preview.16 release linked above. Windows builds are unsigned and still need Windows 11 download/install acceptance.
+Keep both source repositories as sibling directories. See [Mac desktop development](docs/desktop-macos.md) and the [Windows x64 installer pipeline](docs/desktop-windows.md) for build instructions and limitations. GitHub Actions builds and tests both platforms; successful jobs upload installers with checksums as 30-day artifacts. The manual **Publish the tested installers** option publishes those files as public prerelease assets after verification. Public preview.17 downloads are linked above. Windows builds are unsigned and still need Windows 11 download/install acceptance.
 
 Each public downloadable preview is built from its tagged release; later source changes and Actions artifacts are not silently substituted into that release.

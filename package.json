@@ -5,7 +5,7 @@
   "scripts": {
     "sync:design-system": "node scripts/sync-design-system.mjs",
     "test:design-system": "node scripts/test-design-system.mjs",
-    "test": "node scripts/test-ui-rules.mjs && node scripts/test-frontmatter.mjs && node scripts/test-content-views.mjs && node scripts/test-editor-text.mjs && node scripts/test-product-boundary.mjs && node scripts/test-design-system.mjs && node scripts/test-conversation-navigation.mjs && node --test scripts/test-conversation-classification.mjs && node --test scripts/test-root-folders.mjs && node --test scripts/test-reveal-location.cjs && node --test scripts/test-build-toolchain.mjs && node --test scripts/test-projects.mjs && node --test scripts/test-folder-navigation.mjs && node --test scripts/test-desktop-platform.cjs",
+    "test": "node scripts/test-ui-rules.mjs && node scripts/test-frontmatter.mjs && node scripts/test-content-views.mjs && node scripts/test-editor-text.mjs && node scripts/test-product-boundary.mjs && node scripts/test-design-system.mjs && node scripts/test-conversation-navigation.mjs && node --test scripts/test-conversation-classification.mjs && node --test scripts/test-root-folders.mjs && node --test scripts/test-reveal-location.cjs && node --test scripts/test-build-toolchain.mjs && node --test scripts/test-projects.mjs && node --test scripts/test-folder-navigation.mjs && node --test scripts/test-desktop-platform.cjs && node --test scripts/test-desktop-release.mjs",
     "test:mcp-bridge": "node scripts/test-mcp-bridge.mjs",
     "dev": "next dev",
     "build": "next build",

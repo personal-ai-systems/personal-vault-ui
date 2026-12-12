@@ -3,12 +3,13 @@
 The Desktop preview GitHub Actions workflow builds on Windows x64 as well as
 macOS arm64. Windows produces a current-user NSIS installer (`.exe`) and a ZIP
 of the unpacked application, with checksums and exact UI/Core source revisions.
-The existing public Mac preview.16 remains a separate, unchanged release.
+Preview.17 publishes both native builds as public GitHub prerelease downloads.
 
 ## Installation
 
-After a successful Windows workflow run, download its `windows-x64` artifact
-from Actions and extract it. Run `Personal-Vault-<version>-win-x64-setup.exe`,
+Download the [preview.17 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64-setup.exe)
+or [ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64.zip).
+Run `Personal-Vault-0.2.1-preview.17-win-x64-setup.exe`,
 then open Personal Vault from the Start menu. A fresh installation offers a new
 Vault or an existing readable folder. Users do not need Node.js or MCP setup.
 
@@ -23,9 +24,11 @@ Signing and reputation are separate release work. Windows ARM64, Windows on
 ARM emulation and a browser-downloaded Windows 11 functional test are not
 established by the x64 CI build.
 
-Actions artifacts require GitHub sign-in and expire after 30 days. A separately
-published GitHub prerelease is required for permanent anonymous downloads;
-this build workflow does not create or replace releases automatically.
+Public release assets require no GitHub sign-in and have no scheduled expiry.
+Ordinary Actions artifacts still require sign-in and expire after 30 days.
+The workflow's manual publication option verifies both native builds, payload
+checksums and source revisions before publishing a prerelease. Ordinary pushes
+produce build artifacts; release publication requires that explicit option.
 
 ## Local build
 
