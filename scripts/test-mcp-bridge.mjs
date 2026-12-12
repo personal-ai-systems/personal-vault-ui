@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import connectionHelpers from '../desktop/mcp-connection.cjs';
+import connectionSecurity from '../desktop/connection-security.cjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = await mkdtemp(path.join(tmpdir(), 'vault-bridge-'));
@@ -69,9 +70,13 @@ try {
   await assert.rejects(client.listTools(), /unavailable/);
   await connectionHelpers.publishConnection(fixture, { url: second.url, token, root: secondRoot, pid: process.pid });
   assert.equal((await client.callTool({ name: 'vault_files_list', arguments: {} })).structuredContent.items.length, 0);
-  await chmod(descriptor, 0o644);
+  if (process.platform === 'win32') {
+    const { execFileSync } = await import('node:child_process');
+    const script = `$p=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(descriptor).toString('base64')}')); $acl=Get-Acl -LiteralPath $p; $sid=New-Object Security.Principal.SecurityIdentifier('S-1-1-0'); $rule=New-Object Security.AccessControl.FileSystemAccessRule($sid,[Security.AccessControl.FileSystemRights]::Read,[Security.AccessControl.AccessControlType]::Allow); $acl.AddAccessRule($rule); Set-Acl -LiteralPath $p -AclObject $acl;`;
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true });
+  } else await chmod(descriptor, 0o644);
   await assert.rejects(client.listTools(), /unavailable/);
-  await chmod(descriptor, 0o600);
+  await connectionSecurity.protectConnectionFile(descriptor);
   const stopped = once(second.server, 'exit');
   second.server.kill('SIGTERM');
   await stopped;
@@ -87,5 +92,5 @@ try {
     child.kill('SIGTERM');
     await exited;
   }));
-  await rm(fixture, { recursive: true, force: true });
+  await rm(fixture, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

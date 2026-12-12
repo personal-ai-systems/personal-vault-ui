@@ -83,6 +83,8 @@ topic assignment and individual-message selection are not included. See
 
 ## For developers
 
-This repository contains the desktop interface and macOS packaging. The [Personal Vault engine](https://github.com/personal-ai-systems/personal-vault) handles file operations through a local MCP service, bundled with the desktop app. End users do not need Node.js or MCP configuration.
+This repository contains the desktop interface and native packaging. The [Personal Vault engine](https://github.com/personal-ai-systems/personal-vault) handles file operations through a local MCP service, bundled with the desktop app. End users do not need Node.js or MCP configuration.
 
-Keep both source repositories as sibling directories. See [desktop development](docs/desktop-macos.md) for build instructions and limitations. Each downloadable preview is built from its tagged release; later source changes are not part of that download.
+Keep both source repositories as sibling directories. See [Mac desktop development](docs/desktop-macos.md) and the [Windows x64 installer pipeline](docs/desktop-windows.md) for build instructions and limitations. GitHub Actions builds and tests both platforms; successful jobs upload installers with checksums as 30-day artifacts. These are separate from the public preview.16 release linked above. Windows builds are unsigned and still need Windows 11 download/install acceptance.
+
+Each public downloadable preview is built from its tagged release; later source changes and Actions artifacts are not silently substituted into that release.

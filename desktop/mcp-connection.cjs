@@ -1,13 +1,17 @@
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
+const { protectConnectionFile } = require('./connection-security.cjs');
 
 async function publishConnection(directory, connection) {
   await fsp.mkdir(directory, { recursive: true });
   const target = path.join(directory, 'mcp-connection.json');
   const temporary = `${target}.${process.pid}.tmp`;
   await fsp.writeFile(temporary, JSON.stringify({ version: 1, ...connection }), { mode: 0o600, flag: 'wx' });
-  await fsp.rename(temporary, target);
+  try {
+    await protectConnectionFile(temporary);
+    await fsp.rename(temporary, target);
+  } catch (error) { await fsp.rm(temporary, { force: true }); throw error; }
   return target;
 }
 
@@ -18,8 +22,9 @@ function removeConnection(target, pid = process.pid) {
   } catch {}
 }
 
-function codexCommand(executable, bridge, descriptor) {
-  const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
+function codexCommand(executable, bridge, descriptor, platform = process.platform) {
+  const posixQuote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
+  const quote = platform === 'win32' ? value => `'${value.replaceAll("'", "''")}'` : posixQuote;
   return `codex mcp add personal_vault --env ELECTRON_RUN_AS_NODE=1 -- ${[executable, bridge, descriptor].map(quote).join(' ')}`;
 }
 

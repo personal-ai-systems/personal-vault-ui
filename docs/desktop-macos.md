@@ -397,10 +397,12 @@ xcrun stapler staple "dist/mac-arm64/Personal Vault.app"
 ## GitHub preview builds
 
 The Desktop preview workflow runs on pushes to `main` and can also be started
-manually from Actions. It checks out the exact Core revision from
+manually from Actions. It has separate native macOS arm64 and Windows x64 jobs;
+see [Windows packaging and acceptance](desktop-windows.md). Each checks out the exact Core revision from
 `desktop/vault-dependency.json`, installs locked dependencies, runs regression
-tests and type checks, builds the desktop runtime, packages the Apple Silicon
-DMG/ZIP, and runs the packaged application tests against a temporary Vault.
+tests and type checks, builds the desktop runtime, packages its native installers,
+and runs packaged application tests against a temporary Vault. The Mac job emits
+DMG/ZIP; Windows emits an NSIS EXE/ZIP and checks the installed application.
 Only a successful run uploads the installers, SHA-256 checksums, build metadata
 and source revisions as a 30-day Actions artifact. No personal Vault is needed.
 

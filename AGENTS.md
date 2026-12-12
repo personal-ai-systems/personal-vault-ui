@@ -32,8 +32,9 @@ Unicode preservation tests. See the shared product boundary for this decision.
 
 ## Current State
 The project has a working Next.js/Electron desktop client with shadcn/ui
-components. The simpler normal/advanced redesign is local, uncommitted work;
-see its handoff below before continuing. Review existing code in:
+components. The Memory/Projects/Files redesign is published in Mac preview.16.
+Preview.17 adds a Windows x64 build/acceptance pipeline; build artifacts and
+published releases remain distinct. See its handoff below. Review code in:
 - `app/` - Next.js app router pages
 - `components/` - React components
 - `lib/` - Utility functions (if exists)
@@ -50,7 +51,7 @@ see its handoff below before continuing. Review existing code in:
 
 ## Testing
 Test ONLY with temporary fixture folders. Never use the real user Vault.
-Desktop architecture and commands: see docs/desktop-macos.md.
+Desktop architecture and commands: see docs/desktop-macos.md and docs/desktop-windows.md.
 
 Run `npm test` and `npm run test:desktop` after changes. The desktop suite must
 exercise rendered buttons, not only direct HTTP calls: a missing browser Origin
@@ -87,8 +88,9 @@ Recently Deleted is recoverable, distinct from Archive, and has no automatic
 purge or permanent-delete action. File movement belongs in the shared Vault
 library, not UI filesystem code. Preserve unrelated MCP-connection work.
 Run the content-view and packaged `simple-ui-qa.cjs` checks after changes.
-The redesign is local work until explicitly packaged, reviewed and published;
-the public preview.3 must not be described as containing it.
+Do not infer release availability from the working-tree version. Verify the
+actual release/tag/assets; Windows CI success does not establish Windows 11
+download trust or a separately published prerelease.
 
 ## Notes
 - Research references and old mixed-product plans do not override the product boundary.

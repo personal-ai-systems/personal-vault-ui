@@ -7,9 +7,11 @@ const { pathToFileURL } = require('node:url');
 const { randomBytes } = require('node:crypto');
 const { publishConnection, removeConnection, codexCommand } = require('./mcp-connection.cjs');
 const { resolveRevealTarget } = require('./reveal-location.cjs');
+const { assertPrivateConnectionFile } = require('./connection-security.cjs');
 let window, children = [], quitting = false, vaultRoot;
 const smokeRevealRequests = [];
 let connectionFile;
+const smokeDefaultUserData = process.env.PV_DESKTOP_SMOKE_ROOT ? app.getPath('userData') : null;
 const token = randomBytes(32).toString('hex');
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 // The Vault is installed as a real npm dependency, pinned by
@@ -279,9 +281,9 @@ async function boot() {
   window.webContents.setWindowOpenHandler(({url})=>{openWebLink(url);return {action:'deny'};});
   window.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==uiURL){event.preventDefault();openWebLink(url);}});
   await configureAboutPanel();
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Personal Vault',submenu:[{role:'about'},{type:'separator'},{label:'Open another Vault…',click:()=>{switchVault().catch(error=>console.error(error));}},{label:'Show Vault in Finder',click:()=>{revealVault().catch(error=>console.error(error));}},{label:'Connect Codex…',click:async()=>{
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Personal Vault',submenu:[{role:'about'},{type:'separator'},{label:'Open another Vault…',click:()=>{switchVault().catch(error=>console.error(error));}},{label:process.platform === 'win32' ? 'Show Vault in File Explorer' : 'Show Vault in Finder',click:()=>{revealVault().catch(error=>console.error(error));}},{label:'Connect Codex…',click:async()=>{
     const command = codexCommand(process.execPath, path.join(__dirname, 'codex-mcp-bridge.cjs'), connectionFile);
-    const choice = await ask({type:'info',title:'Connect Codex',message:'Connect Codex to this Vault through MCP.',detail:`Run this command in Terminal, then start a new Codex conversation. Keep Personal Vault open. This does not connect ChatGPT on the web or archive chats automatically.\n\n${command}`,buttons:['Copy command','Cancel'],defaultId:0,cancelId:1,noLink:true});
+    const choice = await ask({type:'info',title:'Connect Codex',message:'Connect Codex to this Vault through MCP.',detail:`Run this command in ${process.platform === 'win32' ? 'PowerShell' : 'Terminal'}, then start a new Codex conversation. Keep Personal Vault open. This does not connect ChatGPT on the web or archive chats automatically.\n\n${command}`,buttons:['Copy command','Cancel'],defaultId:0,cancelId:1,noLink:true});
     if(choice.response===0)require('electron').clipboard.writeText(command);
   }},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{role:'viewMenu'}]));
   await window.loadURL(uiURL);
@@ -319,7 +321,7 @@ async function boot() {
     assert.equal(backendStatusBody.status,'ok');
     assert.equal(backendStatusBody.server,'personal-vault');
     assert.equal((await fetch(backendURL+'/mcp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list',params:{}})})).status,401);
-    assert.equal((await fs.stat(connectionFile)).mode & 0o077,0);
+    await assertPrivateConnectionFile(connectionFile);
     const connectionMenu = Menu.getApplicationMenu().items[0].submenu.items.find(item=>item.label==='Connect Codex…');
     assert.ok(connectionMenu,'The Connect Codex menu is absent.');
     const packagePaths = { paths: [path.join(resources, 'vault')] };
@@ -375,6 +377,7 @@ async function boot() {
     await require('./qa-smoke.cjs')(window, { root, invoke, uiURL, backendURL, token, resources, smokeRevealRequests });
     console.log('DESKTOP_OPENAI_IMPORT_OK: first onboarding action and native bridge are available');
     console.log(`DESKTOP_NEW_NOTE_OK: dialog width ${newNoteDialog.width}px`);
+    if (process.env.PV_DESKTOP_SMOKE_REPORT) await fs.writeFile(process.env.PV_DESKTOP_SMOKE_REPORT, JSON.stringify({ version: app.getVersion(), defaultUserData: smokeDefaultUserData, appData: app.getPath('appData') }));
     console.log('DESKTOP_SMOKE_OK: packaged window, visible Add to memory dialog, UI -> MCP -> files, create/update/attach/search/archive/restore, auth, vault info');app.quit();
   }
 }
@@ -382,7 +385,7 @@ if(process.env.PV_DESKTOP_SMOKE_ROOT) app.setPath('userData',path.join(process.e
 if(!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance',()=>{if(window){window.restore();window.focus();}});
-  app.whenReady().then(boot).catch(error=>{console.error(error);if(!process.env.PV_DESKTOP_SMOKE_ROOT)dialog.showErrorBox('Personal Vault could not start',error.message);app.quit();});
+  app.whenReady().then(() => { if (process.platform === 'win32') app.setAppUserModelId('org.personalaisystems.vault'); return boot(); }).catch(error=>{console.error(error);if(!process.env.PV_DESKTOP_SMOKE_ROOT)dialog.showErrorBox('Personal Vault could not start',error.message);app.quit();});
 }
 app.on('window-all-closed',()=>app.quit());
 app.on('before-quit',()=>{quitting=true;removeConnection(connectionFile);for(const child of children)child.kill('SIGTERM');});

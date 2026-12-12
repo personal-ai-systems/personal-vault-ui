@@ -1,9 +1,9 @@
 const { cp, access } = require('node:fs/promises');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
+const { appLayout } = require('./platform.cjs');
 module.exports = async context => {
-  const appPath=path.join(context.appOutDir,'Personal Vault.app');
-  const resources=path.join(appPath,'Contents','Resources');
+  const { app: appPath, resources } = appLayout(context.appOutDir, context.electronPlatformName);
   for(const name of ['web','vault']) await cp(path.join(context.packager.projectDir,'.desktop-stage',name,'node_modules'),path.join(resources,name,'node_modules'),{recursive:true,dereference:true});
   await access(path.join(resources,'web','node_modules','next','package.json'));
   await access(path.join(resources,'vault','node_modules','@modelcontextprotocol','sdk','package.json'));

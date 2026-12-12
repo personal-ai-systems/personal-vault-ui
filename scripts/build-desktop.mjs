@@ -1,4 +1,4 @@
-// Builds the Personal Vault desktop app for Apple Silicon.
+// Builds the Personal Vault desktop app on macOS arm64 or Windows x64.
 //
 // The Vault is not copied into this app by hand any more. build-desktop used to
 // copy mcp/personal-vault-server.mjs out of a sibling checkout, which meant the
@@ -21,7 +21,10 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import platformHelpers from '../desktop/platform.cjs';
+const { desktopTarget, appLayout, commandInvocation } = platformHelpers;
+const target = desktopTarget();
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const stage = path.join(root, '.desktop-stage');
@@ -33,7 +36,8 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 12)) {
 }
 
 function run(command, args, cwd = root) {
-  const r = spawnSync(command, args, {
+  const invocation = commandInvocation(command, args);
+  const r = spawnSync(invocation.command, invocation.args, {
     cwd,
     stdio: 'inherit',
     env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', CSC_IDENTITY_AUTO_DISCOVERY: process.env.CSC_IDENTITY_AUTO_DISCOVERY ?? 'false' },
@@ -88,12 +92,14 @@ async function probeInstalledServer(serverScript) {
     }
     throw Error(`The installed Vault server never answered /status:\n${stderr}`);
   } finally {
-    child.kill('SIGKILL');
-    await rm(vaultRoot, { recursive: true, force: true });
+    if (child.exitCode === null && !child.signalCode) {
+      await new Promise(resolve => { child.once('exit', resolve); child.kill('SIGKILL'); });
+    }
+    await rm(vaultRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 
-if (process.platform !== 'darwin' || process.arch !== 'arm64') throw Error('Build this initial version on an Apple Silicon Mac.');
+
 
 // ---------------------------------------------------------------- the pin
 
@@ -137,7 +143,7 @@ if (hasCheckout) {
 // A local checkout installs offline; another machine uses the declared remote.
 // Both resolve to the same commit, so the packaged bytes are the same.
 const dependency = process.env.PERSONAL_VAULT_DEPENDENCY
-  || (hasCheckout ? `git+file://${vaultCheckout}#${pin.ref}` : `${pin.remote}#${pin.ref}`);
+  || (hasCheckout ? `git+${pathToFileURL(vaultCheckout).href}#${pin.ref}` : `${pin.remote}#${pin.ref}`);
 
 console.log(`Pinned Personal Vault: ${pin.ref.slice(0, 12)} from ${hasCheckout ? 'local checkout' : pin.remote}`);
 
@@ -209,14 +215,14 @@ console.log(`Vault runtime ready: package ${installedVersion}, server ${status.v
 
 const developerSigningEnabled = process.env.CSC_IDENTITY_AUTO_DISCOVERY === 'true' || Boolean(process.env.CSC_LINK);
 await writeFile(path.join(stage, 'build-info.json'), `${JSON.stringify({
-  platform: 'darwin',
-  arch: 'arm64',
+  platform: target.platform,
+  arch: target.arch,
   builtAt: new Date().toISOString(),
   signed: developerSigningEnabled,
   vault: vaultInfo,
 }, null, 2)}\n`);
 
 if (!process.argv.includes('--stage-only')) {
-  run('npx', ['--no-install', 'electron-builder', '--mac', '--arm64', ...(process.argv.includes('--dir') ? ['--dir'] : [])]);
-  run('/usr/bin/codesign', ['--verify', '--deep', '--strict', '--verbose=2', path.join(root, 'dist', 'mac-arm64', 'Personal Vault.app')]);
+  run('npx', ['--no-install', 'electron-builder', ...target.builderArgs, '--publish', 'never', ...(process.argv.includes('--dir') ? ['--dir'] : [])]);
+  if (target.platform === 'darwin') run('/usr/bin/codesign', ['--verify', '--deep', '--strict', '--verbose=2', appLayout(path.join(root, 'dist', target.directory), target.platform).app]);
 }

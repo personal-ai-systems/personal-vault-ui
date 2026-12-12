@@ -118,12 +118,14 @@ test('legacy temp callback/promise/sync cleanup is literal and preserves unrelat
   const keep = path.join(root, 'keep');
   await fs.mkdir(keep);
   await fs.writeFile(path.join(keep, 'unchanged.txt'), 'keep');
-  const directory = await temp.mkdir({ dir: root, prefix: 'job[1]*-' });
+  const directory = await temp.mkdir({ dir: root, prefix: process.platform === 'win32' ? 'job[1]-' : 'job[1]*-' });
   await fs.symlink(keep, path.join(directory, 'outside'), 'dir');
-  const file = temp.openSync({ dir: root, prefix: 'job[1]*-' });
+  const file = temp.openSync({ dir: root, prefix: process.platform === 'win32' ? 'job[1]-' : 'job[1]*-' });
   closeSync(file.fd);
-  assert.equal((await fs.stat(directory)).mode & 0o777, 0o700);
-  assert.equal((await fs.stat(file.path)).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') {
+    assert.equal((await fs.stat(directory)).mode & 0o777, 0o700);
+    assert.equal((await fs.stat(file.path)).mode & 0o777, 0o600);
+  } // Windows connection credentials have separate native ACL acceptance tests.
   assert.deepEqual(await temp.cleanup(), { files: 1, dirs: 1 });
   assert.equal(await fs.readFile(path.join(keep, 'unchanged.txt'), 'utf8'), 'keep');
   await assert.rejects(fs.lstat(directory), { code: 'ENOENT' });

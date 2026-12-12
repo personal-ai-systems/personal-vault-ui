@@ -14,11 +14,22 @@ concurrency:
 
 jobs:
   build:
-    name: Test and build Apple Silicon preview
-    runs-on: macos-15
+    name: Test and build ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS arm64
+            os: macos-15
+            artifact: macos-arm64
+          - label: Windows x64
+            os: windows-2025
+            artifact: windows-x64
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     defaults:
       run:
+        shell: bash
         working-directory: personal-vault-ui
     env:
       NEXT_TELEMETRY_DISABLED: '1'
@@ -36,7 +47,7 @@ jobs:
           cache-dependency-path: personal-vault-ui/package-lock.json
       - name: Resolve the pinned Core revision
         id: core
-        run: node -p '"ref=" + require("./desktop/vault-dependency.json").ref' >> "$GITHUB_OUTPUT"
+        run: node -e 'require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, "ref=" + require("./desktop/vault-dependency.json").ref + "\n")'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: personal-ai-systems/personal-vault
@@ -52,23 +63,22 @@ jobs:
           npm test
           npx --no-install tsc --noEmit
           npm run test:mcp-bridge
-      - name: Build the pinned desktop runtime
-        run: npm run desktop:stage
-      - name: Package DMG and ZIP
-        run: npx --no-install electron-builder --mac --arm64 --publish never
-      - name: Packaged application acceptance
+      - name: Build and package the pinned desktop runtime
+        run: npm run desktop:build
+      - name: Packaged macOS application acceptance
+        if: runner.os == 'macOS'
         run: npm run test:desktop
+      - name: Windows installer and installed application acceptance
+        if: runner.os == 'Windows'
+        run: npm run test:windows-installer
       - name: Record checksums and source revisions
-        run: |
-          shasum -a 256 dist/*.dmg dist/*.zip > dist/SHA256SUMS.txt
-          cp .desktop-stage/build-info.json dist/build-info.json
-          node -e 'const fs=require("node:fs"); fs.writeFileSync("dist/source-revisions.json", JSON.stringify({version:require("./package.json").version, ui:process.env.GITHUB_SHA, core:require("./desktop/vault-dependency.json").ref, run:process.env.GITHUB_SERVER_URL+"/"+process.env.GITHUB_REPOSITORY+"/actions/runs/"+process.env.GITHUB_RUN_ID},null,2)+"\n")'
-          cat dist/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+        run: node scripts/desktop-artifacts.mjs
       - name: Upload tested preview installers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: personal-vault-preview-arm64-${{ github.sha }}
+          name: personal-vault-preview-${{ matrix.artifact }}-${{ github.sha }}
           path: |
+            personal-vault-ui/dist/*.exe
             personal-vault-ui/dist/*.dmg
             personal-vault-ui/dist/*.zip
             personal-vault-ui/dist/SHA256SUMS.txt

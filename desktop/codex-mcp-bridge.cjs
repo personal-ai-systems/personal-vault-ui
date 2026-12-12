@@ -1,11 +1,9 @@
 const fs = require('node:fs/promises');
 const readline = require('node:readline');
+const { assertPrivateConnectionFile } = require('./connection-security.cjs');
 
 async function relay(message, descriptor) {
-  const metadata = await fs.lstat(descriptor);
-  if (!metadata.isFile() || metadata.isSymbolicLink() || (metadata.mode & 0o077) !== 0 || metadata.uid !== process.getuid()) {
-    throw new Error('The Personal Vault connection file must be private to your macOS user.');
-  }
+  await assertPrivateConnectionFile(descriptor);
   const connection = JSON.parse(await fs.readFile(descriptor, 'utf8'));
   const endpoint = new URL(connection.url);
   if (connection.version !== 1 || endpoint.protocol !== 'http:' || endpoint.hostname !== '127.0.0.1' || endpoint.pathname !== '/mcp' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || typeof connection.token !== 'string' || !connection.token) {
