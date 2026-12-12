@@ -74,7 +74,8 @@ test('updated tar creates and extracts the formats used by the builder', async t
   await tar.create({ file: archive, cwd: source, gzip: true, portable: true }, ['.']);
   await tar.extract({ file: archive, cwd: destination, strip: 1 });
   assert.equal(await fs.readFile(path.join(destination, 'folder/file.txt'), 'utf8'), 'unchanged archive bytes\n');
-  assert.equal(await fs.readlink(path.join(destination, 'link')), 'folder/file.txt');
+  assert.equal(await fs.readlink(path.join(destination, 'link')), path.join('folder', 'file.txt'));
+  assert.equal(await fs.readFile(path.join(destination, 'link'), 'utf8'), 'unchanged archive bytes\n');
 });
 
 // Minimal USTAR headers keep malicious-link fixtures independent of tar's writer.
