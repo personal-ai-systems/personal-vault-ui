@@ -18,6 +18,7 @@ const token = 'fixture-only-token';
 const clients = [];
 const children = [];
 let descriptor;
+let phase = 'fixture setup';
 
 async function startServer(selectedRoot = root) {
   const reservation = createServer();
@@ -41,7 +42,9 @@ async function startServer(selectedRoot = root) {
 async function connect() {
   const client = new Client({ name: 'desktop-bridge-fixture', version: '1.0.0' });
   clients.push(client);
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(appRoot, 'desktop/codex-mcp-bridge.cjs'), descriptor], stderr: 'pipe' }));
+  const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(appRoot, 'desktop/codex-mcp-bridge.cjs'), descriptor], stderr: 'pipe' });
+  transport.stderr.on('data', data => process.stderr.write(data));
+  await client.connect(transport);
   return client;
 }
 
@@ -49,13 +52,19 @@ try {
   await mkdir(root);
   const first = await startServer();
   descriptor = await connectionHelpers.publishConnection(fixture, { url: first.url, token, root, pid: process.pid });
+  phase = 'published descriptor privacy';
+  await connectionSecurity.assertPrivateConnectionFile(descriptor);
   assert.equal((await fetch(first.url, { method: 'POST' })).status, 401);
+  phase = 'bridge initialization';
   const client = await connect();
+  phase = 'tool discovery';
   const names = (await client.listTools()).tools.map(tool => tool.name);
   assert.ok(names.includes('capture_note') && names.includes('vault_files_read'));
+  phase = 'capture through MCP';
   const saved = await client.callTool({ name: 'capture_note', arguments: { title: 'Bridge test', input: 'Проверка MCP — fixture only.' } });
   assert.equal(saved.isError, undefined);
   const savedPath = saved.structuredContent.path;
+  phase = 'read through MCP';
   const readBack = await client.callTool({ name: 'vault_files_read', arguments: { path: savedPath } });
   assert.match(readBack.structuredContent.content, /Проверка MCP — fixture only\./);
   assert.equal(readBack.structuredContent.content, await readFile(path.join(root, savedPath), 'utf8'));
@@ -67,8 +76,12 @@ try {
   await mkdir(secondRoot);
   const second = await startServer(secondRoot);
   await connectionHelpers.publishConnection(fixture, { url: second.url, token: `${token}-invalid`, root: secondRoot, pid: process.pid });
+  phase = 'invalid token rejection';
   await assert.rejects(client.listTools(), /unavailable/);
   await connectionHelpers.publishConnection(fixture, { url: second.url, token, root: secondRoot, pid: process.pid });
+  phase = 'rotated descriptor privacy';
+  await connectionSecurity.assertPrivateConnectionFile(descriptor);
+  phase = 'root and port rotation';
   assert.equal((await client.callTool({ name: 'vault_files_list', arguments: {} })).structuredContent.items.length, 0);
   if (process.platform === 'win32') {
     const { execFileSync } = await import('node:child_process');
@@ -84,6 +97,8 @@ try {
   connectionHelpers.removeConnection(descriptor);
   await assert.rejects(readFile(descriptor), { code: 'ENOENT' });
   console.log('MCP_BRIDGE_OK: discovery, capture/read via MCP, private credentials, root/port rotation, wrong token, stopped app, and no filesystem fallback.');
+} catch (error) {
+  throw new Error(`MCP bridge acceptance failed during ${phase}.`, { cause: error });
 } finally {
   await Promise.all(clients.map(client => client.close().catch(() => {})));
   await Promise.all(children.map(async child => {

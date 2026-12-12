@@ -2,13 +2,16 @@ const fs = require('node:fs/promises');
 const readline = require('node:readline');
 const { assertPrivateConnectionFile } = require('./connection-security.cjs');
 
-async function relay(message, descriptor) {
+async function relay(message, descriptor, stage) {
+  stage('credential permissions');
   await assertPrivateConnectionFile(descriptor);
+  stage('connection descriptor');
   const connection = JSON.parse(await fs.readFile(descriptor, 'utf8'));
   const endpoint = new URL(connection.url);
   if (connection.version !== 1 || endpoint.protocol !== 'http:' || endpoint.hostname !== '127.0.0.1' || endpoint.pathname !== '/mcp' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || typeof connection.token !== 'string' || !connection.token) {
     throw new Error('The Personal Vault connection is invalid. Restart Personal Vault.');
   }
+  stage('local MCP request');
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', Authorization: `Bearer ${connection.token}` },
@@ -16,6 +19,7 @@ async function relay(message, descriptor) {
     redirect: 'error',
     signal: AbortSignal.timeout(30_000),
   });
+  stage('local MCP response');
   if (!response.ok) throw new Error('Personal Vault refused the MCP request. Restart the app and reconnect the client.');
   if (response.status === 202 || response.status === 204) return null;
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Personal Vault returned an unsupported response.');
@@ -33,12 +37,15 @@ async function main() {
   for await (const line of lines) {
     if (!line.trim()) continue;
     let message;
+    let stage = 'request parsing';
     try {
       if (Buffer.byteLength(line) > 20 * 1024 * 1024) throw new Error('Request exceeds the local bridge size limit.');
       message = JSON.parse(line);
-      const result = await relay(message, descriptor);
+      const result = await relay(message, descriptor, value => { stage = value; });
       if (result && Object.hasOwn(message, 'id')) process.stdout.write(`${JSON.stringify(result)}\n`);
     } catch {
+      // Stages contain no paths, credentials or source content.
+      process.stderr.write(`Personal Vault bridge failed during ${stage}.\n`);
       if (message && Object.hasOwn(message, 'id')) {
         process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: message.id, error: { code: -32001, message: 'Personal Vault is unavailable. Open Personal Vault, then reconnect this MCP client. No filesystem fallback was used.' } })}\n`);
       } else process.stderr.write('Personal Vault could not process an MCP notification.\n');
