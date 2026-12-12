@@ -121,13 +121,15 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --name "personal-vault-preview-windows-x64-$GITHUB_SHA" --dir artifacts/windows
       - name: Verify both native payloads and source revisions
         run: node scripts/prepare-desktop-release.mjs
-      - name: Create and verify the prerelease
+      - name: Publish or verify the prerelease
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import { execFileSync } from 'node:child_process';
-          import { readFile, readdir } from 'node:fs/promises';
-          const gh = args => execFileSync('gh', args, { encoding: 'utf8' }).trim();
+          import { appendFile, readFile, readdir } from 'node:fs/promises';
+          import { verifyPublishedDesktopRelease } from './scripts/prepare-desktop-release.mjs';
+          const gh = args => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }).trim();
+          const listReleases = () => JSON.parse(gh(['api', '--paginate', '--slurp', `repos/${process.env.GH_REPO}/releases?per_page=100`])).flat();
           const { version } = JSON.parse(await readFile('package.json'));
           const match = /^\d+\.\d+\.\d+-preview\.(\d+)$/.exec(version);
           assert.ok(match, 'Only preview versions can use this publication job.');
@@ -135,10 +137,40 @@ jobs:
           const notes = `docs/release-notes-preview${match[1]}.md`;
           await readFile(notes); // Missing release notes stop publication.
           const assets = (await readdir('publish')).sort();
+          const previous = listReleases().filter(release => release.tag_name === tag);
+          assert.ok(previous.length <= 1, 'Release tag is ambiguous.');
+          if (previous.length && !previous[0].draft) {
+            const release = previous[0];
+            const directory = 'verify-existing';
+            gh(['release', 'download', tag, '--dir', directory]);
+            const source = JSON.parse(await readFile(directory + '/source-revisions.json'));
+            let ref = JSON.parse(gh(['api', `repos/${process.env.GH_REPO}/git/ref/tags/${tag}`])).object;
+            if (ref.type === 'tag') ref = JSON.parse(gh(['api', `repos/${process.env.GH_REPO}/git/tags/${ref.sha}`])).object;
+            assert.equal(ref.type, 'commit');
+            assert.match(ref.sha, /^[a-f0-9]{40}$/);
+            const originalJson = file => JSON.parse(Buffer.from(JSON.parse(gh(['api', `repos/${process.env.GH_REPO}/contents/${file}?ref=${ref.sha}`])).content, 'base64').toString('utf8'));
+            assert.equal(originalJson('package.json').version, version);
+            const core = originalJson('desktop/vault-dependency.json').ref;
+            const prefix = `${process.env.GITHUB_SERVER_URL}/${process.env.GH_REPO}/actions/runs/`;
+            assert.ok(typeof source.run === 'string' && source.run.startsWith(prefix));
+            const sourceRunId = source.run.slice(prefix.length);
+            assert.match(sourceRunId, /^\d+$/);
+            const originalRun = JSON.parse(gh(['run', 'view', sourceRunId, '--json', 'headSha,jobs']));
+            assert.equal(originalRun.headSha, ref.sha);
+            for (const name of ['Test and build Windows x64', 'Test and build macOS arm64']) {
+              const jobs = originalRun.jobs.filter(job => job.name === name);
+              assert.equal(jobs.length, 1);
+              assert.equal(jobs[0].conclusion, 'success', `Original build failed: ${name}`);
+            }
+            const result = await verifyPublishedDesktopRelease({ release, directory, version, ui: ref.sha, core, run: source.run });
+            console.log('DESKTOP_EXISTING_RELEASE_VERIFIED: ' + JSON.stringify(result));
+            await appendFile(process.env.GITHUB_STEP_SUMMARY, `Verified existing [${tag}](${release.html_url}): four payload hashes, source/tag, and original native test jobs. Published files and tag retained.\n`);
+            process.exit(0);
+          }
+          assert.equal(previous.length, 0, 'A draft already exists; inspect it before resuming publication.');
           gh(['release', 'create', tag, ...assets.map(name => 'publish/' + name), '--target', process.env.GITHUB_SHA, '--title', 'Personal Vault ' + version, '--prerelease', '--draft', '--notes-file', notes]);
           // A draft has no published tag endpoint yet. Resolve its release ID.
-          const releases = JSON.parse(gh(['api', '--paginate', '--slurp', `repos/${process.env.GH_REPO}/releases?per_page=100`])).flat();
-          const matches = releases.filter(release => release.tag_name === tag);
+          const matches = listReleases().filter(release => release.tag_name === tag);
           assert.equal(matches.length, 1, 'Expected exactly one newly created draft.');
           const release = matches[0];
           assert.equal(release.draft, true);

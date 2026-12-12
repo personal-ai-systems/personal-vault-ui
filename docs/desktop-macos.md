@@ -411,4 +411,8 @@ not provide Developer ID signing or notarization. Ordinary runs upload Actions
 artifacts. When manually started with the publication option, it verifies both
 platforms' checksums and source revisions, uploads a draft prerelease, verifies
 the uploaded asset digests, then publishes it. Existing releases are not replaced.
+If the version is already published, the job downloads and hashes its existing
+assets, checks their source/tag and original native build results, and reports
+verification without changing the release. A fresh rebuild's timestamp-dependent
+package bytes never replace an existing preview's files.
 Public release assets have no scheduled Actions artifact expiry.

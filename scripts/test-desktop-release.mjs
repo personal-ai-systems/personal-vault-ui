@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { prepareDesktopRelease } from './prepare-desktop-release.mjs';
+import { prepareDesktopRelease, verifyPublishedDesktopRelease } from './prepare-desktop-release.mjs';
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'vault-release-'));
@@ -66,4 +66,29 @@ test('unsafe or repeated checksum names and occupied output directories are reje
   await writeFile(path.join(options.output, 'keep.txt'), 'Unrelated');
   await assert.rejects(prepareDesktopRelease(options), { code: 'EEXIST' });
   assert.equal(await readFile(path.join(options.output, 'keep.txt'), 'utf8'), 'Unrelated');
+});
+
+async function publishedFixture(t) {
+  const options = await fixture(t);
+  await prepareDesktopRelease(options);
+  const assets = await Promise.all((await readdir(options.output)).map(async name => ({ name, state: 'uploaded', digest: 'sha256:' + createHash('sha256').update(await readFile(path.join(options.output, name))).digest('hex') })));
+  const release = { tag_name: 'v' + options.version, target_commitish: options.ui, draft: false, prerelease: true, html_url: 'https://github.com/example/vault/releases/tag/v' + options.version, assets };
+  return { ...options, directory: options.output, release };
+}
+
+test('an existing published release is verified against its original tag and files without writes', async t => {
+  const options = await publishedFixture(t);
+  const before = await Promise.all((await readdir(options.directory)).map(async name => [name, await readFile(path.join(options.directory, name), 'hex')]));
+  assert.equal((await verifyPublishedDesktopRelease(options)).payloads, 4);
+  assert.deepEqual(await Promise.all((await readdir(options.directory)).map(async name => [name, await readFile(path.join(options.directory, name), 'hex')])), before);
+  await assert.rejects(verifyPublishedDesktopRelease({ ...options, ui: '3'.repeat(40) }), /differs from its tag/);
+});
+
+test('existing-release verification refuses damaged payloads, incomplete assets and mismatched sources', async t => {
+  const options = await publishedFixture(t);
+  await assert.rejects(verifyPublishedDesktopRelease({ ...options, release: { ...options.release, assets: options.release.assets.slice(1) } }), /incomplete or unexpected/);
+  await assert.rejects(verifyPublishedDesktopRelease({ ...options, core: '4'.repeat(40) }), /different core/);
+  const payload = options.release.assets.find(asset => asset.name.endsWith('.exe'));
+  await writeFile(path.join(options.directory, payload.name), 'Corrupt package');
+  await assert.rejects(verifyPublishedDesktopRelease(options), /Published file changed/);
 });

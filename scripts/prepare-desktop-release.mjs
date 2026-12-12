@@ -69,6 +69,46 @@ export async function prepareDesktopRelease({ input, output, version, ui, core, 
   return verified.map(({ name, hash }) => ({ name, sha256: hash }));
 }
 
+// A repeated publish request verifies the frozen release, not a fresh rebuild's
+// timestamp-dependent package bytes. This function never changes release files.
+export async function verifyPublishedDesktopRelease({ release, directory, version, ui, core, run }) {
+  assert.match(version, /^\d+\.\d+\.\d+-preview\.\d+$/);
+  assert.match(ui, /^[a-f0-9]{40}$/);
+  assert.match(core, /^[a-f0-9]{40}$/);
+  assert.equal(release.tag_name, 'v' + version);
+  assert.equal(release.target_commitish, ui, 'Published release target differs from its tag.');
+  assert.equal(release.draft, false);
+  assert.equal(release.prerelease, true);
+  const payloads = [
+    `Personal.Vault-${version}-arm64.dmg`, `Personal.Vault-${version}-arm64-mac.zip`,
+    `Personal-Vault-${version}-win-x64-setup.exe`, `Personal-Vault-${version}-win-x64.zip`,
+  ];
+  const names = [...payloads, 'SHA256SUMS.txt', 'source-revisions.json'];
+  assert.deepEqual(release.assets.map(asset => asset.name).sort(), names.toSorted(), 'Published release assets are incomplete or unexpected.');
+  for (const asset of release.assets) {
+    assert.equal(asset.state, 'uploaded');
+    const file = path.join(directory, asset.name);
+    await regularFile(file);
+    assert.equal('sha256:' + await sha256(file), asset.digest, `Published file changed: ${asset.name}`);
+  }
+  const source = await json(path.join(directory, 'source-revisions.json'));
+  for (const [key, expected] of Object.entries({ version, ui, core, run })) assert.equal(source[key], expected, `Published source has a different ${key}.`);
+  assert.equal(source.platforms?.length, 2);
+  assert.deepEqual(source.platforms.map(item => `${item.platform}/${item.arch}`).sort(), ['darwin/arm64', 'win32/x64']);
+  for (const platform of source.platforms) {
+    for (const [key, expected] of Object.entries({ version, ui, core, run })) assert.equal(platform[key], expected);
+  }
+  const hashes = new Map();
+  for (const line of (await readFile(path.join(directory, 'SHA256SUMS.txt'), 'utf8')).trim().split(/\r?\n/)) {
+    const match = /^([a-f0-9]{64})  (.+)$/.exec(line);
+    assert.ok(match && payloads.includes(match[2]) && !hashes.has(match[2]), 'Unexpected or repeated published checksum.');
+    hashes.set(match[2], match[1]);
+  }
+  assert.equal(hashes.size, payloads.length);
+  for (const name of payloads) assert.equal(release.assets.find(asset => asset.name === name).digest, 'sha256:' + hashes.get(name), `Published checksum differs: ${name}`);
+  return { url: release.html_url, ui, core, payloads: payloads.length };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
   const pin = JSON.parse(await readFile(new URL('../desktop/vault-dependency.json', import.meta.url)));
