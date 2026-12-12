@@ -9,7 +9,7 @@ No Vault migration is required.
 - Windows x64: `Personal-Vault-0.2.1-preview.17-win-x64-setup.exe` or ZIP.
 - Mac Apple Silicon: `Personal.Vault-0.2.1-preview.17-arm64.dmg` or ZIP.
 - `SHA256SUMS.txt` covers all four downloads. `source-revisions.json` records
-  their exact UI/Core revisions and successful build run.
+  their exact UI/Core revisions and build/test run.
 
 These public GitHub release assets need no sign-in and have no scheduled
 Actions artifact expiry. Save edits and quit before updating. On Mac, replace
