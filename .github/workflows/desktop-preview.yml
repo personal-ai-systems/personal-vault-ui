@@ -136,7 +136,11 @@ jobs:
           await readFile(notes); // Missing release notes stop publication.
           const assets = (await readdir('publish')).sort();
           gh(['release', 'create', tag, ...assets.map(name => 'publish/' + name), '--target', process.env.GITHUB_SHA, '--title', 'Personal Vault ' + version, '--prerelease', '--draft', '--notes-file', notes]);
-          const release = JSON.parse(gh(['api', `repos/${process.env.GH_REPO}/releases/tags/${tag}`]));
+          // A draft has no published tag endpoint yet. Resolve its release ID.
+          const releases = JSON.parse(gh(['api', '--paginate', '--slurp', `repos/${process.env.GH_REPO}/releases?per_page=100`])).flat();
+          const matches = releases.filter(release => release.tag_name === tag);
+          assert.equal(matches.length, 1, 'Expected exactly one newly created draft.');
+          const release = matches[0];
           assert.equal(release.draft, true);
           assert.equal(release.prerelease, true);
           assert.equal(release.target_commitish, process.env.GITHUB_SHA);
@@ -148,6 +152,8 @@ jobs:
             assert.equal(asset.state, 'uploaded');
             assert.equal(asset.digest, 'sha256:' + hash, `Uploaded payload changed: ${name}`);
           }
-          gh(['release', 'edit', tag, '--draft=false', '--prerelease']);
-          console.log(gh(['release', 'view', tag, '--json', 'url,isDraft,isPrerelease,tagName']));
+          const published = JSON.parse(gh(['api', '--method', 'PATCH', `repos/${process.env.GH_REPO}/releases/${release.id}`, '-F', 'draft=false', '-F', 'prerelease=true']));
+          assert.equal(published.draft, false);
+          assert.equal(published.prerelease, true);
+          console.log(published.html_url);
           NODE
