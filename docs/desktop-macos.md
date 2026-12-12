@@ -406,6 +406,9 @@ DMG/ZIP; Windows emits an NSIS EXE/ZIP and checks the installed application.
 Only a successful run uploads the installers, SHA-256 checksums, build metadata
 and source revisions as a 30-day Actions artifact. No personal Vault is needed.
 
-These are ad-hoc-signed preview builds. This workflow does not create a GitHub
-Release, replace existing release downloads, or provide Developer ID signing or
-notarization. Open the successful workflow run and download its preview artifact.
+Mac previews are ad-hoc signed; Windows previews are unsigned. The workflow does
+not provide Developer ID signing or notarization. Ordinary runs upload Actions
+artifacts. When manually started with the publication option, it verifies both
+platforms' checksums and source revisions, uploads a draft prerelease, verifies
+the uploaded asset digests, then publishes it. Existing releases are not replaced.
+Public release assets have no scheduled Actions artifact expiry.
