@@ -7,9 +7,11 @@ async function publishConnection(directory, connection) {
   await fsp.mkdir(directory, { recursive: true });
   const target = path.join(directory, 'mcp-connection.json');
   const temporary = `${target}.${process.pid}.tmp`;
-  await fsp.writeFile(temporary, JSON.stringify({ version: 1, ...connection }), { mode: 0o600, flag: 'wx' });
+  await fsp.writeFile(temporary, '', { mode: 0o600, flag: 'wx' });
   try {
     await protectConnectionFile(temporary);
+    // Windows ignores POSIX mode bits: protect the empty file before adding a token.
+    await fsp.writeFile(temporary, JSON.stringify({ version: 1, ...connection }));
     await fsp.rename(temporary, target);
   } catch (error) { await fsp.rm(temporary, { force: true }); throw error; }
   return target;
