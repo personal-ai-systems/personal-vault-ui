@@ -6,7 +6,7 @@ const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { desktopTarget, appLayout, commandInvocation } = require('../desktop/platform.cjs');
 const { protectConnectionFile, assertPrivateConnectionFile } = require('../desktop/connection-security.cjs');
-const { codexCommand } = require('../desktop/mcp-connection.cjs');
+const { codexCommand, assistantMenu } = require('../desktop/mcp-connection.cjs');
 
 test('builds select native Mac arm64 or Windows x64, and reject unsupported combinations', () => {
   assert.deepEqual(desktopTarget('darwin', 'arm64').builderArgs, ['--mac', '--arm64']);
@@ -86,4 +86,58 @@ test('Windows installer is per-user, does not auto-launch, and retains applicati
   assert.equal(pkg.build.nsis.allowElevation, false);
   assert.equal(pkg.build.nsis.deleteAppDataOnUninstall, false);
   assert.equal(pkg.build.nsis.runAfterFinish, false);
+});
+
+function setupMenuFixture(responses, readPrompt) {
+  const dialogs = [];
+  const copies = [];
+  const menu = assistantMenu({
+    ask: async options => {
+      dialogs.push(options);
+      return { response: responses.shift() };
+    },
+    readPrompt,
+    copy: text => copies.push(text),
+    manualCommand: () => 'codex mcp add personal_vault -- LOCAL_PATHS',
+  });
+  return { menu, dialogs, copies };
+}
+
+test('Connect AI Assistant copies only the shared setup instructions for either client', async () => {
+  const guide = await fs.readFile(path.join(__dirname, '../docs/guide/README.md'), 'utf8');
+  const prompt = guide.split('## Connect your assistant')[1].split('```text')[1].split('```')[0].trim();
+  const { menu, dialogs, copies } = setupMenuFixture([0], async () => prompt);
+  assert.equal(menu.label, 'Connect AI Assistant…');
+  await menu.click();
+  assert.equal(dialogs.length, 1);
+  const dialog = dialogs[0];
+  assert.equal(dialog.buttons[dialog.defaultId], 'Copy setup prompt');
+  assert.equal(dialog.buttons[dialog.cancelId], 'Cancel');
+  assert.match(dialog.message, /Codex or Claude Code/);
+  assert.doesNotMatch(dialog.detail, /Terminal|PowerShell|MCP/);
+  assert.deepEqual(copies, [prompt]);
+  assert.match(prompt, /codex mcp add personal_vault/);
+  assert.match(prompt, /claude mcp add --scope local/);
+  assert.match(prompt, /vault_files_list with recursive=false and limit=1/);
+  assert.doesNotMatch(prompt, /LOCAL_PATHS|Bearer |\/Users\/|[A-Z]:\\Users\\/i);
+});
+
+test('Cancel and Advanced never load the prompt, and only explicit manual copy writes the command', async () => {
+  for (const responses of [[1], [2, 1], [2, 0]]) {
+    const { menu, dialogs, copies } = setupMenuFixture([...responses], () => assert.fail('Unexpected prompt read'));
+    await menu.click();
+    assert.equal(dialogs.length, responses.length);
+    assert.equal(dialogs[0].buttons[2], 'Advanced…');
+    assert.deepEqual(copies, responses[1] === 0 ? ['codex mcp add personal_vault -- LOCAL_PATHS'] : []);
+  }
+});
+
+test('A missing or empty offline prompt reports an error without copying paths or falling back to a command', async () => {
+  for (const readPrompt of [async () => '   ', async () => { throw Error('private-path'); }]) {
+    const { menu, dialogs, copies } = setupMenuFixture([0], readPrompt);
+    await menu.click();
+    assert.equal(dialogs[1].type, 'error');
+    assert.doesNotMatch(JSON.stringify(dialogs), /private-path/);
+    assert.deepEqual(copies, []);
+  }
 });

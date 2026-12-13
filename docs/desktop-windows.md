@@ -3,13 +3,13 @@
 The Desktop preview GitHub Actions workflow builds on Windows x64 as well as
 macOS arm64. Windows produces a current-user NSIS installer (`.exe`) and a ZIP
 of the unpacked application, with checksums and exact UI/Core source revisions.
-Preview.18 publishes both native builds as public GitHub prerelease downloads.
+Preview.19 publishes both native builds as public GitHub prerelease downloads.
 
 ## Installation
 
-Download the [preview.18 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64-setup.exe)
-or [ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64.zip).
-Run `Personal-Vault-0.2.1-preview.18-win-x64-setup.exe`,
+Download the [preview.19 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64-setup.exe)
+or [ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64.zip).
+Run `Personal-Vault-0.2.1-preview.19-win-x64-setup.exe`,
 then open Personal Vault from the Start menu. A fresh installation offers a new
 Vault or an existing readable folder. Users do not need Node.js or MCP setup.
 
@@ -48,10 +48,12 @@ the revision in `desktop/vault-dependency.json`. Unrelated dirty Core work must
 not be silently bundled. Build Windows packages on Windows; this workflow does
 not cross-package native runtime dependencies from a Mac.
 
-## Local Codex connection
+## Connect AI Assistant
 
-Use **Personal Vault → Connect Codex…**, copy the command and run it in
-PowerShell. Start a new Codex conversation with Personal Vault running.
+Choose **Personal Vault → Connect AI Assistant… → Copy setup prompt** in the app menu.
+Keep the app open. Paste into Codex or Claude Code on the same computer and follow
+the [connection check](guide/README.md#connect-your-assistant). For manual Codex
+setup, choose **Advanced… → Copy command** and use PowerShell.
 The copied command includes executable/descriptor paths, not a bearer token.
 The app restricts its connection descriptor to the current Windows user with
 a protected ACL. The bridge rechecks ownership and access before each request;

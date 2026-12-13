@@ -5,7 +5,7 @@ const path = require('node:path');
 const net = require('node:net');
 const { pathToFileURL } = require('node:url');
 const { randomBytes } = require('node:crypto');
-const { publishConnection, removeConnection, codexCommand } = require('./mcp-connection.cjs');
+const { publishConnection, removeConnection, codexCommand, assistantMenu } = require('./mcp-connection.cjs');
 const { resolveRevealTarget } = require('./reveal-location.cjs');
 const { assertPrivateConnectionFile } = require('./connection-security.cjs');
 let window, children = [], quitting = false, vaultRoot;
@@ -312,11 +312,12 @@ async function boot() {
   window.webContents.setWindowOpenHandler(({url})=>{openWebLink(url);return {action:'deny'};});
   window.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==uiURL){event.preventDefault();openWebLink(url);}});
   await configureAboutPanel();
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Personal Vault',submenu:[{role:'about'},{type:'separator'},{label:'Open another Vault…',click:()=>{switchVault().catch(error=>console.error(error));}},{label:process.platform === 'win32' ? 'Show Vault in File Explorer' : 'Show Vault in Finder',click:()=>{revealVault().catch(error=>console.error(error));}},{label:'Connect Codex…',click:async()=>{
-    const command = codexCommand(process.execPath, path.join(__dirname, 'codex-mcp-bridge.cjs'), connectionFile);
-    const choice = await ask({type:'info',title:'Connect Codex',message:'Connect Codex to this Vault through MCP.',detail:`Run this command in ${process.platform === 'win32' ? 'PowerShell' : 'Terminal'}, then start a new Codex conversation. Keep Personal Vault open. This does not connect ChatGPT on the web or archive chats automatically.\n\n${command}`,buttons:['Copy command','Cancel'],defaultId:0,cancelId:1,noLink:true});
-    if(choice.response===0)require('electron').clipboard.writeText(command);
-  }},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{role:'viewMenu'}]));
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Personal Vault',submenu:[{role:'about'},{type:'separator'},{label:'Open another Vault…',click:()=>{switchVault().catch(error=>console.error(error));}},{label:process.platform === 'win32' ? 'Show Vault in File Explorer' : 'Show Vault in Finder',click:()=>{revealVault().catch(error=>console.error(error));}},assistantMenu({
+    ask,
+    readPrompt: () => fs.readFile(path.join(resources, 'assistant-setup.txt'), 'utf8'),
+    copy: text => require('electron').clipboard.writeText(text),
+    manualCommand: () => codexCommand(process.execPath, path.join(__dirname, 'codex-mcp-bridge.cjs'), connectionFile),
+  }),{type:'separator'},{role:'quit'}]},{role:'editMenu'},{role:'viewMenu'}]));
   await window.loadURL(uiURL);
   if(process.env.PV_DESKTOP_SMOKE_ROOT){
     const assert=require('node:assert/strict');
@@ -353,8 +354,12 @@ async function boot() {
     assert.equal(backendStatusBody.server,'personal-vault');
     assert.equal((await fetch(backendURL+'/mcp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list',params:{}})})).status,401);
     await assertPrivateConnectionFile(connectionFile);
-    const connectionMenu = Menu.getApplicationMenu().items[0].submenu.items.find(item=>item.label==='Connect Codex…');
-    assert.ok(connectionMenu,'The Connect Codex menu is absent.');
+    const connectionMenu = Menu.getApplicationMenu().items[0].submenu.items.find(item=>item.label==='Connect AI Assistant…');
+    assert.ok(connectionMenu, 'The Connect AI Assistant menu is absent.');
+    const prompt = await fs.readFile(path.join(resources, 'assistant-setup.txt'), 'utf8');
+    assert.ok(prompt.includes('codex mcp add personal_vault') && prompt.includes('claude mcp add --scope local'));
+    assert.ok(prompt.includes('vault_files_list') && !prompt.includes(token) && !prompt.includes(root));
+    console.log('DESKTOP_ASSISTANT_SETUP_OK: native menu and offline setup prompt');
     const packagePaths = { paths: [path.join(resources, 'vault')] };
     const { Client } = require(require.resolve('@modelcontextprotocol/sdk/client/index.js', packagePaths));
     const { StdioClientTransport } = require(require.resolve('@modelcontextprotocol/sdk/client/stdio.js', packagePaths));
@@ -363,6 +368,8 @@ async function boot() {
       await bridgeClient.connect(new StdioClientTransport({command:process.execPath,args:[path.join(__dirname,'codex-mcp-bridge.cjs'),connectionFile],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'},stderr:'pipe'}));
       const bridgeTools = await bridgeClient.listTools();
       assert.ok(bridgeTools.tools.some(tool=>tool.name==='capture_note'));
+      const check = await bridgeClient.callTool({ name: 'vault_files_list', arguments: { recursive: false, limit: 1 } });
+      assert.ok(!check.isError && Array.isArray(check.structuredContent?.items) && check.structuredContent.items.length <= 1);
       const bridgeSaved = await bridgeClient.callTool({name:'capture_note',arguments:{title:'Packaged MCP connection',input:'MCP-bridge-7429'}});
       assert.ok(bridgeSaved.structuredContent?.path);
       const bridgeRead = await bridgeClient.callTool({name:'vault_files_read',arguments:{path:bridgeSaved.structuredContent.path}});

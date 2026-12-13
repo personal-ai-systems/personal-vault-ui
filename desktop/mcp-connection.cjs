@@ -30,4 +30,41 @@ function codexCommand(executable, bridge, descriptor, platform = process.platfor
   return `codex mcp add personal_vault --env ELECTRON_RUN_AS_NODE=1 -- ${[executable, bridge, descriptor].map(quote).join(' ')}`;
 }
 
-module.exports = { publishConnection, removeConnection, codexCommand };
+function assistantMenu({ ask, readPrompt, copy, manualCommand }) {
+  return {
+    label: 'Connect AI Assistant…',
+    async click() {
+      const { response } = await ask({
+        type: 'info',
+        title: 'Connect AI Assistant',
+        message: 'Connect Codex or Claude Code',
+        detail: 'Keep Personal Vault open. Paste the setup prompt into your assistant on this computer and review its permission requests.\n\nThe connection can read and change files in the open Vault. The setup check is read-only. Automatic chat saving is separate.',
+        buttons: ['Copy setup prompt', 'Cancel', 'Advanced…'],
+        defaultId: 0, cancelId: 1, noLink: true,
+      });
+      if (response === 0) {
+        try {
+          const prompt = (await readPrompt()).trim();
+          if (!prompt) throw Error('Empty setup prompt');
+          copy(prompt);
+        } catch {
+          await ask({
+            type: 'error', message: 'Could not copy the setup prompt.',
+            detail: 'Try again or use the setup prompt in the Personal Vault user guide.',
+            buttons: ['OK'],
+          });
+        }
+      } else if (response === 2) {
+        const command = manualCommand();
+        const choice = await ask({
+          type: 'info', title: 'Connect AI Assistant', message: 'Manual Codex setup',
+          detail: `Run this command in ${process.platform === 'win32' ? 'PowerShell' : 'Terminal'}, then start a new Codex conversation. Keep Personal Vault open.\n\n${command}`,
+          buttons: ['Copy command', 'Cancel'], defaultId: 0, cancelId: 1, noLink: true,
+        });
+        if (choice.response === 0) copy(command);
+      }
+    },
+  };
+}
+
+module.exports = { publishConnection, removeConnection, codexCommand, assistantMenu };

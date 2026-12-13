@@ -32,7 +32,7 @@ async function relay(message, descriptor, stage) {
 
 async function main() {
   const descriptor = process.argv[2];
-  if (!descriptor) throw new Error('A Personal Vault connection file is required. Use the app’s Connect Codex command.');
+  if (!descriptor) throw new Error('A Personal Vault connection file is required. Use Connect AI Assistant in Personal Vault.');
   const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
   for await (const line of lines) {
     if (!line.trim()) continue;
@@ -53,4 +53,4 @@ async function main() {
   }
 }
 
-main().catch(() => { process.stderr.write('Personal Vault bridge could not start. Use the app’s Connect Codex command.\n'); process.exitCode = 1; });
+main().catch(() => { process.stderr.write('Personal Vault bridge could not start. Use Connect AI Assistant in Personal Vault.\n'); process.exitCode = 1; });

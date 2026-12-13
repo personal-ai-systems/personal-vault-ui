@@ -4,6 +4,13 @@ Status: **public early preview**, not a production release. Vault and UI source
 repositories are public. New archives require tests and separate publication;
 local preparation does not update an existing GitHub download.
 
+## Connect AI Assistant
+
+Choose **Personal Vault → Connect AI Assistant… → Copy setup prompt** in the app menu.
+Keep the app open. Paste into Codex or Claude Code on the same computer and follow
+the [connection check](guide/README.md#connect-your-assistant). For manual Codex
+setup, choose **Advanced… → Copy command** and use Terminal.
+
 ## Preview.13 build-tool security — 10 December 2026
 
 The full dependency audit now includes build tools and reports zero known

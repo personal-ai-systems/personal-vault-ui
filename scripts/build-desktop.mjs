@@ -155,6 +155,12 @@ run('npm', ['run', 'build']);
 
 await rm(stage, { recursive: true, force: true });
 await mkdir(stage, { recursive: true });
+// Bundle the same offline instructions as the guide's Copy setup prompt button.
+const guide = await readFile(path.join(root, 'docs/guide/README.md'), 'utf8');
+const setup = guide.replaceAll('\r\n', '\n').split('\n## Connect your assistant\n')[1]?.split('\n## ')[0];
+const prompts = [...(setup ?? '').matchAll(/^```text\n([\s\S]*?)\n```$/gm)];
+if (prompts.length !== 1 || !prompts[0][1].trim()) throw Error('Expected one assistant setup prompt in the guide.');
+await writeFile(path.join(stage, 'assistant-setup.txt'), prompts[0][1].trim());
 await mkdir(path.join(stage, 'vault'), { recursive: true });
 await cp(path.join(root, '.next/standalone'), path.join(stage, 'web'), {
   recursive: true,

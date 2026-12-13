@@ -1,34 +1,34 @@
-# Try Personal Vault preview.18
+# Try Personal Vault preview.19
 
 Personal Vault keeps your conversations and notes as ordinary files you own. You can read them without AI, or share selected context with an AI without starting from scratch. Importing your history is not training a model and does not automatically change ChatGPT's memory.
 
-Preview.18 includes Windows x64 and Apple Silicon Mac installers. Start with a separate test folder. Do not use your only copy of important notes. Windows 11 manual download/install acceptance is still pending; the Windows installer and UI have been checked on a disposable CI runner.
+Preview.19 includes Windows x64 and Apple Silicon Mac installers. Start with a separate test folder. Do not use your only copy of important notes. Windows 11 manual download/install acceptance is still pending; the Windows installer and UI have been checked on a disposable CI runner.
 
 ## Install on Windows
 
 1. Save open notes and quit an existing Personal Vault installation.
-2. Download the [Windows x64 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64-setup.exe). A [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64.zip) is also available.
+2. Download the [Windows x64 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64-setup.exe). A [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64.zip) is also available.
 3. Run the per-user installer, then open Personal Vault from the Start menu. It does not require administrator elevation. The preview is unsigned; keep Windows security protections enabled and report any block.
-4. Keep your existing Vault/settings when upgrading, or choose a disposable test folder on first use. Check About for **0.2.1-preview.18**.
-5. Run the common file/navigation checks below, using File Explorer wherever the instructions say Finder. Local Codex registration uses the copied command in PowerShell.
+4. Keep your existing Vault/settings when upgrading, or choose a disposable test folder on first use. Check About for **0.2.1-preview.19**.
+5. Run the common file/navigation checks below, using File Explorer wherever the instructions say Finder.
 
 ## Install on Mac
 
 1. Save any open notes and quit the old Personal Vault app.
-2. Download [Personal Vault 0.2.1-preview.18 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal.Vault-0.2.1-preview.18-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal.Vault-0.2.1-preview.18-arm64-mac.zip) and [SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/SHA256SUMS.txt) are also available. No GitHub sign-in is needed, and these release downloads have no Actions artifact expiry.
+2. Download [Personal Vault 0.2.1-preview.19 DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal.Vault-0.2.1-preview.19-arm64.dmg). A [ZIP alternative](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal.Vault-0.2.1-preview.19-arm64-mac.zip) and [SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/SHA256SUMS.txt) are also available. No GitHub sign-in is needed, and these release downloads have no Actions artifact expiry.
 3. Open the DMG and drag Personal Vault into Applications. Choose **Replace** if asked. **Do not delete the old app first or choose Keep Both.** Replacing the app does not migrate or delete your separate Vault folder. Do not use an app-cleaning utility or remove Library settings during an ordinary upgrade.
 4. Open Personal Vault from Applications, not an older Chrome shortcut named Personal Vault.
 5. This preview is ad-hoc signed, not Apple-notarized. macOS may block it again even if you approved an older build. After attempting to open it, use System Settings → Privacy & Security → Open Anyway only if you trust this download. Do not disable Gatekeeper or your Mac's security globally. If there is no safe approval option, stop and send the exact message.
-6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.18**.
+6. Check Personal Vault → About Personal Vault in the macOS menu bar: the version must be **0.2.1-preview.19**.
 7. On first launch, create a new Vault and choose a test location. If the app remembers an existing folder, that is expected: use Personal Vault → Open another Vault… → Create a new Vault. Check the full folder path in the sidebar before testing.
 
 ## Upgrade an existing Mac installation
 
-Save notes and quit Personal Vault before replacing it. If a local Codex session
+Save notes and quit Personal Vault before replacing it. If a local assistant session
 is using its MCP connection, end that session first. Replace the app in the same
 `/Applications/Personal Vault.app` location, eject the DMG, and open the installed
 copy. Keep the existing selected Vault; do not create a new folder just to upgrade.
-Check About, the sidebar path, and an existing note, then reconnect Codex in a new
+Check About, the sidebar path, and an existing note, then reconnect your assistant in a new
 session. If settings are unexpectedly unavailable, open the original existing
 Vault rather than importing or duplicating it.
 
@@ -39,14 +39,13 @@ separate unimplemented feature. Ordinary downloaded-app confirmation prompts can
 still occur for properly signed software. Do not disable Gatekeeper or strip
 quarantine as an update mechanism.
 
-### Connect local Codex (optional)
+## Check Connect AI Assistant on Mac or Windows
 
-If you use local Codex, the **Connect Codex…** menu connects
-it to the app-owned server; it does not need a public endpoint or web tunnel.
-Follow [the illustrated guide](guide/README.md#connect-codex).
-Its connection menu supplies a registration command; run it in Codex's supported
-configuration workflow and start a new chat. The ChatGPT web section below is
-optional and is not a prerequisite for local Codex.
+1. With a test Vault open, choose **Personal Vault → Connect AI Assistant…**. Cancel should leave your clipboard unchanged.
+2. Choose **Copy setup prompt**. Paste into a plain text editor. Compare with the [guide](guide/README.md#connect-your-assistant). Expect instructions for both clients without personal paths or credentials.
+3. Paste into local Codex or Claude Code and review permissions. If asked, repeat in a fresh chat in the same project. Confirm a successful `vault_files_list` call with `recursive=false` and `limit=1`, even with an empty Vault. Check that files are unchanged.
+4. Repeat with the same assistant. Check that it reuses the existing connection. Record each client separately. Automatic chat capture is separate.
+5. **Advanced… → Copy command** should still copy the manual Codex command. Keep local paths out of bug reports.
 
 ## The first ten checks
 
@@ -70,7 +69,7 @@ writing system where possible; no particular language is required.
 
 The importer currently converts conversation text. Referenced images/files remain in the original export; keep that ZIP private and retain it. A large export can take time. Do not send your export or private screenshots with a bug report.
 
-## Check appearance and navigation in preview.18
+## Check appearance and navigation in preview.19
 
 1. In **Settings → Appearance**, switch between **Light** and **Dark**. Check that text and controls remain readable in both.
 2. Quit and reopen the app. Check that the selected theme and Vault folder are unchanged.
@@ -127,7 +126,7 @@ Expected: the answer agrees with the file you can inspect yourself. ChatGPT only
 
 ### Optional: automatic search through MCP
 
-For local clients on Mac or Windows, start with [Connect Codex](guide/README.md#connect-codex) or [Connect Claude Code](guide/README.md#connect-claude-code).
+For local clients on Mac or Windows, start with [Connect AI Assistant](guide/README.md#connect-your-assistant).
 
 **Web access requires separate setup.** The bundled server runs on the computer where you opened Personal Vault. A local compatible client can be configured separately. ChatGPT on the web needs a reachable server or a separately configured Secure MCP Tunnel, with access limited to **your** selected folder. Do not paste `localhost` into ChatGPT and expect it to reach your computer. Never use another person's Vault endpoint or expose an unauthenticated server to the internet.
 
