@@ -43,7 +43,7 @@ quarantine as an update mechanism.
 
 If you use local Codex, the **Connect Codex…** menu connects
 it to the app-owned server; it does not need a public endpoint or web tunnel.
-Follow [the Codex and upgrade guide](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/connecting-ai-clients.md).
+Follow [the illustrated guide](guide/README.md#connect-codex).
 Its connection menu supplies a registration command; run it in Codex's supported
 configuration workflow and start a new chat. The ChatGPT web section below is
 optional and is not a prerequisite for local Codex.
@@ -122,11 +122,9 @@ Expected: the answer agrees with the file you can inspect yourself. ChatGPT only
 
 ### Optional: automatic search through MCP
 
-For the prepared local Codex connection update, see the sibling Vault repository's
-[client connection guide](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/connecting-ai-clients.md).
-This preview includes the Connect Codex menu and authenticated local connection.
+For local clients on Mac or Windows, start with [Connect Codex](guide/README.md#connect-codex) or [Connect Claude Code](guide/README.md#connect-claude-code).
 
-**Not connected automatically in this preview.** The bundled server is local to the Mac. A local compatible client can be configured separately. ChatGPT on the web needs a reachable server or a separately configured Secure MCP Tunnel, with access limited to **your** selected folder. Do not paste `localhost` into ChatGPT and expect it to reach your Mac. Never use another person's Vault endpoint or expose an unauthenticated server to the internet.
+**Web access requires separate setup.** The bundled server runs on the computer where you opened Personal Vault. A local compatible client can be configured separately. ChatGPT on the web needs a reachable server or a separately configured Secure MCP Tunnel, with access limited to **your** selected folder. Do not paste `localhost` into ChatGPT and expect it to reach your computer. Never use another person's Vault endpoint or expose an unauthenticated server to the internet.
 
 For setup, follow OpenAI's [custom MCP connection guide](https://developers.openai.com/api/docs/guides/custom-mcp-server) and [Secure MCP Tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). This is a separate setup step, not evidence that your connection is already working.
 

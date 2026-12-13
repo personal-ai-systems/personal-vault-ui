@@ -11,6 +11,8 @@ archives and indexes can contain any language and are not translated. Additional
 interface languages may be added later; using English is not a requirement for
 your own content.
 
+**[Read the illustrated user guide](https://personal-ai-systems.github.io/personal-vault-ui/)** · [Install or update](https://personal-ai-systems.github.io/personal-vault-ui/#install-the-app) · [Codex](https://personal-ai-systems.github.io/personal-vault-ui/#connect-codex) · [Claude Code](https://personal-ai-systems.github.io/personal-vault-ui/#connect-claude-code) · [Direct folder access](https://personal-ai-systems.github.io/personal-vault-ui/#work-directly-with-files)
+
 ## Why use Personal Vault?
 
 - **Switch AI models without rebuilding your memory.** Your saved context lives in your folder instead of being trapped inside one provider's chat history.
@@ -98,6 +100,8 @@ topic assignment and individual-message selection are not included. See
 [Projects](docs/projects.md) for the readable link format and current limits.
 
 ## For developers
+
+Edit [the guide source](docs/guide/README.md) and keep its screenshots in the same folder. After installing dependencies, run `node scripts/build-guide.mjs` and open `out/guide/index.html` locally. [Publish user guide](.github/workflows/guide.yml) deploys only `out/guide` to GitHub Pages when the guide, builder, dependency manifests or workflow change on `main`. You can also run it manually on `main`.
 
 This repository contains the desktop interface and native packaging. The [Personal Vault engine](https://github.com/personal-ai-systems/personal-vault) handles file operations through a local MCP service, bundled with the desktop app. End users do not need Node.js or MCP configuration.
 
