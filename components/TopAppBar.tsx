@@ -2,6 +2,19 @@
 import { Search, Settings, Plus, Upload, FolderOpen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { VaultView } from '@/lib/view-types';
+import type { Theme } from '@/lib/vault-info-client';
+
+const themes = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const;
+const themeKey = 'personal-vault.theme';
+
+function setBrowserTheme(value: Theme) {
+  if (value === 'system') delete document.documentElement.dataset.pasTheme;
+  else document.documentElement.dataset.pasTheme = value;
+}
 
 interface TopAppBarProps {
   currentView: VaultView;
@@ -18,14 +31,54 @@ interface TopAppBarProps {
 
 export default function TopAppBar({ currentView, searchQuery, onSearchQueryChange, onNewNote, onImportOpenAI, importBusy = false, importMessage, onOpenFolder, onChooseFolder, desktopMessage }: TopAppBarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>('system');
+  const [themeError, setThemeError] = useState('');
+  const [savingTheme, setSavingTheme] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
   const section = { recent: 'Recent', notes: 'Memory', projects: 'Projects', files: 'Files', browse: 'Files', deleted: 'Recently Deleted' }[currentView];
   const searchLabel = currentView === 'recent' ? 'Search recent memories' : currentView === 'notes' ? 'Search all memories' : `Search in ${section}`;
 
   useEffect(() => {
+    if (window.personalVault?.getTheme) {
+      window.personalVault.getTheme().then(setTheme).catch(() => setThemeError('Could not load appearance.'));
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(themeKey);
+      if (saved === 'light' || saved === 'dark') {
+        setBrowserTheme(saved);
+        setTheme(saved);
+      }
+    } catch { /* Storage may be disabled. System colors still work. */ }
+  }, []);
+
+  async function chooseTheme(next: Theme) {
+    if (savingTheme) return;
+    setThemeError('');
+    setSavingTheme(true);
+    try {
+      if (window.personalVault?.setTheme) {
+        setTheme(await window.personalVault.setTheme(next));
+      } else {
+        setBrowserTheme(next);
+        setTheme(next);
+        localStorage.setItem(themeKey, next);
+      }
+    } catch {
+      setThemeError('Could not save appearance. Try again.');
+    } finally {
+      setSavingTheme(false);
+    }
+  }
+
+  useEffect(() => {
     if (!settingsOpen) return;
     const close = (event: MouseEvent) => { if (!settingsRef.current?.contains(event.target as Node)) setSettingsOpen(false); };
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setSettingsOpen(false); };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setSettingsOpen(false);
+      settingsRef.current?.querySelector('button')?.focus();
+    };
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', escape); };
@@ -98,8 +151,34 @@ export default function TopAppBar({ currentView, searchQuery, onSearchQueryChang
               <Settings className="w-4 h-4 text-on-surface-variant" />
             </button>
             {settingsOpen && (
-              <div role="menu" className="absolute right-0 top-11 z-30 w-64 rounded-lg border border-border bg-surface shadow-lg p-3 text-sm">
+              <div role="menu" className="absolute right-0 top-11 z-30 w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-lg border border-border bg-surface shadow-lg p-3 text-sm">
                 <p className="font-medium text-on-surface">Settings</p>
+                <div role="group" aria-label="Appearance" className="my-2 flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-on-surface-variant">Appearance</span>
+                  <div className="grid flex-[1_1_10.5rem] grid-cols-3 rounded-lg bg-surface-variant p-0.5">
+                    {themes.map(({ value, label }, index) => (
+                      <button
+                        key={value}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={theme === value}
+                        aria-disabled={savingTheme}
+                        onClick={() => void chooseTheme(value)}
+                        onKeyDown={event => {
+                          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                          event.preventDefault();
+                          const offset = event.key === 'ArrowRight' ? 1 : -1;
+                          const next = (index + offset + themes.length) % themes.length;
+                          event.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
+                        }}
+                        className="min-h-8 rounded-md text-xs text-on-surface-variant hover:bg-hover focus-visible:z-10 aria-checked:bg-surface aria-checked:font-semibold aria-checked:text-primary aria-checked:shadow-sm pointer-coarse:h-12"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {themeError && <p role="alert" className="w-full text-xs text-error">{themeError}</p>}
+                </div>
                 {onImportOpenAI && (
                   <button
                     role="menuitem"

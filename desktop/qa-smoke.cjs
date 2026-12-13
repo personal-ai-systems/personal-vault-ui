@@ -27,6 +27,60 @@ module.exports = async (window, { root, invoke, uiURL, backendURL, token, resour
   }
   await click('Cancel', '[role="dialog"]');
   assert.equal(await js(`document.querySelector('aside button[aria-current="page"]')?.getAttribute('aria-label')`), 'Memory');
+  // Exercise the actual application controls, using only the smoke profile.
+  const { app, nativeTheme } = require('electron');
+  assert.equal(await fs.realpath(app.getPath('userData')), await fs.realpath(path.join(root, '.smoke-user-data')));
+  const settingsPath = path.join(app.getPath('userData'), 'settings.json');
+  const settings = async () => JSON.parse(await fs.readFile(settingsPath, 'utf8'));
+  const openSettings = async () => {
+    await js(`document.querySelector('button[title="Settings"]').click()`);
+    await wait(`document.querySelectorAll('[role="menuitemradio"]').length === 3`, 'appearance choices');
+  };
+  const selected = `document.querySelector('[role="menuitemradio"][aria-checked="true"]')?.textContent.trim()`;
+  const isDark = `matchMedia('(prefers-color-scheme: dark)').matches`;
+  const surface = `getComputedStyle(document.querySelector('header')).backgroundColor`;
+  await openSettings();
+  assert.equal(nativeTheme.themeSource, 'system');
+  const osDark = await js(isDark);
+  assert.equal(await js(selected), 'System');
+  const picker = await js(`(() => {
+    const group = document.querySelector('[role="group"][aria-label="Appearance"]');
+    const choices = [...group.querySelectorAll('[role="menuitemradio"]')];
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    return {
+      height: group.getBoundingClientRect().height,
+      coarse,
+      fits: choices.every(b => b.scrollWidth <= b.clientWidth && b.clientHeight >= (coarse ? 44 : 24)),
+    };
+  })()`);
+  assert.ok(picker.fits);
+  assert.ok(picker.height <= (picker.coarse ? 56 : 40), 'Keep appearance on one compact row');
+  await js(`document.querySelector('[role="menuitemradio"][aria-checked="true"]').focus()`);
+  for (const [key, expected] of [['ArrowLeft', 'Dark'], ['ArrowRight', 'System']]) {
+    await js(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true }))`);
+    assert.equal(await js('document.activeElement.textContent.trim()'), expected);
+    assert.equal(await js(selected), 'System', 'Moving focus alone must not change the theme');
+  }
+  await js(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await wait(`!document.querySelector('[role="menu"]') && document.activeElement.title === 'Settings'`, 'return focus to Settings');
+  await openSettings();
+  const choose = async (label, dark) => {
+    await click(label, '[role="menu"]');
+    await wait(`${selected} === '${label}' && ${isDark} === ${dark} && ${surface} === '${dark ? 'rgb(17, 20, 23)' : 'rgb(255, 255, 255)'}'`, label + ' palette');
+    assert.equal(nativeTheme.themeSource, label.toLowerCase());
+    assert.equal((await settings()).theme, label.toLowerCase());
+  };
+  await choose('Light', false);
+  await choose('Dark', true);
+  assert.equal(await js(`window.personalVault.setTheme('invalid').then(() => false, () => true)`), true);
+  assert.equal((await settings()).theme, 'dark');
+  await window.loadURL(uiURL);
+  await wait(`Boolean(document.querySelector('button[title="Settings"]'))`, 'settings after reload');
+  await openSettings();
+  await wait(`${selected} === 'Dark'`, 'restored appearance');
+  await choose('System', osDark);
+  await js(`document.querySelector('button[title="Settings"]').click()`);
+  console.log('DESKTOP_APPEARANCE_OK: system, light, dark, persistence, invalid preference rejection and system reset.');
   await invoke('create', { path: 'qa/2024/01/older.md', content: '# Old fixture' });
   await invoke('create', { path: 'qa/2026/10/2029-old.md', content: '# Older modification' });
   await invoke('create', { path: 'qa/2026/10/2020-new.md', content: '---\ntitle: Newest fixture\n---\n# QA newest\n\n[Other note](./2029-old.md)\n\n[Website](https://example.com)\n' });

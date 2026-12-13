@@ -58,9 +58,13 @@ export function useVaultActions() {
   return { run, busy, message, clearMessage: () => setMessage(null) };
 }
 
+export type Theme = 'system' | 'light' | 'dark';
+
 declare global {
   interface Window {
     personalVault?: {
+      getTheme: () => Promise<Theme>;
+      setTheme: (theme: Theme) => Promise<Theme>;
       importOpenAI: () => Promise<{ ok: boolean; canceled?: boolean; imported?: number; skipped?: number; error?: string }>;
     };
   }

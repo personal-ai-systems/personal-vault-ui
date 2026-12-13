@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell } = require('electron');
 const { fork } = require('node:child_process');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -150,10 +150,34 @@ async function chooseAnotherVault() {
     if (root) return root;
   }
 }
-async function saveVaultSetting(root) {
-  await fs.mkdir(path.dirname(settingsFile()), { recursive: true });
-  await fs.writeFile(settingsFile(), JSON.stringify({ vaultRoot: root }, null, 2));
+const validTheme = value => ['system', 'light', 'dark'].includes(value);
+let preferences = {};
+let pendingSettings = Promise.resolve();
+function saveSettings(change) {
+  // A folder switch and an appearance change can overlap. Keep both preferences.
+  const write = pendingSettings.then(async () => {
+    const next = { ...preferences, ...change };
+    const file = settingsFile();
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
+    await fs.rename(file + '.tmp', file);
+    preferences = next;
+  });
+  pendingSettings = write.catch(() => {});
+  return write;
 }
+
+ipcMain.handle('vault:theme', async (event, value) => {
+  if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) {
+    throw Error('Invalid theme request.');
+  }
+  if (value !== undefined) {
+    if (!validTheme(value)) throw Error('Invalid theme.');
+    await saveSettings({ theme: value });
+    nativeTheme.themeSource = value;
+  }
+  return nativeTheme.themeSource;
+});
 // Cancelling this leaves settings.json untouched, so the open Vault survives.
 async function switchVault() {
   const chosen = await chooseAnotherVault();
@@ -161,7 +185,7 @@ async function switchVault() {
   let resolved;
   try { resolved = await fs.realpath(chosen); } catch { return; }
   if (resolved === vaultRoot) return;
-  await saveVaultSetting(resolved);
+  await saveSettings({ vaultRoot: resolved });
   app.relaunch();
   app.quit();
 }
@@ -251,13 +275,20 @@ async function onWebServerMessage(message) {
 
 async function boot() {
   let root;
+  try {
+    const saved = JSON.parse(await fs.readFile(settingsFile(), 'utf8'));
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) preferences = saved;
+  } catch (error) {
+    if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
+  }
+  nativeTheme.themeSource = validTheme(preferences.theme) ? preferences.theme : 'system';
   if (process.env.PV_DESKTOP_SMOKE_ROOT) root=process.env.PV_DESKTOP_SMOKE_ROOT;
   else {
-    try { root=JSON.parse(await fs.readFile(settingsFile(),'utf8')).vaultRoot;await fs.access(root); } catch {root=null;}
+    try { root=preferences.vaultRoot;await fs.access(root); } catch {root=null;}
     if (!root) {
       root=await firstRunVault();
       if(!root){app.quit();return;}
-      await saveVaultSetting(root);
+      await saveSettings({ vaultRoot: root });
     }
   }
   root=await fs.realpath(root);

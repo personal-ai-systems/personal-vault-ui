@@ -1,6 +1,23 @@
 @import "tailwindcss";
 @import "../styles/vendor/personal-ai-systems/variables.css";
 
+/* Electron overrides the system media query natively. Browser overrides
+   use the same attribute as the shared palette, including Markdown styles. */
+@custom-variant dark {
+  &:where([data-pas-theme="dark"], [data-pas-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-pas-theme]), :root:not([data-pas-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+:root { color-scheme: light dark; }
+:root[data-pas-theme="light"] { color-scheme: light; }
+:root[data-pas-theme="dark"] { color-scheme: dark; }
+
 :root {
   --background: var(--pas-color-surface);
   --foreground: var(--pas-color-on-surface);
