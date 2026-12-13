@@ -1,20 +1,34 @@
 # Personal Vault user guide
 
-**Switch models and keep your context.** Your project history lives in a folder on your computer. A local model and a cloud model can pick up the same work from the conversations, decisions and test results you save there. You can read the files yourself and [back them up wherever you choose](#recover-and-back-up).
+**Switch assistants and keep your context.** Personal Vault keeps your saved conversations, photos and notes in a folder on your computer. You can open them yourself, give another assistant access and [back them up wherever you choose](#recover-and-back-up).
 
 **Desktop preview.17** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.17)
 
 ## One project across two models
 
-You’re building a notes app. You ask a local model to test it and a cloud model to help fix a bug. A new chat starts without the earlier test results. Here’s how the two can work from the same evidence.
+**Example 1 · For developers**
+
+You’re building a notes app. You want a local model to test it and a cloud model to help fix a bug. How do you switch without explaining the failure all over again?
 
 1. **Qwen on your computer.** Your local testing agent runs build 42. It edits a note offline and reconnects twice. Two drafts appear. You confirm the rule, “Keep one draft per note.” The agent saves the steps, result and decision in `Offline drafts.md` in your Vault.
 2. **Claude in the cloud.** In a fresh chat you ask, “Why did the offline test fail? Suggest a fix.” With access through a connected client, Claude reads the note. It suggests reusing the same draft ID on each retry. You save that suggestion alongside the test result.
 3. **Back to Qwen.** After you apply a fix, ask, “Repeat the failed test on build 43.” The agent reads the original steps, runs them again and records how many drafts it finds. The old failure stays available for comparison.
 
-You can switch models yourself or let a router choose who works next. Either way, the Vault keeps the evidence in one place. Each agent still needs tools to read the folder, save its work and run any tests you ask for.
+You can switch models yourself or let a router choose who works next. Each agent needs the tools and permission to do its part. A cloud model receives the content its client sends, so try this with a [sample Vault](#save-your-first-note) first.
 
-**You control what leaves your computer.** A fully local setup can work offline. A cloud model receives the content its client sends. For a first test, use a [sample Vault](#save-your-first-note) and share only the test note. You can use an OpenAI model instead of Claude, or another local model instead of Qwen.
+## Find a chat and its photo
+
+**Example 2 · Everyday life**
+
+You find a coffee maker in a kitchen cupboard. You take a photo and ask, “What is this?” Your assistant says, “It looks like a moka pot.” You save the chat and attach the photo in Personal Vault.
+
+A week later, you’re making a shopping list. You’ve forgotten the name and you’re using a different assistant. You ask, “What was that coffee maker I found in the kitchen? What coffee should I buy for it?”
+
+With access to your Vault, the new assistant can find the saved answer and reply, “It was a moka pot. Look for coffee ground for a moka pot.” You don’t have to remember which app you used or take another photo.
+
+![Files in a sample Vault with raw, 2026, 12 and 13 expanded. Coffee.md shows the question, answer and the photo stored in Coffee.assets.](files.png)
+
+You can also search **Files** for `kitchen` and open the chat to see the original photo. [See how the chat and photo stay together](#how-chats-and-photos-are-stored).
 
 ## What gets saved today
 
@@ -26,7 +40,7 @@ You can switch models yourself or let a router choose who works next. Either way
 
 **Another assistant.** Connect [Claude Code](#connect-claude-code) or [Codex](#connect-codex) through MCP, a way for apps to request tools, or give a trusted local app [folder access](#work-directly-with-files). Ask about a past decision in a fresh chat and [check the source it read](#verify-a-real-read). A successful read tells you it can find the past. Check for the new conversation in **Files** to see whether that app also saves chats.
 
-The screenshots use two fictional examples. **App Lab** shows a software test. [Files](#find-a-chat-and-its-photo) shows a photo and the conversation about it.
+Both examples use fictional data. The [coffee maker photo](#find-a-chat-and-its-photo) was generated with AI. The setup steps below use **App Lab**, the sample Vault for the [notes app](#one-project-across-two-models).
 
 ## Install the app
 
@@ -117,13 +131,9 @@ Click a note to preview it. Double-click or use **Expand preview** to read in a 
 
 Choose **Open in Files** to see the project folder. The links live in `structured/projects/Notes app/project-links.md`. Click a parent folder in the path or use **Up**. If you rename a target outside the app, check the new path, add the correct file and remove the obsolete link.
 
-## Find a chat and its photo
-
-You send a photo from your kitchen and ask, “What is it?” The answer is a moka pot. A week later, you want to show someone the exact coffee maker. You remember the day you asked, but you’ve switched assistants.
+## How chats and photos are stored
 
 In **Files**, open **raw** and choose **Original files**. Open the year, month and day in the sidebar. You can find the conversation even if you forget which assistant you asked. Select **Coffee.md** and expand **File details** to see the full path.
-
-![Files in a sample Vault with raw, 2026, 12 and 13 expanded. Coffee.md shows the question, answer and the photo stored in Coffee.assets.](files.png)
 
 ```text
 My Vault/
@@ -150,7 +160,7 @@ source: chatgpt
 
 Another assistant can read the same note without moving it or changing its source. When you switch apps, the path and the link to the photo stay the same.
 
-**How this example was made.** We used a fictional chat and an AI-generated photo in a temporary Vault. We attached the picture to the note and linked it with `![Coffee maker](Coffee.assets/photo.png)`. You can use **Attach file** to add a picture to your own note.
+**Try it yourself.** Open a note and choose **Attach file** to add a picture. To display the photo inside the [coffee maker conversation](#find-a-chat-and-its-photo), we used `![Coffee maker](Coffee.assets/photo.png)` in the note.
 
 Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`. The [ChatGPT history importer](#import-chat-history) saves text under `raw/YYYY/MM/` and leaves images in the export.
 
