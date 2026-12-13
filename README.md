@@ -69,7 +69,6 @@ For Macs with an Apple M-series chip; Intel Macs are not supported by this build
 2. Open the app. This preview is ad-hoc signed but is not Developer ID signed or notarized: macOS may block it. If you choose to proceed, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. A new preview build may require this approval again. Do not disable macOS security globally.
 3. Create a new Vault or open an existing folder. Personal Vault does not move or import anything automatically.
 4. To bring earlier conversations into the selected Vault, follow [Import chat history](docs/guide/README.md#import-chat-history).
-5. Or choose **Add to memory**, save a test note, attach a file and search for it. Delete the test note and restore it from **Recently Deleted**.
 
 **Upgrading?** Save open notes, quit Personal Vault and replace the app in
 Applications. Keep your existing Vault folder and settings; do not delete the
@@ -78,6 +77,10 @@ old app first or choose Keep Both. Open the installed copy and check
 required. Automatic app updates are not included.
 
 You can also import later from **Settings → Import OpenAI data…**. Keep your original ZIP. The importer saves text and skips conversations with IDs already in your Vault, even if they have new messages.
+
+### Continue in a new chat on Mac or Windows
+
+[Connect an assistant](docs/guide/README.md#choose-how-ai-reads-your-vault) and ask it to remember a decision in your Vault. Then [check what another assistant can recall](docs/guide/README.md#verify-a-real-read) in a fresh chat.
 
 This is an early test version, with rough edges. Start with copies of files you can afford to lose. Cloud backup/sync and automatic app updates are not included.
 
