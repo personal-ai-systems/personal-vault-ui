@@ -1,10 +1,14 @@
 # Personal Vault
 
-**Start a conversation with one AI assistant and pick it up with another.**
+**Your models can change. Your project memory stays on your computer.**
 
-Imagine planning an event with ChatGPT on your phone. Later, you ask Claude to draft the invitation and Codex to update the website. Once the conversation is in Personal Vault, both can look up the date you settled on. An app running DeepSeek, Kimi or Qwen can use those same files when you give it access.
+A local agent running Qwen tests your notes app and finds a bug. Reconnecting twice creates two drafts. The agent saves the steps and your decision to keep one draft per note. In a new chat, Claude or an OpenAI model can read that record through a connected client and suggest a fix. When you switch back, Qwen can use the same steps to test the next build.
 
-**How the conversation gets there matters.** A chat app with capture enabled saves both sides of the conversation as you talk. Preview.17 supports [importing ChatGPT history from your phone](https://personal-ai-systems.github.io/personal-vault-ui/#what-gets-saved-today) via an export. Automatic capture is available separately for [local Codex](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md). Connecting a client to search your Vault does not turn on chat capture.
+Switch by hand or let a router choose the model. Either way, the shared context lives in ordinary Markdown files and attachments. You choose which clients can read them and where to back them up. A cloud model receives whatever its client sends.
+
+[Try the two-model example](docs/guide/README.md#one-project-across-two-models) · [See a chat and its photo in Files](docs/guide/README.md#find-a-chat-and-its-photo)
+
+**How conversations get saved.** A chat app with capture enabled saves both sides of the conversation as you talk. Preview.17 supports [importing ChatGPT history from your phone or computer](https://personal-ai-systems.github.io/personal-vault-ui/#import-chat-history) via an export. Automatic capture is available separately for [local Codex](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md). Connecting a client to search your Vault does not turn on chat capture.
 
 This desktop app for **Windows x64 and macOS Apple Silicon** lets you browse, search and edit the conversations, notes and attachments in your folder. You can open them in Finder, File Explorer or a Markdown editor. See [platform support](https://github.com/personal-ai-systems/personal-vault#platform-support) for other devices.
 
@@ -62,7 +66,7 @@ For Macs with an Apple M-series chip; Intel Macs are not supported by this build
 1. Open the DMG and drag **Personal Vault** into **Applications**.
 2. Open the app. This preview is ad-hoc signed but is not Developer ID signed or notarized: macOS may block it. If you choose to proceed, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. A new preview build may require this approval again. Do not disable macOS security globally.
 3. Create a new Vault or open an existing folder. Personal Vault does not move or import anything automatically.
-4. To bring your ChatGPT history with you, choose **1. Import OpenAI data** and select the ZIP downloaded from **ChatGPT → Settings → Data controls → Export data**. Each conversation becomes a readable `.md` file under `raw/year/month`.
+4. To bring earlier conversations into the selected Vault, follow [Import chat history](docs/guide/README.md#import-chat-history).
 5. Or choose **Add to memory**, save a test note, attach a file and search for it. Delete the test note and restore it from **Recently Deleted**.
 
 **Upgrading?** Save open notes, quit Personal Vault and replace the app in
@@ -71,7 +75,7 @@ old app first or choose Keep Both. Open the installed copy and check
 **Personal Vault → About Personal Vault → 0.2.1-preview.17**. No Vault migration is
 required. Automatic app updates are not included.
 
-The OpenAI import is also available later under **Settings → Import OpenAI data**. A later export can add new conversations. If the Vault already has a conversation with the same ID, the importer skips it, even if you added more messages. The current importer converts conversation text; files and images referenced inside conversations remain in the original export. See [OpenAI's data export guide](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) for how to request the ZIP.
+You can also import later from **Settings → Import OpenAI data…**. Keep your original ZIP. The importer saves text and skips conversations with IDs already in your Vault, even if they have new messages.
 
 This is an early test version, with rough edges. Start with copies of files you can afford to lose. Cloud backup/sync and automatic app updates are not included.
 

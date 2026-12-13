@@ -1,34 +1,32 @@
 # Personal Vault user guide
 
-**Switch AI assistants without starting over.** Personal Vault gives your assistants a shared memory in a folder you own. When the app you chat in supports automatic saving and you turn it on, you just talk. It saves your messages and the assistant’s replies. The next assistant can look up what you already decided.
+**Switch models and keep your context.** Your project history lives in a folder on your computer. A local model and a cloud model can pick up the same work from the conversations, decisions and test results you save there. You can read the files yourself and [back them up wherever you choose](#recover-and-back-up).
 
 **Desktop preview.17** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.17)
 
-## From your phone to a new assistant
+## One project across two models
 
-Imagine planning a seed swap for your garden club. In this example, each assistant can search your Vault when it needs the earlier conversation.
+You’re building a notes app. You ask a local model to test it and a cloud model to help fix a bug. A new chat starts without the earlier test results. Here’s how the two can work from the same evidence.
 
-1. **ChatGPT on your phone.** You say, “Let’s use the blue pavilion on Saturday.” ChatGPT drafts an invitation. You correct it, “Make that Sunday at 10. Keep it free.”
-2. **Claude on your laptop.** Once the conversation is in your Vault, you ask, “Can you shorten the invitation?” Claude can read the original exchange and use your Sunday correction.
-3. **A new chat in Codex.** You ask, “Add the seed swap to our website.” With access to the same Vault, Codex can find the details and write “Sunday at 10 · Blue pavilion · Free.” You never had to repeat them.
+1. **Qwen on your computer.** Your local testing agent runs build 42. It edits a note offline and reconnects twice. Two drafts appear. You confirm the rule, “Keep one draft per note.” The agent saves the steps, result and decision in `Offline drafts.md` in your Vault.
+2. **Claude in the cloud.** In a fresh chat you ask, “Why did the offline test fail? Suggest a fix.” With access through a connected client, Claude reads the note. It suggests reusing the same draft ID on each retry. You save that suggestion alongside the test result.
+3. **Back to Qwen.** After you apply a fix, ask, “Repeat the failed test on build 43.” The agent reads the original steps, runs them again and records how many drafts it finds. The old failure stays available for comparison.
 
-The same idea works with an app running DeepSeek, Kimi or Qwen. Each app needs a way to search the same Vault. To pass its own conversations on to the next assistant, it also needs a way to save them.
+You can switch models yourself or let a router choose who works next. Either way, the Vault keeps the evidence in one place. Each agent still needs tools to read the folder, save its work and run any tests you ask for.
+
+**You control what leaves your computer.** A fully local setup can work offline. A cloud model receives the content its client sends. For a first test, use a [sample Vault](#save-your-first-note) and share only the test note. You can use an OpenAI model instead of Claude, or another local model instead of Qwen.
 
 ## What gets saved today
 
-**ChatGPT on a phone.** Preview.17 does not collect these chats automatically. [OpenAI currently supports custom MCP connections on the web only](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). To try the example today, bring the conversation over once.
+**ChatGPT on a phone or computer.** You can [import past conversations](#import-chat-history). Preview.17 does not automatically collect new ChatGPT messages. [OpenAI currently supports custom MCP connections on the web only](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
-1. Request a [ChatGPT data export](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) from the account you used on your phone. Check that it includes the conversation.
-2. On your computer, [install Personal Vault](#install-the-app) and open a private Vault. Choose **Settings → Import OpenAI data…** and select the export ZIP containing `conversations.json`. This imports conversation text from across the export, so check what is in it before giving another app access.
-3. Search **Memory → All** for a distinctive phrase. Open the conversation and check both your messages and the replies.
-
-**An import is a snapshot.** A later export can add new conversations. If the Vault already has a conversation with the same ID, the importer skips it, even if you added more messages.
+**How to check automatic saving.** In an empty test Vault, ask the assistant to keep saving this chat. Say the bug appeared on build 41. In the next message, correct it to build 42 without repeating the save request. Open **Files** and check for both messages and the replies, including the last one. They may be in separate notes. If only build 41 appears, you verified one save. Test a fresh chat separately.
 
 **Local Codex.** The optional [Codex capture adapter](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md#install-once-for-the-local-client) can automatically save new messages and final replies it sees in the main chat. It requires a separate installation and capture is off by default. The desktop **Connect Codex…** menu gives Codex tools to use your Vault. It does not turn on capture.
 
 **Another assistant.** Connect [Claude Code](#connect-claude-code) or [Codex](#connect-codex) through MCP, a way for apps to request tools, or give a trusted local app [folder access](#work-directly-with-files). Ask about a past decision in a fresh chat and [check the source it read](#verify-a-real-read). A successful read tells you it can find the past. Check for the new conversation in **Files** to see whether that app also saves chats.
 
-The screenshots below use a fictional garden club. Try the setup with sample data first.
+The screenshots use two fictional examples. **App Lab** shows a software test. [Files](#find-a-chat-and-its-photo) shows a photo and the conversation about it.
 
 ## Install the app
 
@@ -52,54 +50,109 @@ Compare your file's SHA-256 with the matching filename in [SHA256SUMS.txt](https
 
 Save edits, back up the Vault folder, end connected client sessions and quit Personal Vault. On Mac, replace the app in Applications. On Windows, run the newer installer or extract the entire ZIP to a new application folder. Keep your Vault folder and settings. Open **About** and check for `0.2.1-preview.17`. Check a familiar note before reconnecting AI. If asked for a folder, choose **Open an existing folder** and select the original. There is no automatic updater in this preview.
 
+## Import chat history
+
+Bring earlier conversations into a folder you own. **OpenAI ChatGPT is the only history import tested in this preview.** An import takes a snapshot. It does not connect an account, turn on automatic saving or grant another assistant access.
+
+### OpenAI ChatGPT
+
+1. **Request your history.** In the ChatGPT account you used on your phone or computer, choose **Settings → Data controls → Export data** and confirm. If the option is missing, check [OpenAI’s export instructions](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data).
+2. **Download the ZIP to your computer.** Keep it private. Check that it contains `conversations.json`. The importer reads all eligible conversations in that file. If you only want to try it out, use a separate private Vault with no assistants connected.
+3. **Open Personal Vault.** [Install the app](#install-the-app) if needed. Check the selected folder, then choose **Settings → Import OpenAI data…** and select the ZIP or its extracted `conversations.json` file. In an empty Vault you can also choose **Import ChatGPT conversations**.
+4. **Check the result.** Review the import counts. In **Memory → All**, search for a distinctive phrase and open the conversation. Check your messages, a correction and the assistant’s replies. In **Files**, look under `raw/YYYY/MM/` for the readable Markdown file.
+
+**What to keep.** The importer follows the active conversation branch when available and saves text. Keep the original export for other branches, images and attachments. A later export adds new conversations but skips any conversation ID already imported, even if that chat now has more messages.
+
+### Claude
+
+**Planned.** You can already [export Claude history](https://support.claude.com/en/articles/9450526-export-your-claude-data) from an individual account on the web or in Claude Desktop. Choose **Settings → Privacy → Export data**. Keep the download private. Personal Vault cannot yet import a Claude archive. The OpenAI importer expects a different format.
+
+### Qwen, Kimi and other providers
+
+**Planned.** These history imports are untested and unavailable in this preview. A connected assistant may still be able to [read existing Vault files](#work-directly-with-files).
+
 ## Save your first note
 
-This optional exercise gives you a safe example to search for without importing private chats. With automatic capture enabled in a supported app, you can skip writing notes by hand.
+Try the two-model example with this sample test result. You can create it by hand to check that another assistant can find it before you connect a testing agent.
 
-1. Choose **Create a new Vault → Choose location…** and select an empty folder named **Garden Club**. Confirm the path with **Create Vault Here**. Alternatively, choose **Open an existing folder** to work with files already there. Edits affect those files directly.
+1. Choose **Create a new Vault → Choose location…** and select an empty folder named **App Lab**. Confirm the path with **Create Vault Here**. Alternatively, choose **Open an existing folder** to work with files already there. Edits affect those files directly.
 2. Check the folder name above **Memory**. To switch later, use the **Personal Vault → Open another Vault…** application menu.
 
-![Empty Garden Club Vault showing Add your first memory and Import ChatGPT conversations](welcome.png)
+![Empty App Lab Vault showing Add your first memory and Import ChatGPT conversations](welcome.png)
 
-3. Choose **Add to memory**. Enter `Seed swap.md` as the title. In the body, write a decision you want to find again. The first line below makes a heading.
+3. Choose **Add to memory**. Enter `Offline drafts.md` as the title. In the body, write a decision you want to find again. The first line below makes a heading.
 
 ```markdown
-# Seed swap
+# Offline drafts
 
-We chose the blue pavilion for the spring seed swap.
+Keep one draft per note, even after reconnecting.
 
-## Bring along
+## Test on build 42
 
-- Paper envelopes
-- A pencil for each table
-- Basil and sunflower seeds
+- Edit a note offline.
+- Reconnect twice.
+- Result: two copies instead of one.
 ```
 
-![Add to memory with a filename and the seed swap decision ready to save](write.png)
+![Add to memory with a filename and the offline test result ready to save](write.png)
 
 4. Choose **Save**. Open **File details** and check the relative path. From **Personal Vault → Show Vault in Finder** or **Show Vault in File Explorer**, follow that path and open the Markdown file in a text editor. The sentence should match.
 
-![Saved note selected in Memory with the formatted decision and supply list in the preview](memory.png)
+![Saved note selected in Memory with the expected behavior and failed test in the preview](memory.png)
 
 Click a note to preview it. Double-click or use **Expand preview** to read in a larger window. Press **Esc** to return. Use **Edit → Save changes** for revisions. **Attach file** adds an attachment next to the note in a `.assets` folder. Keep the pair together when copying.
 
-## Find a note or import chats
+## Find a note
 
-- **Memory → Recent** opens with the 50 most recently updated memories. Search for `pavilion`. Switch to **All** to repeat the search across older memories too.
+- **Memory → Recent** opens with the 50 most recently updated memories. Search for `reconnect`. Switch to **All** to repeat the search across older memories too.
 - **Files** searches the visible folder tree, including material outside Memory. Use it for attachments or a filename you remember. Selecting another section clears the search.
-- For earlier ChatGPT conversations, follow the [import steps](#what-gets-saved-today). The importer saves conversation text under `raw`. Keep the original export private for any images and files it contains.
 
 ## Organize without copying
 
-1. Open **Projects → New project**, enter `Spring fair` and choose **Create project**.
-2. Open the project and choose **Add existing**. Find **Seed swap** and select it. The project now points to the original. The screenshot also shows a separate `Table layout.md` saved inside the project folder.
+1. Open **Projects → New project**, enter `Notes app` and choose **Create project**.
+2. Open the project and choose **Add existing**. Find **Offline drafts** and select it. The project now points to the original. The screenshot also shows a separate `Test plan.md` saved inside the project folder.
 3. Choose the linked note to read it. **Remove from project** removes only that link. You can link one note from several projects.
 
-![Spring fair displays a project document and a link to the original Seed swap note](project.png)
+![Notes app displays a project document and a link to the original Offline drafts note](project.png)
 
-Choose **Open in Files** to see the project folder. The links live in `structured/projects/Spring fair/project-links.md`. Click a parent folder in the path or use **Up**. If you rename a target outside the app, check the new path, add the correct file and remove the obsolete link.
+Choose **Open in Files** to see the project folder. The links live in `structured/projects/Notes app/project-links.md`. Click a parent folder in the path or use **Up**. If you rename a target outside the app, check the new path, add the correct file and remove the obsolete link.
 
-![Files shows the Spring fair folder, clickable parent folders, Up and project-links.md](files.png)
+## Find a chat and its photo
+
+You send a photo from your kitchen and ask, “What is it?” The answer is a moka pot. A week later, you want to show someone the exact coffee maker. You remember the day you asked, but you’ve switched assistants.
+
+In **Files**, open **raw** and choose **Original files**. Open the year, month and day in the sidebar. You can find the conversation even if you forget which assistant you asked. Select **Coffee.md** and expand **File details** to see the full path.
+
+![Files in a sample Vault with raw, 2026, 12 and 13 expanded. Coffee.md shows the question, answer and the photo stored in Coffee.assets.](files.png)
+
+```text
+My Vault/
+└── raw/
+    └── 2026/
+        └── 12/
+            └── 13/
+                ├── Coffee.md
+                └── Coffee.assets/
+                    └── photo.png
+```
+
+**Coffee.md** contains the conversation and a relative link to the image. **Coffee.assets** holds the photo. Select **photo.png** to open the image on its own. The preview uses that same file. Keep the note and its matching folder together when you back them up.
+
+If you forget the date, search **Files** for `moka pot`. Another connected assistant can find the answer in the text. To inspect the photo itself, its client also needs image access.
+
+**Where does the source go?** Conversations from different apps can sit side by side on the same day. If you want to keep track of where a conversation started, you can add optional metadata at the top of the Markdown file. Here are the first three lines of `Coffee.md`.
+
+```yaml
+---
+source: chatgpt
+---
+```
+
+Another assistant can read the same note without moving it or changing its source. When you switch apps, the path and the link to the photo stay the same.
+
+**How this example was made.** We used a fictional chat and an AI-generated photo in a temporary Vault. We attached the picture to the note and linked it with `![Coffee maker](Coffee.assets/photo.png)`. You can use **Attach file** to add a picture to your own note.
+
+Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`. The [ChatGPT history importer](#import-chat-history) saves text under `raw/YYYY/MM/` and leaves images in the export.
 
 ## Recover and back up
 
@@ -124,7 +177,7 @@ The **client** is the program running the model's tools. Two clients using the s
 
 Use the Codex CLI on the computer running Personal Vault. The [Codex MCP instructions](https://developers.openai.com/codex/mcp) cover client configuration.
 
-1. Keep **Garden Club** open in Personal Vault. In Terminal on Mac or PowerShell on Windows, run `codex --version` and `codex mcp list`. If `codex` is unavailable, [install Codex CLI](https://developers.openai.com/codex/cli/) first. If `personal_vault` already exists, check its configuration before replacing anything.
+1. Keep **App Lab** open in Personal Vault. In Terminal on Mac or PowerShell on Windows, run `codex --version` and `codex mcp list`. If `codex` is unavailable, [install Codex CLI](https://developers.openai.com/codex/cli/) first. If `personal_vault` already exists, check its configuration before replacing anything.
 2. In the desktop application's **Personal Vault** menu, select **Connect Codex… → Copy command**. Run that command in the terminal on this computer. It uses the installed app's paths, including spaces and quoting.
 3. Run `codex mcp list` again. Look for `personal_vault`. Start a **new local Codex session** and inspect the available MCP tools with `/mcp`. Keep the Vault app open.
 4. [Verify a real read](#verify-a-real-read). A listed server proves registration only.
@@ -163,7 +216,7 @@ A client that only accepts a remote URL cannot launch this local bridge. For a b
 
 Use this route for Codex, Claude Code or another agent with filesystem tools. The model needs a client that can open files. A model loaded in a chat window alone may have no such tools.
 
-1. Use **Show Vault in Finder** or **Show Vault in File Explorer**. Open a terminal **inside the Garden Club folder**. Check the current path with `pwd` on Mac or `Get-Location` in PowerShell. Do not choose your home folder.
+1. Use **Show Vault in Finder** or **Show Vault in File Explorer**. Open a terminal **inside the App Lab folder**. Check the current path with `pwd` on Mac or `Get-Location` in PowerShell. Do not choose your home folder.
 2. Start **one** client there. For Codex run `codex --sandbox read-only`. For Claude Code run `claude --permission-mode plan`. For a graphical agent, open the folder as its workspace and select review or read-only controls where available.
 3. Run the test below with the **direct files** wording. Inspect the file operation. A working directory guides the agent. The client's permissions determine which other files it can reach.
 4. If you want edits, back up the folder and start a separate session there with `codex --sandbox workspace-write` or `claude` with normal permission prompts. Ask for a proposed change to one disposable file, review the diff and check the saved result in a text editor. Avoid concurrent edits to the same note.
@@ -172,21 +225,23 @@ Direct edits bypass the Vault app's recovery and link handling. A file move can 
 
 ## Verify a real read
 
-In Personal Vault, edit **Seed swap**. Add a line beginning with `Meeting code:` followed by a new random word of your choice. Save the note. Keep the word out of the prompt and start a fresh chat.
+Try this in a different assistant from the one that saved the test. If you only have one, use a fresh chat. Keep the answer out of the prompt.
+
+In Personal Vault, edit **Offline drafts**. Add a line beginning with `Test run:` followed by a new random word of your choice. Save the note, then open the new chat.
 
 **MCP test**
 
-> Use only the personal_vault MCP tools. Search for “Seed swap”, then read the matching Markdown file with vault_files_read. Quote the Meeting code line and give the Vault-relative path. Show which tools you used. If unavailable or missing, say so. Do not use filesystem tools or change files.
+> Use only the personal_vault MCP tools. Search for “Offline drafts”, then read the matching Markdown file with vault_files_read. What failed and what should happen instead? Quote the Test run line and give the Vault-relative path. Show which tools you used. If unavailable or missing, say so. Do not use filesystem tools or change files.
 
 **Direct files test**
 
-> Use only local file tools in this folder. Find Seed swap.md and read it. Return the exact Meeting code line and the relative file path. If you cannot read it, say so. Do not use MCP or change files.
+> Use only local file tools in this folder. Find Offline drafts.md and read it. What failed and what should happen instead? Return the exact Test run line and the relative file path. If you cannot read it, say so. Do not use MCP or change files.
 
-Compare the answer with **File details** and the saved line. Check the client's tool activity for the search and read. Change the word and repeat in a fresh chat to check freshness. A plausible summary without a matching read is insufficient.
+The assistant should report that two copies appeared after reconnecting twice and only one draft was expected. Compare the path with **File details** and the test run label with your saved line. Check the client's tool activity for the search and read. Change the word and repeat in a fresh chat to check freshness. A plausible summary without a matching read is insufficient.
 
 **Optional save test** in a disposable Vault with MCP writes enabled
 
-> Use capture_note once to save a new note titled “Garden check” with the text “Bring spare labels.” Read the returned path with vault_files_read. Report the exact path and saved text. If the save or read fails, stop and report which step failed. Do not retry or write directly.
+> Use capture_note once to save a new note titled “Build 43 retest” with the text “Repeat the offline test and count the drafts.” Read the returned path with vault_files_read. Report the exact path and saved text. If the save or read fails, stop and report which step failed. Do not retry or write directly.
 
 Find that file in **Files** and open it outside the app. Connecting a model does not make it consult the Vault for every question. If your client supports project instructions, try the following rule.
 
@@ -199,6 +254,6 @@ Find that file in **Files** and open it outside the app. Connecting a model does
 | My Vault looks empty after updating | Confirm the selected folder with the application menu. Open the existing folder before considering another import. |
 | Memory cannot find a file | Switch from Recent to All, then try Files. Check the original path and refresh after external edits. |
 | The server is listed but unavailable | Reopen the app, confirm the folder and reconnect in a fresh session. After moving the app, check the registered executable path. Claude Code local scope also requires the original working directory. |
-| The assistant knows an old answer | Change the meeting code and check tool activity and path in a fresh chat. Check for a second registration or an old attachment. |
+| The assistant knows an old answer | Change the test run label and check tool activity and path in a fresh chat. Check for a second registration or an old attachment. |
 | I want to disconnect | Quit the desktop app to stop its bridge requests. To remove only the registration you created here, use `codex mcp remove personal_vault` or `claude mcp remove --scope local personal_vault` in the original project. Check the client list. Revoke any separate folder permissions in that client too. |
 | Installation or recovery fails | Preserve the original folder. [Report a problem](https://github.com/personal-ai-systems/personal-vault-ui/issues) with the app version, operating system, steps and exact error. Remove names, personal paths, credentials and private notes from screenshots. Never attach your Vault or export. |
