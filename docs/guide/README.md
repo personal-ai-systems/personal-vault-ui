@@ -1,12 +1,34 @@
 # Personal Vault user guide
 
-Save a decision once, find it in a folder you own, and ask a different AI client to read the same note tomorrow. Personal Vault keeps your notes as Markdown files beside their attachments. You can use the desktop app and any text editor without an AI account.
+**Switch AI assistants without starting over.** Personal Vault gives your assistants a shared memory in a folder you own. When the app you chat in supports automatic saving and you turn it on, you just talk. It saves your messages and the assistant’s replies. The next assistant can look up what you already decided.
 
 **Desktop preview.17** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.17)
 
-[Install](#install-the-app) · [First note](#save-your-first-note) · [Projects](#organize-without-copying) · [Codex](#connect-codex) · [Claude Code](#connect-claude-code) · [Folder access](#work-directly-with-files) · [Help](#troubleshooting)
+## From your phone to a new assistant
 
-The screenshots show a fictional garden club in a separate folder. Follow along with your own sample note. Keep private material out of your first connection test.
+Imagine planning a seed swap for your garden club. In this example, each assistant can search your Vault when it needs the earlier conversation.
+
+1. **ChatGPT on your phone.** You say, “Let’s use the blue pavilion on Saturday.” ChatGPT drafts an invitation. You correct it, “Make that Sunday at 10. Keep it free.”
+2. **Claude on your laptop.** Once the conversation is in your Vault, you ask, “Can you shorten the invitation?” Claude can read the original exchange and use your Sunday correction.
+3. **A new chat in Codex.** You ask, “Add the seed swap to our website.” With access to the same Vault, Codex can find the details and write “Sunday at 10 · Blue pavilion · Free.” You never had to repeat them.
+
+The same idea works with an app running DeepSeek, Kimi or Qwen. Each app needs a way to search the same Vault. To pass its own conversations on to the next assistant, it also needs a way to save them.
+
+## What gets saved today
+
+**ChatGPT on a phone.** Preview.17 does not collect these chats automatically. [OpenAI currently supports custom MCP connections on the web only](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). To try the example today, bring the conversation over once.
+
+1. Request a [ChatGPT data export](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) from the account you used on your phone. Check that it includes the conversation.
+2. On your computer, [install Personal Vault](#install-the-app) and open a private Vault. Choose **Settings → Import OpenAI data…** and select the export ZIP containing `conversations.json`. This imports conversation text from across the export, so check what is in it before giving another app access.
+3. Search **Memory → All** for a distinctive phrase. Open the conversation and check both your messages and the replies.
+
+**An import is a snapshot.** A later export can add new conversations. If the Vault already has a conversation with the same ID, the importer skips it, even if you added more messages.
+
+**Local Codex.** The optional [Codex capture adapter](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md#install-once-for-the-local-client) can automatically save new messages and final replies it sees in the main chat. It requires a separate installation and capture is off by default. The desktop **Connect Codex…** menu gives Codex tools to use your Vault. It does not turn on capture.
+
+**Another assistant.** Connect [Claude Code](#connect-claude-code) or [Codex](#connect-codex) through MCP, a way for apps to request tools, or give a trusted local app [folder access](#work-directly-with-files). Ask about a past decision in a fresh chat and [check the source it read](#verify-a-real-read). A successful read tells you it can find the past. Check for the new conversation in **Files** to see whether that app also saves chats.
+
+The screenshots below use a fictional garden club. Try the setup with sample data first.
 
 ## Install the app
 
@@ -31,6 +53,8 @@ Compare your file's SHA-256 with the matching filename in [SHA256SUMS.txt](https
 Save edits, back up the Vault folder, end connected client sessions and quit Personal Vault. On Mac, replace the app in Applications. On Windows, run the newer installer or extract the entire ZIP to a new application folder. Keep your Vault folder and settings. Open **About** and check for `0.2.1-preview.17`. Check a familiar note before reconnecting AI. If asked for a folder, choose **Open an existing folder** and select the original. There is no automatic updater in this preview.
 
 ## Save your first note
+
+This optional exercise gives you a safe example to search for without importing private chats. With automatic capture enabled in a supported app, you can skip writing notes by hand.
 
 1. Choose **Create a new Vault → Choose location…** and select an empty folder named **Garden Club**. Confirm the path with **Create Vault Here**. Alternatively, choose **Open an existing folder** to work with files already there. Edits affect those files directly.
 2. Check the folder name above **Memory**. To switch later, use the **Personal Vault → Open another Vault…** application menu.
@@ -63,9 +87,7 @@ Click a note to preview it. Double-click or use **Expand preview** to read in a 
 
 - **Memory → Recent** opens with the 50 most recently updated memories. Search for `pavilion`. Switch to **All** to repeat the search across older memories too.
 - **Files** searches the visible folder tree, including material outside Memory. Use it for attachments or a filename you remember. Selecting another section clears the search.
-- To bring in past chats, request a [ChatGPT data export](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data). Choose **Import ChatGPT conversations** on the welcome screen or **Settings → Import OpenAI data…** and select your ZIP. Search for a distinctive line and compare it with the original.
-
-Keep the export private. The importer saves conversation text under `raw` and skips previously imported conversations when you repeat the same import. Referenced images and files remain in the export. Future chats need a separate save or import.
+- For earlier ChatGPT conversations, follow the [import steps](#what-gets-saved-today). The importer saves conversation text under `raw`. Keep the original export private for any images and files it contains.
 
 ## Organize without copying
 
@@ -168,7 +190,7 @@ Compare the answer with **File details** and the saved line. Check the client's 
 
 Find that file in **Files** and open it outside the app. Connecting a model does not make it consult the Vault for every question. If your client supports project instructions, try the following rule.
 
-> When I ask about a previous decision, search the selected Vault first and read the source. Cite its relative path. If the source is missing or conflicting, say so. Answer unrelated questions directly. Ask before editing existing notes.
+> When I continue earlier work, search the shared Vault and read the relevant conversation. Use my latest correction. Distinguish my decisions from suggestions. Give the source path and tell me if anything is missing or unclear. Answer unrelated questions directly. Ask before editing existing notes.
 
 ## Troubleshooting
 

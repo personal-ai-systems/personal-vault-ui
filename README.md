@@ -1,10 +1,12 @@
 # Personal Vault
 
-**Your AI memory should belong to you, not to one model.**
+**Start a conversation with one AI assistant and pick it up with another.**
 
-Personal Vault is your independent memory store. It keeps conversations, experiences, decisions and attachments as ordinary files in a folder you own. This desktop client lets you browse, search and edit that memory without Personal Assistant, a model account or a daily-planning workflow. The same files remain readable in Finder, Windows File Explorer, Obsidian, VS Code or any Markdown editor.
+Imagine planning an event with ChatGPT on your phone. Later, you ask Claude to draft the invitation and Codex to update the website. Once the conversation is in Personal Vault, both can look up the date you settled on. An app running DeepSeek, Kimi or Qwen can use those same files when you give it access.
 
-This repository contains the desktop client, with previews for **Windows x64 and macOS Apple Silicon**. The Personal Vault engine itself is verified on macOS, Windows and Linux. Linux desktop packaging and secure access from ChatGPT or other compatible mobile MCP clients are **coming soon**; see the [platform support and architecture](https://github.com/personal-ai-systems/personal-vault#platform-support) in the main repository.
+**How the conversation gets there matters.** A chat app with capture enabled saves both sides of the conversation as you talk. Preview.17 supports [importing ChatGPT history from your phone](https://personal-ai-systems.github.io/personal-vault-ui/#what-gets-saved-today) via an export. Automatic capture is available separately for [local Codex](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md). Connecting a client to search your Vault does not turn on chat capture.
+
+This desktop app for **Windows x64 and macOS Apple Silicon** lets you browse, search and edit the conversations, notes and attachments in your folder. You can open them in Finder, File Explorer or a Markdown editor. See [platform support](https://github.com/personal-ai-systems/personal-vault#platform-support) for other devices.
 
 The MVP interface and documentation are in English. Your saved files, memory,
 archives and indexes can contain any language and are not translated. Additional
@@ -69,7 +71,7 @@ old app first or choose Keep Both. Open the installed copy and check
 **Personal Vault → About Personal Vault → 0.2.1-preview.17**. No Vault migration is
 required. Automatic app updates are not included.
 
-The OpenAI import is also available later under **Settings → Import OpenAI data**. Re-importing the same export skips conversations already in the Vault. The current importer converts conversation text; files and images referenced inside conversations remain in the original export. See [OpenAI's data export guide](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) for how to request the ZIP.
+The OpenAI import is also available later under **Settings → Import OpenAI data**. A later export can add new conversations. If the Vault already has a conversation with the same ID, the importer skips it, even if you added more messages. The current importer converts conversation text; files and images referenced inside conversations remain in the original export. See [OpenAI's data export guide](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) for how to request the ZIP.
 
 This is an early test version, with rough edges. Start with copies of files you can afford to lose. Cloud backup/sync and automatic app updates are not included.
 
