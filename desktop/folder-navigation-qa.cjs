@@ -21,6 +21,11 @@ module.exports = async (window, { root, invoke, js, wait, click }) => {
   const navigation = kind => `[data-folder-navigation="${kind}"]`;
   const current = (kind, folder) => `${navigation(kind)}[data-current-folder=${JSON.stringify(folder)}]`;
   const up = kind => `${navigation(kind)} button[aria-label="Up one level"]`;
+  async function checkUpSize(kind) {
+    const height = await js(`document.querySelector('${up(kind)}').getBoundingClientRect().height`);
+    const touch = await js(`matchMedia('(hover: none) and (pointer: coarse)').matches`);
+    assert.equal(height, touch ? 40 : 24, `${kind} Up should match the folder toolbar controls`);
+  }
   async function location(kind, folder) { await wait(`Boolean(document.querySelector(${JSON.stringify(current(kind, folder))})) && !document.querySelector('main .animate-spin')`, `${kind} folder ${folder}`); }
   async function enter(attribute, folder) { await wait(`Boolean(document.querySelector(${JSON.stringify(row(attribute, folder))}))`, 'visible folder ' + folder); await click(row(attribute, folder)); }
   async function ancestor(kind, folder) {
@@ -35,6 +40,7 @@ module.exports = async (window, { root, invoke, js, wait, click }) => {
   assert.equal(await js(`document.querySelector(${JSON.stringify(up('projects'))}).disabled`), true, 'Up stops at Projects root.');
   for (const folder of [projectParent, projectParent + '/stocks', projectLeaf]) await enter('data-project-folder', folder);
   await location('projects', projectLeaf);
+  await checkUpSize('projects');
   assert.equal(await js(`document.querySelector('${navigation('projects')} [aria-current="page"]')?.textContent`), 'deep');
   await enter('data-project-document', projectLeaf + '/leaf.md');
   await wait(`document.querySelector('main .markdown-content')?.textContent.includes('ProjectNavigationNeedle')`, 'project leaf preview');
@@ -75,6 +81,7 @@ module.exports = async (window, { root, invoke, js, wait, click }) => {
   assert.equal(await js(`document.querySelector(${JSON.stringify(up('files'))}).disabled`), true, 'Files cannot navigate above the Vault root.');
   for (const folder of ['navigation-fixture', 'navigation-fixture/Research # 📝', 'navigation-fixture/Research # 📝/stocks', fileLeaf]) await enter('data-vault-folder', folder);
   await location('files', fileLeaf);
+  await checkUpSize('files');
   await enter('data-vault-file', fileLeaf + '/leaf.md');
   await wait(`document.querySelector('main .markdown-content')?.textContent.includes('FileNavigationNeedle')`, 'Files leaf preview');
   await click(up('files')); await location('files', 'navigation-fixture/Research # 📝/stocks');

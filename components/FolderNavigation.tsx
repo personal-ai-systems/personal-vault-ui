@@ -45,8 +45,8 @@ export default function FolderNavigation({ path, rootPath = '', rootLabel, kind,
   };
   return <div ref={container} data-folder-navigation={kind} data-current-folder={path} className="flex min-w-0 items-center gap-2 text-sm">
     <button type="button" aria-label="Up one level" title={parent === null ? `Already at ${rootLabel}` : 'Up one level'} disabled={disabled || parent === null}
-      onClick={() => { if (parent !== null) go(parent); }} className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-2 py-1.5 text-on-surface hover:bg-hover disabled:opacity-40">
-      <ArrowUp aria-hidden="true" className="h-4 w-4" /><span>Up</span>
+      onClick={() => { if (parent !== null) go(parent); }} className="flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs text-on-surface inset-ring inset-ring-border/60 hover:bg-hover disabled:opacity-40">
+      <ArrowUp aria-hidden="true" className="size-3.5" /><span>Up</span>
     </button>
     <nav aria-label={kind === 'projects' ? 'Project folder location' : 'File folder location'} className="relative min-w-0 flex-1">
       <ol className="flex min-w-0 items-center">
