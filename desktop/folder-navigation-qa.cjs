@@ -50,6 +50,10 @@ module.exports = async (window, { root, invoke, js, wait, click }) => {
   await ancestor('projects', projectParent);
   await enter('data-project-folder', projectParent + '/stocks');
   await enter('data-project-folder', projectLeaf);
+  // Breadcrumbs update before the project request finishes. A disabled button cannot take focus.
+  await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-project-document', projectLeaf + '/leaf.md'))})) &&
+    Array.from(document.querySelectorAll('[data-projects-view] button')).some(button => button.textContent.trim() === 'Add existing' && !button.disabled)`,
+    'loaded project leaf and enabled keyboard destination');
   window.setSize(600, 800);
   await wait(`window.innerWidth <= 650 && Boolean(document.querySelector('${navigation('projects')} summary'))`, 'narrow breadcrumb overflow');
   assert.equal(await js('document.documentElement.scrollWidth <= innerWidth'), true);

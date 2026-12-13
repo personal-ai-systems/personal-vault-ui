@@ -28,7 +28,40 @@ With access to your Vault, the new assistant can find the saved answer and reply
 
 ![Files in a sample Vault with raw, 2026, 12 and 13 expanded. Coffee.md shows the question, answer and the photo stored in Coffee.assets.](files.png)
 
-You can also search **Files** for `kitchen` and open the chat to see the original photo. [See how the chat and photo stay together](#how-chats-and-photos-are-stored).
+You can also search **Files** for `kitchen` and open the chat to see the original photo.
+
+## How chats and photos are stored
+
+In **Files**, open **raw** and choose **Original files**. Open the year, month and day in the sidebar. You can find the conversation even if you forget which assistant you asked. Select **Coffee.md** and expand **File details** to see the full path.
+
+```text
+My Vault/
+└── raw/
+    └── 2026/
+        └── 12/
+            └── 13/
+                ├── Coffee.md
+                └── Coffee.assets/
+                    └── photo.png
+```
+
+**Coffee.md** contains the conversation and a relative link to the image. **Coffee.assets** holds the photo. Select **photo.png** to open the image on its own. The preview uses that same file. Keep the note and its matching folder together when you back them up.
+
+If you forget the date, search **Files** for `moka pot`. Another connected assistant can find the answer in the text. To inspect the photo itself, its client also needs image access.
+
+**Where does the source go?** Conversations from different apps can sit side by side on the same day. If you want to keep track of where a conversation started, you can add optional metadata at the top of the Markdown file. Here are the first three lines of `Coffee.md`.
+
+```yaml
+---
+source: chatgpt
+---
+```
+
+Another assistant can read the same note without moving it or changing its source. When you switch apps, the path and the link to the photo stay the same.
+
+In the [coffee maker conversation](#find-a-chat-and-its-photo), the assistant can include the photo with a relative link such as `![Coffee maker](Coffee.assets/photo.png)`. If the client only saved text, there will be no photo to open.
+
+Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`. The [ChatGPT history importer](#import-chat-history) saves text under `raw/YYYY/MM/` and leaves images in the export.
 
 ## What gets saved today
 
@@ -226,39 +259,6 @@ In **Files** and **Projects**, use **↑ Up** to go to the parent folder or sele
 ![Notes app displays a project document and a link to the original Offline drafts note](project.png)
 
 Choose **Open in Files** to see the project folder. The links live in `structured/projects/Notes app/project-links.md`. Click a parent folder in the path or use **Up**. If you rename a target outside the app, check the new path, add the correct file and remove the obsolete link.
-
-## How chats and photos are stored
-
-In **Files**, open **raw** and choose **Original files**. Open the year, month and day in the sidebar. You can find the conversation even if you forget which assistant you asked. Select **Coffee.md** and expand **File details** to see the full path.
-
-```text
-My Vault/
-└── raw/
-    └── 2026/
-        └── 12/
-            └── 13/
-                ├── Coffee.md
-                └── Coffee.assets/
-                    └── photo.png
-```
-
-**Coffee.md** contains the conversation and a relative link to the image. **Coffee.assets** holds the photo. Select **photo.png** to open the image on its own. The preview uses that same file. Keep the note and its matching folder together when you back them up.
-
-If you forget the date, search **Files** for `moka pot`. Another connected assistant can find the answer in the text. To inspect the photo itself, its client also needs image access.
-
-**Where does the source go?** Conversations from different apps can sit side by side on the same day. If you want to keep track of where a conversation started, you can add optional metadata at the top of the Markdown file. Here are the first three lines of `Coffee.md`.
-
-```yaml
----
-source: chatgpt
----
-```
-
-Another assistant can read the same note without moving it or changing its source. When you switch apps, the path and the link to the photo stay the same.
-
-In the [coffee maker conversation](#find-a-chat-and-its-photo), the assistant can include the photo with a relative link such as `![Coffee maker](Coffee.assets/photo.png)`. If the client only saved text, there will be no photo to open.
-
-Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`. The [ChatGPT history importer](#import-chat-history) saves text under `raw/YYYY/MM/` and leaves images in the export.
 
 ## Recover and back up
 

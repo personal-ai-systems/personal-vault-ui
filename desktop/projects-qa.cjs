@@ -44,6 +44,12 @@ module.exports = async (window, { root, invoke, js, wait, click, clickButton, se
   await createProject('QA Идеи #');
   await addOriginal();
   await addOriginal();
+  // The first link can still be visible as the second save closes the dialog.
+  // Reopen the project to check the persisted result instead of clicking that old row.
+  await click('[data-folder-navigation="projects"] button[data-breadcrumb-path="structured/projects"]');
+  await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-project-folder', a))}))`, 'project root after duplicate addition');
+  await click(row('data-project-folder', a));
+  await wait(`document.querySelector(${JSON.stringify(row('data-project-reference', original))})?.disabled === false`, 'reloaded project reference');
   assert.equal(await js(`document.querySelectorAll(${JSON.stringify(row('data-project-reference', original))}).length`), 1, 'Repeated addition is idempotent.');
   await click(row('data-project-reference', original));
   await wait(`document.querySelector('main .markdown-content')?.textContent.includes('ProjectOriginalNeedle')`, 'linked original preview');
