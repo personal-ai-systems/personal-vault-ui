@@ -77,7 +77,7 @@ required. Automatic app updates are not included.
 
 ### Continue in a new chat on Mac or Windows
 
-[Connect an assistant](docs/guide/README.md#connect-your-assistant) and ask it to remember a decision in your Vault. Then [check what another assistant can recall](docs/guide/README.md#verify-a-real-read) in a fresh chat.
+[Copy the setup prompt](https://personal-ai-systems.github.io/personal-vault-ui/#connect-your-assistant) into Codex or Claude Code on the same computer. Once connected, ask it to remember a decision in your Vault. Then [check what another assistant can recall](docs/guide/README.md#verify-a-real-read) in a fresh chat.
 
 To [import chat history](docs/guide/README.md#import-chat-history), open from **Settings → Import OpenAI data…**. Keep your original ZIP. The importer saves text and skips conversations with IDs already in your Vault, even if they have new messages.
 

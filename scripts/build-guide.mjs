@@ -14,6 +14,7 @@ const article = await processor.run(processor.parse(markdown));
 const headings = [];
 const anchors = new Set();
 const images = new Set();
+let setupPrompt;
 function inspect(node) {
   if (node.tagName === 'h2') {
     const title = node.children.map(child => child.value).join('');
@@ -23,6 +24,11 @@ function inspect(node) {
     }
     node.properties.id = id;
     headings.push({ title, id });
+  }
+  if (node.tagName === 'pre' && headings.at(-1)?.id === 'connect-your-assistant') {
+    if (setupPrompt) throw Error('Expected one assistant setup prompt.');
+    setupPrompt = node;
+    node.properties.id = 'setup-prompt';
   }
   if (node.tagName === 'a') {
     const { href } = node.properties;
@@ -37,6 +43,7 @@ function inspect(node) {
   node.children?.forEach(inspect);
 }
 inspect(article);
+if (!setupPrompt) throw Error('Missing assistant setup prompt.');
 for (const id of anchors) {
   if (!headings.some(item => item.id === id)) throw Error('Missing section: ' + id);
 }
@@ -72,6 +79,15 @@ main {overflow-wrap:anywhere}
 code {font-size:.91em;background:#eef2f9;padding:.1em .25em;border-radius:4px}
 pre {padding:16px 20px;background:#13243e;color:#f2f6ff;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 pre code {color:inherit;background:none;padding:0}
+.setup-actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.setup-actions button {background:#21488e;color:white;border:none;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.setup-actions button:hover {background:#143f9e}
+.setup-actions button:focus-visible {outline:3px solid #21488e;outline-offset:3px}
+.setup-actions span {font-size:.9rem;color:#384965}
+details {margin:12px 0 18px}
+summary {cursor:pointer;color:#164bad}
+#setup-prompt {font-size:.9rem;white-space:pre-wrap;user-select:all}
+@media print {.setup-actions{display:none} details:not([open]) > pre{display:block}}
 table {width:100%;border-collapse:collapse;font-size:.92em}
 td,th {text-align:left;vertical-align:top;padding:.65em;border:1px solid #dae1ec}
 th {background:#f1f5fa}
@@ -85,6 +101,36 @@ th {background:#f1f5fa}
 <nav aria-label="Guide sections">${toc}</nav>
 <main>${processor.stringify(article)}</main>
 </div>
+<script>
+const promptBlock = document.getElementById('setup-prompt');
+const actions = document.createElement('div');
+actions.className = 'setup-actions';
+const copyButton = document.createElement('button');
+copyButton.type = 'button';
+copyButton.textContent = 'Copy setup prompt';
+const feedback = document.createElement('span');
+feedback.setAttribute('role', 'status');
+actions.append(copyButton, feedback);
+const details = document.createElement('details');
+const summary = document.createElement('summary');
+summary.textContent = 'Read the setup prompt';
+promptBlock.before(actions, details);
+details.append(summary, promptBlock);
+copyButton.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(promptBlock.textContent.trim());
+    feedback.textContent = 'Copied. Paste into Codex or Claude Code.';
+  } catch {
+    details.open = true;
+    const range = document.createRange();
+    range.selectNodeContents(promptBlock);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    feedback.textContent = 'Copy the selected text with ⌘C or Ctrl+C.';
+  }
+});
+</script>
 </body></html>`;
 await mkdir(output, {recursive:true});
 for (const name of images) {

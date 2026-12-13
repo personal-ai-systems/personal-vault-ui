@@ -68,11 +68,29 @@ Save edits, back up the Vault folder, end connected client sessions and quit Per
 
 ## Connect your assistant
 
-1. **Open a test Vault.** Choose **Create a new Vault → Choose location…**, select an empty folder called **App Lab** and confirm with **Create Vault Here**. Check the folder name above **Memory**.
-2. **Connect one assistant.** Follow the steps for [Codex](#connect-codex), [Claude Code](#connect-claude-code) or a [local agent with folder access](#work-directly-with-files). If you’re unsure which to use, [compare the options](#choose-how-ai-reads-your-vault).
-3. **Continue in a new chat.** Ask the first assistant to remember a decision. Then [check that another chat can find it](#verify-a-real-read) in the same Vault.
+**Open Personal Vault, then paste one message into Codex or Claude Code on the same computer.** Your assistant needs permission to run local commands. You can stay in the chat. A browser-only chat cannot set this up on your computer.
 
-To switch folders later, use **Personal Vault → Open another Vault…**. Connecting an assistant gives it tools. Automatic chat capture depends on [what your client supports](#what-gets-saved-today).
+1. Leave Personal Vault open on an empty test folder. For a new Vault, choose **Create a new Vault → Choose location…**, select an empty folder called **App Lab** and confirm with **Create Vault Here**.
+2. Copy the message below into your assistant. Review any permission prompts. The connection can read and change files in the Vault you have open. This check only requests up to one top-level entry.
+3. If asked, start a new chat in the same project and paste the same message again. Look for **Connected** and a successful tool call.
+
+```text
+Connect this local Codex or Claude Code session to the running Personal Vault desktop app. Do the setup and check it for me. Reply in my language.
+
+Use only this client's native MCP settings. Check for personal_vault first. Reuse a matching entry. Stop on conflicts or ambiguous paths. Never overwrite settings, install software, or expose credentials. Use the app's bundled bridge only.
+
+Find the running Personal Vault executable. Its bridge is at Contents/Resources/app.asar/desktop/codex-mcp-bridge.cjs inside the Mac app, or resources/app.asar/desktop/codex-mcp-bridge.cjs beside the Windows EXE. Locate mcp-connection.json under personal-vault-ui in ~/Library/Application Support or %APPDATA%. Check existence only. If the app or file is missing, stop. Never open or paste that file. Only the bridge may read it.
+
+Only if no registration exists, add personal_vault via this client’s CLI. Use the matching prefix below and append three separate absolute paths in order: app executable, bridge, connection file. Preserve spaces. Confirm registration.
+Codex: codex mcp add personal_vault --env ELECTRON_RUN_AS_NODE=1 --
+Claude Code: claude mcp add --scope local --env ELECTRON_RUN_AS_NODE=1 --transport stdio personal_vault --
+
+Through this client's verified personal_vault tools, call vault_files_list with recursive=false and limit=1. Do not show filenames, read documents, change Vault files or use filesystem fallback. Report Connected only if the call succeeds, even if empty. If registered but tools need a fresh chat, say so. Otherwise explain the blocker and one next step. Do not claim saving or automatic capture was tested.
+```
+
+**What worked?** A successful check means the assistant reached the app. Next, [ask it to remember a decision and check it in a fresh chat](#verify-a-real-read). [Automatic chat capture](#what-gets-saved-today) is separate. Switching folders with **Personal Vault → Open another Vault…** changes which Vault the bridge can access.
+
+**Need help?** If local setup is unavailable, see the manual steps for [Codex](#connect-codex) or [Claude Code](#connect-claude-code). You can also [compare access options](#choose-how-ai-reads-your-vault).
 
 ## Choose how AI reads your Vault
 
