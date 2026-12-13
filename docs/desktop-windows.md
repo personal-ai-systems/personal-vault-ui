@@ -3,13 +3,13 @@
 The Desktop preview GitHub Actions workflow builds on Windows x64 as well as
 macOS arm64. Windows produces a current-user NSIS installer (`.exe`) and a ZIP
 of the unpacked application, with checksums and exact UI/Core source revisions.
-Preview.17 publishes both native builds as public GitHub prerelease downloads.
+Preview.18 publishes both native builds as public GitHub prerelease downloads.
 
 ## Installation
 
-Download the [preview.17 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64-setup.exe)
-or [ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64.zip).
-Run `Personal-Vault-0.2.1-preview.17-win-x64-setup.exe`,
+Download the [preview.18 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64-setup.exe)
+or [ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64.zip).
+Run `Personal-Vault-0.2.1-preview.18-win-x64-setup.exe`,
 then open Personal Vault from the Start menu. A fresh installation offers a new
 Vault or an existing readable folder. Users do not need Node.js or MCP setup.
 

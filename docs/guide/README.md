@@ -2,7 +2,7 @@
 
 **Switch assistants and keep your context.** Personal Vault keeps your saved conversations, photos and notes in a folder on your computer. You can open them yourself, give another assistant access and [back them up wherever you choose](#recover-and-back-up).
 
-**Desktop preview.17** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.17)
+**Desktop preview.18** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.18)
 
 ## One project across two models
 
@@ -32,7 +32,7 @@ You can also search **Files** for `kitchen` and open the chat to see the origina
 
 ## What gets saved today
 
-**ChatGPT on a phone or computer.** You can [import past conversations](#import-chat-history). Preview.17 does not automatically collect new ChatGPT messages. [OpenAI currently supports custom MCP connections on the web only](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+**ChatGPT on a phone or computer.** You can [import past conversations](#import-chat-history). Preview.18 does not automatically collect new ChatGPT messages. [OpenAI currently supports custom MCP connections on the web only](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 **How to check automatic saving.** In an empty test Vault, ask the assistant to keep saving this chat. Say the bug appeared on build 41. In the next message, correct it to build 42 without repeating the save request. Open **Files** and check for both messages and the replies, including the last one. They may be in separate notes. If only build 41 appears, you verified one save. Test a fresh chat separately.
 
@@ -46,23 +46,29 @@ Both examples use fictional data. The [coffee maker photo](#find-a-chat-and-its-
 
 ### Mac with Apple Silicon
 
-1. Check **Apple menu → About This Mac** for an Apple M-series chip. Download the [Mac DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal.Vault-0.2.1-preview.17-arm64.dmg).
-2. Open the DMG, drag **Personal Vault** into **Applications**, then eject the disk image. For the [Mac ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal.Vault-0.2.1-preview.17-arm64-mac.zip), extract it and move the app into **Applications**.
+1. Check **Apple menu → About This Mac** for an Apple M-series chip. Download the [Mac DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal.Vault-0.2.1-preview.18-arm64.dmg).
+2. Open the DMG, drag **Personal Vault** into **Applications**, then eject the disk image. For the [Mac ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal.Vault-0.2.1-preview.18-arm64-mac.zip), extract it and move the app into **Applications**.
 3. Open **Personal Vault** from Applications. This preview has an ad hoc signature and lacks Apple notarization. If macOS blocks an unverified developer, check the source and checksum below. Only if you trust the download, look for **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. Stop if macOS reports malware or the option is unavailable. Leave system protections enabled.
 
 ### Windows x64
 
-1. Check **Settings → System → About → System type** for an x64 processor. Download the [Windows installer](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64-setup.exe).
-2. Run the installer for your Windows account. Open **Personal Vault** from Start. For the [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/Personal-Vault-0.2.1-preview.17-win-x64.zip), select **Extract All** and open **Personal Vault.exe** from the extracted folder. Keep its supporting files together.
+1. Check **Settings → System → About → System type** for an x64 processor. Download the [Windows installer](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64-setup.exe).
+2. Run the installer for your Windows account. Open **Personal Vault** from Start. For the [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/Personal-Vault-0.2.1-preview.18-win-x64.zip), select **Extract All** and open **Personal Vault.exe** from the extracted folder. Keep its supporting files together.
 3. This preview is unsigned. If Windows blocks it, leave protection enabled and report the warning. Automated installer checks passed. A manual Windows 11 download and installation still needs confirmation.
 
 ### Check the download
 
-Compare your file's SHA-256 with the matching filename in [SHA256SUMS.txt](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.17/SHA256SUMS.txt). In Terminal on Mac, run `shasum -a 256 "path to the downloaded file"`. In PowerShell on Windows, use `Get-FileHash -Algorithm SHA256 -Path "path to the downloaded file"`. A mismatch means stop and download again. A match verifies the file against the release checksum. It does not establish the publisher's identity.
+Compare your file's SHA-256 with the matching filename in [SHA256SUMS.txt](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.18/SHA256SUMS.txt). In Terminal on Mac, run `shasum -a 256 "path to the downloaded file"`. In PowerShell on Windows, use `Get-FileHash -Algorithm SHA256 -Path "path to the downloaded file"`. A mismatch means stop and download again. A match verifies the file against the release checksum. It does not establish the publisher's identity.
 
 ### Update an existing installation
 
-Save edits, back up the Vault folder, end connected client sessions and quit Personal Vault. On Mac, replace the app in Applications. On Windows, run the newer installer or extract the entire ZIP to a new application folder. Keep your Vault folder and settings. Open **About** and check for `0.2.1-preview.17`. Check a familiar note before reconnecting AI. If asked for a folder, choose **Open an existing folder** and select the original. There is no automatic updater in this preview.
+Save edits, back up the Vault folder, end connected client sessions and quit Personal Vault. On Mac, replace the app in Applications. On Windows, run the newer installer or extract the entire ZIP to a new application folder. Keep your Vault folder and settings. Open **About** and check for `0.2.1-preview.18`. Check a familiar note before reconnecting AI. If asked for a folder, choose **Open an existing folder** and select the original. There is no automatic updater in this preview.
+
+### Change the appearance
+
+Open **Settings → Appearance**. **System** follows your computer’s theme. Choose **Light** or **Dark** to keep that theme when your computer changes. The app remembers your choice on this device. It leaves your notes and attachments unchanged.
+
+In **Files** and **Projects**, use **↑ Up** to go to the parent folder or select a folder name in the path to jump directly to it.
 
 ## Import chat history
 
