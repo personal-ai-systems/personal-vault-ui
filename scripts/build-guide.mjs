@@ -16,7 +16,7 @@ const anchors = new Set();
 const images = new Set();
 let setupPrompt, section, currentHeading;
 function inspect(node) {
-  if (node.tagName === 'h2' || (['h3', 'h4'].includes(node.tagName) && section === 'connect-ai-agents')) {
+  if (node.tagName === 'h2' || (['h3', 'h4'].includes(node.tagName) && ['connect-ai-agents', 'use-cases'].includes(section))) {
     const title = node.children.map(child => child.value).join('');
     const id = title.toLowerCase().replaceAll(' ', '-');
     if (!/^[a-z0-9-]+$/.test(id) || headings.some(item => item.id === id)) {

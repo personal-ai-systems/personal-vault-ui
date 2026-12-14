@@ -8,7 +8,7 @@
 
 ## One project across two models
 
-**Example 1 · For developers**
+**For developers**
 
 You’re building a notes app. You want a local model to test it and a cloud model to help fix a bug. How do you switch without explaining the failure all over again?
 
@@ -18,9 +18,13 @@ You’re building a notes app. You want a local model to test it and a cloud mod
 
 You can switch models yourself or let a router choose who works next. Each agent needs the tools and permission to do its part. A cloud model receives the content its client sends, so try this with an empty test folder first. [Connect an assistant](#connect-ai-agents) to try the example.
 
-## Find a chat and its photo
+## Use Cases
 
-**Example 2 · Everyday life**
+- [Find a chat and its photo](#find-a-chat-and-its-photo) when you switch assistants.
+- [See how chats and photos are stored](#how-chats-and-photos-are-stored) when you want to back them up together.
+- [Pick up a decision in Codex](#from-claude-desktop-free-to-codex) after saving it in Claude Desktop Free.
+
+### Find a chat and its photo
 
 You find a coffee maker in a kitchen cupboard. You take a photo and ask, “What is this?” Your assistant says, “It looks like a moka pot.” If your assistant can save both chats and images, ask it to keep the conversation and photo together in your Vault.
 
@@ -32,7 +36,9 @@ With access to your Vault, the new assistant can find the saved answer and reply
 
 You can also search **Files** for `kitchen` and open the chat to see the original photo.
 
-## How chats and photos are stored
+### How chats and photos are stored
+
+You’re moving to a new computer and want to keep the coffee maker photo with the conversation. Here’s how to check that your backup includes both.
 
 In **Files**, open **raw** and choose **Original files**. Open the year, month and day in the sidebar. You can find the conversation even if you forget which assistant you asked. Select **Coffee.md** and expand **File details** to see the full path.
 
@@ -65,6 +71,28 @@ In the [coffee maker conversation](#find-a-chat-and-its-photo), the assistant ca
 
 Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`. The [ChatGPT history importer](#import-chat-history) saves text under `raw/YYYY/MM/` and leaves images in the export.
 
+### From Claude Desktop Free to Codex
+
+You agree on a rule in Claude and switch to Codex to implement it. Can Codex find the decision without you pasting the conversation?
+
+We tried this on macOS with Personal Vault preview.20 on 14 December 2026. In a temporary chat, Claude Desktop Free chose a retention period and a random verification phrase for a fictional project called Alder. We approved one save to an empty test Vault.
+
+We opened a fresh Codex CLI session connected to the same Vault. We gave it no chat history, filename or search instructions. Here is the question translated from Russian.
+
+> What did we decide about keeping offline copies in project Alder? Give the exact duration, the verification phrase and the source of the decision.
+
+**The first attempt stopped at a permission check.** Codex chose Personal Vault, but the new folder had no search index and the session could not ask for permission to search the files. We allowed search and read operations in the test Vault and repeated the same question.
+
+**Codex found the original note.** It searched the files, opened Claude’s note and returned all three details correctly.
+
+| Detail | Verified against Claude’s note |
+| --- | --- |
+| Retention period | 2,726 minutes |
+| Verification phrase | `янтарь клевер маяк 32399113` |
+| Source title | Alder: срок хранения офлайн-копий и контрольная фраза |
+
+The phrase and title appear exactly as saved in Russian. The file stayed unchanged. To try the handoff yourself, [connect both assistants](#connect-ai-agents) to the same test folder and let Claude choose a new phrase. You can also [see the reverse test](#from-codex-to-claude-desktop-free).
+
 ## What gets saved today
 
 **Saving on request.** Ask a connected assistant to remember a decision. It needs write access. To save the whole conversation as you go, your chat app also needs automatic capture enabled.
@@ -77,7 +105,7 @@ Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`.
 
 **Another assistant.** Use [Claude Desktop](#connect-claude-desktop) for ordinary chat. Connect [Claude Code](#connect-claude-code) or [Codex](#connect-codex) through MCP, a way for apps to request tools, or give a trusted local app [folder access](#work-directly-with-files). Ask about a past decision in a fresh chat and [check the source it read](#verify-a-real-read). A successful read tells you it can find the past. Check for the new conversation in **Files** to see whether that app also saves chats.
 
-Both examples use fictional data. The [coffee maker photo](#find-a-chat-and-its-photo) was generated with AI. The setup steps below use **App Lab**, the sample Vault for the [notes app](#one-project-across-two-models).
+The examples use fictional data. The [coffee maker photo](#find-a-chat-and-its-photo) was generated with AI. The setup steps below use **App Lab**, the sample Vault for the [notes app](#one-project-across-two-models).
 
 ## Install the app
 
