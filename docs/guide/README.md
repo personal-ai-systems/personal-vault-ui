@@ -1,6 +1,8 @@
 # Personal Vault user guide
 
-**Switch assistants and keep your context.** Talk to your AI assistant as usual. With permission to write to your Vault, it can save decisions, conversations and attachments in a folder on your computer. In a new chat, another connected assistant can read those files and pick up where you left off. Use the desktop app to see what was saved. You can [back up the folder wherever you choose](#recover-and-back-up).
+**Switch assistants and keep your context.** Talk to your AI assistant as usual. With permission to write to your Vault, it can save decisions, conversations and attachments in a folder on your computer. In a new chat, another connected assistant can read those files and pick up where you left off. Use the desktop app to see what was saved.
+
+**Your files, your choice of backup.** Your Vault is an ordinary folder of Markdown notes and attachments. Keep it entirely local, copy it to an external drive or network storage (NAS), sync it with [Google Drive](#sync-with-google-drive) or iCloud Drive, or use a backup tool that supports Amazon S3. You can change providers without exporting your notes from Personal Vault.
 
 **Desktop preview.20** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.20)
 
@@ -358,6 +360,21 @@ In **Files** and **Projects**, use **↑ Up** to go to the parent folder or sele
 ![Notes app displays a project document and a link to the original Offline drafts note](project.png)
 
 Choose **Open in Files** to see the project folder. The links live in `structured/projects/Notes app/project-links.md`. Click a parent folder in the path or use **Up**. If you rename a target outside the app, check the new path, add the correct file and remove the obsolete link.
+
+## Sync with Google Drive
+
+Google Drive for desktop can sync your existing Vault folder on Mac or Windows. You keep working in the same local folder. The notes and attachments appear as individual files in Drive, so you can find a single photo without downloading a ZIP.
+
+**Before you start**, try a folder containing a sample note and photo. Review everything inside the folder before syncing private conversations. Check the Google account, sharing settings and available storage. Photos, videos and exports can take much more space than text. If you already sync this folder, skip to the checks below.
+
+1. Install [Google Drive for desktop](https://support.google.com/drive/answer/10838124?hl=en) and sign in to the account you want to use.
+2. In Personal Vault, choose **Show Vault in Finder** on Mac or **Show Vault in File Explorer** on Windows. Locate the folder containing the whole Vault.
+3. Open the Drive icon in the Mac menu bar or Windows notification area. Choose **Settings → Preferences**. In the section for folders on this computer, choose **Add folder** and select that Vault folder.
+4. Select **Sync with Google Drive** and save. Leave Google Photos backup off for this folder to avoid uploading photos twice. Wait for Drive to finish syncing. See [Google’s folder sync settings](https://support.google.com/drive/answer/16631477).
+
+**Check the result.** Open [Computers in Google Drive](https://drive.google.com/drive/computers), select your computer and find the Vault. Check that the sample Markdown file and its matching `.assets` folder are both there. Add a distinctive word to the local sample note. After sync finishes, download the note to a separate folder and check for that word.
+
+**Keep a separate backup.** Sync works both ways. Deleting a file in Drive can also remove it from your computer. Keep a [recoverable copy](#recover-and-back-up) outside the synced folder.
 
 ## Recover and back up
 

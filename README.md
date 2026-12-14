@@ -6,6 +6,8 @@ A local agent running Qwen tests your notes app and finds a bug. Reconnecting tw
 
 Switch by hand or let a router choose the model. Either way, the shared context lives in ordinary Markdown files and attachments. You choose which clients can read them and where to back them up. A cloud model receives whatever its client sends.
 
+**Bring your own backup.** Copy your Vault to an external drive or network storage (NAS), [sync the folder with Google Drive](docs/guide/README.md#sync-with-google-drive), use iCloud Drive or choose a backup tool for Amazon S3. Your files stay in a readable folder. Keep a separate backup because sync can propagate deletions.
+
 [Try the two-model example](docs/guide/README.md#one-project-across-two-models) · [See a chat and its photo in Files](docs/guide/README.md#find-a-chat-and-its-photo)
 
 **How conversations get saved.** A chat app with capture enabled saves both sides of the conversation as you talk. Preview.20 supports [importing ChatGPT history from your phone or computer](https://personal-ai-systems.github.io/personal-vault-ui/#import-chat-history) via an export. Automatic capture is available separately for [local Codex](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md). Connecting a client to search your Vault does not turn on chat capture.
