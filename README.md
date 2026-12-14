@@ -17,7 +17,7 @@ archives and indexes can contain any language and are not translated. Additional
 interface languages may be added later; using English is not a requirement for
 your own content.
 
-**[Read the illustrated user guide](https://personal-ai-systems.github.io/personal-vault-ui/)** · [Install or update](https://personal-ai-systems.github.io/personal-vault-ui/#install-the-app) · [Connect AI Assistant](https://personal-ai-systems.github.io/personal-vault-ui/#connect-your-assistant) · [Direct folder access](https://personal-ai-systems.github.io/personal-vault-ui/#work-directly-with-files)
+**[Read the illustrated user guide](https://personal-ai-systems.github.io/personal-vault-ui/)** · [Install or update](https://personal-ai-systems.github.io/personal-vault-ui/#install-the-app) · [Connect AI Agents](https://personal-ai-systems.github.io/personal-vault-ui/#connect-ai-agents) · [Direct folder access](https://personal-ai-systems.github.io/personal-vault-ui/#work-directly-with-files)
 
 ## Why use Personal Vault?
 

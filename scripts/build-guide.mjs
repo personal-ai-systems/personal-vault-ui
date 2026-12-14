@@ -14,18 +14,22 @@ const article = await processor.run(processor.parse(markdown));
 const headings = [];
 const anchors = new Set();
 const images = new Set();
-let setupPrompt;
+let setupPrompt, section, currentHeading;
 function inspect(node) {
-  if (node.tagName === 'h2') {
+  if (node.tagName === 'h2' || (['h3', 'h4'].includes(node.tagName) && section === 'connect-ai-agents')) {
     const title = node.children.map(child => child.value).join('');
     const id = title.toLowerCase().replaceAll(' ', '-');
     if (!/^[a-z0-9-]+$/.test(id) || headings.some(item => item.id === id)) {
       throw Error('Expected a unique plain section title: ' + title);
     }
     node.properties.id = id;
-    headings.push({ title, id });
+    currentHeading = id;
+    if (node.tagName === 'h2') section = id;
+    const nested = node.tagName !== 'h2';
+    const visible = !nested || (node.tagName === 'h3' && id !== 'connect-your-assistant');
+    headings.push({ title, id, nested, visible });
   }
-  if (node.tagName === 'pre' && headings.at(-1)?.id === 'connect-your-assistant') {
+  if (node.tagName === 'pre' && currentHeading === 'connect-your-assistant') {
     if (setupPrompt) throw Error('Expected one assistant setup prompt.');
     setupPrompt = node;
     node.properties.id = 'setup-prompt';
@@ -47,7 +51,7 @@ if (!setupPrompt) throw Error('Missing assistant setup prompt.');
 for (const id of anchors) {
   if (!headings.some(item => item.id === id)) throw Error('Missing section: ' + id);
 }
-const toc = headings.map(({ id, title }) => `<a href="#${id}">${title}</a>`).join('\n');
+const toc = headings.filter(item => item.visible).map(({ id, title, nested }) => `<a href="#${id}"${nested ? ' class="subsection"' : ''}>${title}</a>`).join('\n');
 const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -64,12 +68,14 @@ header a {margin-left:auto;font-size:14px}
 .layout {display:grid;grid-template-columns:235px minmax(0,1fr);gap:6%;padding-top:38px}
 nav {position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:14px}
 nav a {display:block;text-decoration:none;padding:6px 10px;color:#384965;border-radius:6px}
+nav a.subsection {margin-left:16px;border-left:2px solid #dce2eb;padding:4px 12px;border-radius:0 6px 6px 0}
 nav a:hover,nav a:focus {background:#edf3ff;color:#143f9e}
 h1,h2,h3 {color:#14243e;line-height:1.2;text-wrap:balance}
 h1 {font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.04em;margin:0}
 h1+p {font-size:1.2rem;color:#455674}
 h2 {margin-top:2.3em;padding-top:1.2em;border-top:1px solid #dce2eb;letter-spacing:-.025em}
 h3 {margin-top:1.6em}
+h4 {font-size:1.05em;color:#14243e;margin:1.6em 0 .5em}
 a {color:#164bad;text-underline-offset:3px}
 img {display:block;width:100%;height:auto;border-radius:10px;margin:24px auto}
 li {margin-block:8px}

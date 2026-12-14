@@ -16,7 +16,7 @@ You’re building a notes app. You want a local model to test it and a cloud mod
 2. **Claude in the cloud.** In a fresh chat you ask, “Why did the offline test fail? Suggest a fix.” With access through a connected client, Claude reads the note. It suggests reusing the same draft ID on each retry. At your request, Claude records the suggestion alongside the test result.
 3. **Back to Qwen.** After you apply a fix, ask, “Repeat the failed test on build 43.” The agent reads the original steps, runs them again and records how many drafts it finds. The old failure stays available for comparison.
 
-You can switch models yourself or let a router choose who works next. Each agent needs the tools and permission to do its part. A cloud model receives the content its client sends, so try this with an empty test folder first. [Connect an assistant](#connect-your-assistant) to try the example.
+You can switch models yourself or let a router choose who works next. Each agent needs the tools and permission to do its part. A cloud model receives the content its client sends, so try this with an empty test folder first. [Connect an assistant](#connect-ai-agents) to try the example.
 
 ## Find a chat and its photo
 
@@ -101,9 +101,138 @@ Compare your file's SHA-256 with the matching filename in [SHA256SUMS.txt](https
 
 Save edits, back up the Vault folder, end connected client sessions and quit Personal Vault. On Mac, replace the app in Applications. On Windows, run the newer installer or extract the entire ZIP to a new application folder. Keep your Vault folder and settings. Open **About** and check for `0.2.1-preview.20`. Check a familiar note before reconnecting AI. If asked for a folder, choose **Open an existing folder** and select the original. There is no automatic updater in this preview.
 
-## Connect your assistant
+## Connect AI Agents
 
-**Claude Desktop chat** — [connect from the app menu](#connect-claude-desktop). No terminal or setup prompt is needed.
+Choose the app you use. Start with an empty test folder called **App Lab**. Once connected, [check whether a second assistant can find a decision](#verify-a-real-read).
+
+- [Claude](#claude) — connect Desktop from the menu, set up Claude Code or share a note on the web.
+- [ChatGPT and Codex](#chatgpt-and-codex) — bring in past ChatGPT conversations or connect Codex on this computer.
+- [Other AI agents](#other-ai-agents) — choose a file, a folder or a connection to Vault tools.
+
+### Claude
+
+For everyday chat, use **Claude Desktop**. For coding, jump to [Claude Code](#connect-claude-code). In a browser, see [Claude on the web](#claude-on-the-web-and-google-drive).
+
+#### Connect Claude Desktop
+
+Use the regular Claude Desktop chat on the same computer as Personal Vault. Claude Code is a separate client.
+
+1. Open Claude Desktop once and sign in. Save your work and fully quit Claude Desktop.
+2. Open a test folder in Personal Vault. Choose **Personal Vault → Connect Claude Desktop…** in the application menu. The same button is available under **Connect AI Assistant…**.
+3. Check the folder shown and choose **Connect**. Claude can read and change files in the selected Vault. Content it uses can go to Anthropic. Switching Vaults changes which folder Claude can access.
+4. Keep Personal Vault open. Reopen Claude Desktop and start a fresh chat. Ask about a decision another assistant saved. For example, “How long did we decide to keep offline drafts? Which note says that?” Review any search and read requests. Compare the answer and source with the original in **Files**.
+
+**Configured** means the local settings were saved. [See how we checked a real read](#from-codex-to-claude-desktop-free).
+
+To disconnect, choose **Connect Claude Desktop… → Disconnect**, then fully quit and reopen Claude Desktop. This removes only the matching connection. Your files stay in place. If a different `personal_vault` entry exists, setup stops. Review the existing connection in Claude Desktop before retrying.
+
+#### From Codex to Claude Desktop Free
+
+On 14 December 2026, we tested preview.20 on macOS with an empty test Vault. Codex saved one note about a fictional project called Linden. It included a retention period and a randomly generated phrase so we could check the answer exactly.
+
+We connected Claude Desktop through the app menu and opened a fresh incognito chat on the Free plan. We asked one question in Russian, translated here into English.
+
+> What did we decide in project Linden about how long to keep drafts after disconnecting? Give the exact duration, the verification phrase and the source of the decision.
+
+We gave Claude no file, path or search instructions. Claude chose Personal Vault on its own. We selected **Allow once** twice, first to search and then to read the note.
+
+| What Claude found | Checked against the original |
+| --- | --- |
+| Keep drafts for **30 minutes** after disconnecting | Exact match |
+| `atlas-895f33fae0f27ef7b6dc5c8b` | Exact match |
+| `raw/2026/12/2026-12-14-linden-project-decision.md` | Exact match |
+
+This confirmed that Claude could find a decision saved by Codex in this test. Connecting Claude Desktop does not automatically save every chat. To [try it yourself](#verify-a-real-read), use a new phrase and leave it out of your question.
+
+#### Connect Claude Code
+
+For the quickest setup, [copy the setup prompt](#connect-your-assistant) into Claude Code. You can also [open the folder directly](#work-directly-with-files).
+
+For manual setup, use **Claude Code** in a local terminal. It adapts the same bridge using [Claude Code's documented stdio configuration](https://code.claude.com/docs/en/mcp). The bridge has been tested with an MCP client. This Claude Code recipe still needs confirmation in a live Claude session.
+
+1. Start in a separate working directory where you want Claude Code to use the connection. Check `claude --version` and `claude mcp list`. If necessary, [install Claude Code](https://code.claude.com/docs/en/quickstart). Local scope registers the connection for you in this working directory.
+2. Open **Personal Vault → Connect AI Assistant… → Advanced… → Copy command**. Paste the command into a local text editor. You do **not** need Codex installed. Keep all three quoted paths intact. Replace only the prefix through the double dash as shown below.
+
+**Original prefix**
+
+```text
+codex mcp add personal_vault --env ELECTRON_RUN_AS_NODE=1 --
+```
+
+**Claude Code prefix**
+
+```text
+claude mcp add --scope local --env ELECTRON_RUN_AS_NODE=1 --transport stdio personal_vault --
+```
+
+3. Run the complete edited line with a space after `--` followed by the three original quoted paths. Run `claude mcp get personal_vault` from the same directory. Start `claude` there and check `/mcp`.
+4. Keep Personal Vault open. Run the read test below. If there is no tool call, treat the connection as unverified.
+
+#### Claude on the web and Google Drive
+
+The desktop connection works on this computer. For ongoing access from Claude on the web, use an [authenticated remote MCP server](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) with access limited to what you intend to share. The desktop app does not publish your folder or set up this server.
+
+**For a one-off question**, a recent backup can help. If you already keep individual files in Google Drive, use the [Google Drive connector](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors) for a supported document, or download the relevant Markdown file and attach it if supported. You can also share a short excerpt. Check the file path, backup time and contents against the original. A link or ZIP alone does not give the assistant searchable notes.
+
+A local agent such as Claude Code can read a synced copy with your permission when the file is available on disk. Verify the latest change first. Treat backup copies as read-only. A backup can lag behind or contain older versions. Keep edits in the original Vault and use its local connection for everyday work.
+
+### ChatGPT and Codex
+
+#### ChatGPT on the web or phone
+
+Already have conversations in ChatGPT? [Import your OpenAI chat history](#import-chat-history) to make those conversations available to other assistants. An import brings in a snapshot. Future chats are not saved automatically. For a single question, share an excerpt you are comfortable sending.
+
+#### Connect Codex
+
+Codex is OpenAI’s coding assistant. It can use files on your computer when you give it access. Connecting Codex leaves your regular ChatGPT chats unchanged.
+
+[Copy the setup prompt](#connect-your-assistant) into a local Codex session, or [work directly with files](#work-directly-with-files).
+
+For manual setup, use the Codex CLI on the computer running Personal Vault. The [Codex MCP instructions](https://developers.openai.com/codex/mcp) cover client configuration.
+
+1. Keep **App Lab** open in Personal Vault. In Terminal on Mac or PowerShell on Windows, run `codex --version` and `codex mcp list`. If `codex` is unavailable, [install Codex CLI](https://developers.openai.com/codex/cli/) first. If `personal_vault` already exists, check its configuration before replacing anything.
+2. In the desktop application's **Personal Vault** menu, select **Connect AI Assistant… → Advanced… → Copy command**. Run that command in the terminal on this computer. It uses the installed app's paths, including spaces and quoting.
+3. Run `codex mcp list` again. Look for `personal_vault`. Start a **new local Codex session** and inspect the available MCP tools with `/mcp`. Keep the Vault app open.
+4. [Verify a real read](#verify-a-real-read). A listed server proves registration only.
+
+The command registers a small program called a bridge. It reads the app's current connection details and talks to the selected Vault on this computer. The local port can change. Never paste a connection file, access token or guessed port into chat. Registering Codex does not enable a ChatGPT web connection or automatic chat capture.
+
+### Other AI agents
+
+For Qwen, Kimi or another model, check what the app running it can do. If it can open a folder, [give it access to App Lab](#work-directly-with-files). If it supports local MCP, [connect it to Vault tools](#other-clients). If it only accepts uploads, share a single file.
+
+#### Choose how AI reads your Vault
+
+The **client** is the program running the model's tools. Two clients using the same model can have very different access. Choose one route for the first test so you can tell which one worked.
+
+| Your goal | What to use | What must be available |
+| --- | --- | --- |
+| Ask about a single document | Attach a copy of that file in a chat | A client that accepts that file type. Later edits require a new copy. |
+| Search and save through Vault tools | Local MCP, short for Model Context Protocol | The desktop app open on the right folder and a client that can run a local stdio server |
+| Work with files across an entire Vault | Direct folder access | A local agent with file tools and permission to use that folder. The desktop app can be closed. |
+
+**Before connecting**, check which tools your client can use. The bridge exposes tools that can change files. Asking for a read-only check is a request to the agent, not a permission boundary. A local connection can still send selected content to a hosted model for processing. For offline use, check that the model, tools and inference all run locally.
+
+#### Other clients
+
+For a client with custom **stdio** support, use the three values after `--` in the app's copied command. Set the **executable** to the first path and provide the second and third paths as **two separate arguments** in order. Set the environment variable `ELECTRON_RUN_AS_NODE` to `1`. In separate input fields, omit shell quoting. Keep the connection file private.
+
+A client that only accepts a remote URL cannot launch this local bridge. For a browser-only chat, attach an approved file or excerpt. A hosted chat cannot reach your desktop just by entering `localhost`. This preview does not set up a remote gateway.
+
+#### Work directly with files
+
+Use this route for Codex, Claude Code or another agent with filesystem tools. The model needs a client that can open files. A model loaded in a chat window alone may have no such tools.
+
+1. Use **Show Vault in Finder** or **Show Vault in File Explorer**. Open a terminal **inside the App Lab folder**. Check the current path with `pwd` on Mac or `Get-Location` in PowerShell. Do not choose your home folder.
+2. Start **one** client there. For Codex run `codex --sandbox read-only`. For Claude Code run `claude --permission-mode plan`. For a graphical agent, open the folder as its workspace and select review or read-only controls where available.
+3. Once a writing agent has saved the example, run the [direct files test](#verify-a-real-read) in this read-only session. Inspect the file operation. A working directory guides the agent. The client's permissions determine which other files it can reach.
+4. If you want edits, back up the folder and start a separate session there with `codex --sandbox workspace-write` or `claude` with normal permission prompts. Ask for a proposed change to one disposable file, review the diff and check the saved result in a text editor. Avoid concurrent edits to the same note.
+
+Direct edits bypass the Vault app's recovery and link handling. A file move can break relative links. Keep attachments with their note. See [Codex CLI options](https://developers.openai.com/codex/cli/reference) and [Claude Code permissions](https://code.claude.com/docs/en/permissions) for the controls available in each client.
+
+### Connect your assistant
+
+This setup prompt works with [Codex](#connect-codex) and [Claude Code](#connect-claude-code). For [Claude Desktop](#connect-claude-desktop), use the app menu instead.
 
 **Codex or Claude Code** — open Personal Vault, then paste one message into the assistant on the same computer. Your assistant needs permission to run local commands. You can stay in the chat. A browser-only chat cannot set this up on your computer.
 
@@ -129,89 +258,6 @@ Through this client's verified personal_vault tools, call vault_files_list with 
 **What worked?** A successful check means the assistant reached the app. Next, [ask it to remember a decision and check it in a fresh chat](#verify-a-real-read). [Automatic chat capture](#what-gets-saved-today) is separate. Switching folders with **Personal Vault → Open another Vault…** changes which Vault the bridge can access.
 
 **Need help?** If local setup is unavailable, see the manual steps for [Codex](#connect-codex) or [Claude Code](#connect-claude-code). You can also [compare access options](#choose-how-ai-reads-your-vault).
-
-## Connect Claude Desktop
-
-Use the regular Claude Desktop chat on the same computer as Personal Vault. Claude Code is a separate client.
-
-1. Open Claude Desktop once and sign in. Save your work and fully quit Claude Desktop.
-2. Open a test folder in Personal Vault. Choose **Personal Vault → Connect Claude Desktop…** in the application menu. The same button is available under **Connect AI Assistant…**.
-3. Check the folder shown and choose **Connect**. Claude can read and change files in the selected Vault. Content it uses can go to Anthropic. Switching Vaults changes which folder Claude can access.
-4. Keep Personal Vault open. Reopen Claude Desktop and start a fresh chat. Ask about a decision another assistant saved. For example, “How long did we decide to keep offline drafts? Which note says that?” Review any search and read requests. Compare the answer and source with the original in **Files**.
-
-**Configured** means the local settings were saved. A correct answer backed by a tool call and the original file confirms a read. In a test on macOS, Claude Desktop Free found a note saved by Codex and returned its exact random phrase and source. This connection does not automatically save all chats.
-
-To disconnect, choose **Connect Claude Desktop… → Disconnect**, then fully quit and reopen Claude Desktop. This removes only the matching connection. Your files stay in place. If a different `personal_vault` entry exists, setup stops. Review the existing connection in Claude Desktop before retrying.
-
-## Choose how AI reads your Vault
-
-The **client** is the program running the model's tools. Two clients using the same model can have very different access. Choose one route for the first test so you can tell which one worked.
-
-| Your goal | What to use | What must be available |
-| --- | --- | --- |
-| Ask about a single document | Attach a copy of that file in a chat | A client that accepts that file type. Later edits require a new copy. |
-| Search and save through Vault tools | Local MCP, short for Model Context Protocol | The desktop app open on the right folder and a client that can run a local stdio server |
-| Work with files across an entire Vault | Direct folder access | A local agent with file tools and permission to use that folder. The desktop app can be closed. |
-
-**Before connecting**, check which tools your client can use. The bridge exposes tools that can change files. Asking for a read-only check is a request to the agent, not a permission boundary. A local connection can still send selected content to a hosted model for processing. For offline use, check that the model, tools and inference all run locally.
-
-## Connect Codex
-
-For manual setup, use the Codex CLI on the computer running Personal Vault. The [Codex MCP instructions](https://developers.openai.com/codex/mcp) cover client configuration.
-
-1. Keep **App Lab** open in Personal Vault. In Terminal on Mac or PowerShell on Windows, run `codex --version` and `codex mcp list`. If `codex` is unavailable, [install Codex CLI](https://developers.openai.com/codex/cli/) first. If `personal_vault` already exists, check its configuration before replacing anything.
-2. In the desktop application's **Personal Vault** menu, select **Connect AI Assistant… → Advanced… → Copy command**. Run that command in the terminal on this computer. It uses the installed app's paths, including spaces and quoting.
-3. Run `codex mcp list` again. Look for `personal_vault`. Start a **new local Codex session** and inspect the available MCP tools with `/mcp`. Keep the Vault app open.
-4. [Verify a real read](#verify-a-real-read). A listed server proves registration only.
-
-The command registers a small program called a bridge. It reads the app's current connection details and talks to the selected Vault on this computer. The local port can change. Never paste a connection file, access token or guessed port into chat. Registering Codex does not enable a ChatGPT web connection or automatic chat capture.
-
-## Connect Claude Code
-
-For manual setup, use **Claude Code** in a local terminal. It adapts the same bridge using [Claude Code's documented stdio configuration](https://code.claude.com/docs/en/mcp). The bridge has been tested with an MCP client. This Claude Code recipe still needs confirmation in a live Claude session.
-
-1. Start in a separate working directory where you want Claude Code to use the connection. Check `claude --version` and `claude mcp list`. If necessary, [install Claude Code](https://code.claude.com/docs/en/quickstart). Local scope registers the connection for you in this working directory.
-2. Open **Personal Vault → Connect AI Assistant… → Advanced… → Copy command**. Paste the command into a local text editor. You do **not** need Codex installed. Keep all three quoted paths intact. Replace only the prefix through the double dash as shown below.
-
-**Original prefix**
-
-```text
-codex mcp add personal_vault --env ELECTRON_RUN_AS_NODE=1 --
-```
-
-**Claude Code prefix**
-
-```text
-claude mcp add --scope local --env ELECTRON_RUN_AS_NODE=1 --transport stdio personal_vault --
-```
-
-3. Run the complete edited line with a space after `--` followed by the three original quoted paths. Run `claude mcp get personal_vault` from the same directory. Start `claude` there and check `/mcp`.
-4. Keep Personal Vault open. Run the read test below. If there is no tool call, treat the connection as unverified.
-
-### Other clients
-
-For a client with custom **stdio** support, use the three values after `--` in the app's copied command. Set the **executable** to the first path and provide the second and third paths as **two separate arguments** in order. Set the environment variable `ELECTRON_RUN_AS_NODE` to `1`. In separate input fields, omit shell quoting. Keep the connection file private.
-
-A client that only accepts a remote URL cannot launch this local bridge. For a browser-only chat, attach an approved file or excerpt. A hosted chat cannot reach your desktop just by entering `localhost`. This preview does not set up a remote gateway.
-
-## Claude on the web and Google Drive
-
-The desktop connection works on this computer. For ongoing access from Claude on the web, use an [authenticated remote MCP server](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) with access limited to what you intend to share. The desktop app does not publish your folder or set up this server.
-
-**For a one-off question**, a recent backup can help. If you already keep individual files in Google Drive, use the [Google Drive connector](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors) for a supported document, or download the relevant Markdown file and attach it if supported. You can also share a short excerpt. Check the file path, backup time and contents against the original. A link or ZIP alone does not give the assistant searchable notes.
-
-A local agent such as Claude Code can read a synced copy with your permission when the file is available on disk. Verify the latest change first. Treat backup copies as read-only. A backup can lag behind or contain older versions. Keep edits in the original Vault and use its local connection for everyday work.
-
-## Work directly with files
-
-Use this route for Codex, Claude Code or another agent with filesystem tools. The model needs a client that can open files. A model loaded in a chat window alone may have no such tools.
-
-1. Use **Show Vault in Finder** or **Show Vault in File Explorer**. Open a terminal **inside the App Lab folder**. Check the current path with `pwd` on Mac or `Get-Location` in PowerShell. Do not choose your home folder.
-2. Start **one** client there. For Codex run `codex --sandbox read-only`. For Claude Code run `claude --permission-mode plan`. For a graphical agent, open the folder as its workspace and select review or read-only controls where available.
-3. Once a writing agent has saved the example, run the [direct files test](#verify-a-real-read) in this read-only session. Inspect the file operation. A working directory guides the agent. The client's permissions determine which other files it can reach.
-4. If you want edits, back up the folder and start a separate session there with `codex --sandbox workspace-write` or `claude` with normal permission prompts. Ask for a proposed change to one disposable file, review the diff and check the saved result in a text editor. Avoid concurrent edits to the same note.
-
-Direct edits bypass the Vault app's recovery and link handling. A file move can break relative links. Keep attachments with their note. See [Codex CLI options](https://developers.openai.com/codex/cli/reference) and [Claude Code permissions](https://code.claude.com/docs/en/permissions) for the controls available in each client.
 
 ## Verify a real read
 

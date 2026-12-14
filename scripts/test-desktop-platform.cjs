@@ -105,7 +105,11 @@ function setupMenuFixture(responses, readPrompt) {
 
 test('Connect AI Assistant copies only the shared setup instructions for either client', async () => {
   const guide = await fs.readFile(path.join(__dirname, '../docs/guide/README.md'), 'utf8');
-  const prompt = guide.split('## Connect your assistant')[1].split('```text')[1].split('```')[0].trim();
+  const section = guide.replaceAll('\r\n', '\n').split('\n### Connect your assistant\n')[1]?.split('\n## ')[0];
+  const prompts = [...(section ?? '').matchAll(/^```text\n([\s\S]*?)\n```$/gm)];
+  assert.equal(prompts.length, 1);
+  const prompt = prompts[0][1].trim();
+  assert.match(prompt, /^Connect this local Codex or Claude Code session/);
   const { menu, dialogs, copies } = setupMenuFixture([0], async () => prompt);
   assert.equal(menu.label, 'Connect AI Assistant…');
   await menu.click();
