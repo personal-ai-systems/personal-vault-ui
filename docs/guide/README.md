@@ -2,7 +2,7 @@
 
 **Switch assistants and keep your context.** Talk to your AI assistant as usual. With permission to write to your Vault, it can save decisions, conversations and attachments in a folder on your computer. In a new chat, another connected assistant can read those files and pick up where you left off. Use the desktop app to see what was saved.
 
-**Your files, your choice of backup.** Your Vault is an ordinary folder of Markdown notes and attachments. Keep it entirely local, copy it to an external drive or network storage (NAS), sync it with [Google Drive](#sync-with-google-drive) or iCloud Drive, or use a backup tool that supports Amazon S3. You can change providers without exporting your notes from Personal Vault.
+**Your files, your choice of backup.** Your Vault is an ordinary folder of Markdown notes and attachments. Keep it entirely local, copy it to an external drive or network storage (NAS), sync it with [Google Drive](#sync-with-google-drive) or [iCloud Drive](#sync-with-icloud-drive), or use a backup tool that supports Amazon S3. You can change providers without exporting your notes from Personal Vault.
 
 **Desktop preview.20** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.20)
 
@@ -24,6 +24,7 @@ You can switch models yourself or let a router choose who works next. Each agent
 
 - [Find a chat and its photo](#find-a-chat-and-its-photo) when you switch assistants.
 - [See how chats and photos are stored](#how-chats-and-photos-are-stored) when you want to back them up together.
+- [Keep a chat you might lose](#keep-a-chat-you-might-lose) before clearing your history or closing an account.
 - [Pick up a decision in Codex](#from-claude-desktop-free-to-codex) after saving it in Claude Desktop Free.
 
 ### Find a chat and its photo
@@ -72,6 +73,18 @@ Another assistant can read the same note without moving it or changing its sourc
 In the [coffee maker conversation](#find-a-chat-and-its-photo), the assistant can include the photo with a relative link such as `![Coffee maker](Coffee.assets/photo.png)`. If the client only saved text, there will be no photo to open.
 
 Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`. The [ChatGPT history importer](#import-chat-history) saves text under `raw/YYYY/MM/` and leaves images in the export.
+
+### Keep a chat you might lose
+
+You spent weeks comparing quotes for a bathroom renovation. You want to delete the chat because it contains your address and photos of your home. But six months from now, you’ll still want to know why you chose the more expensive quote.
+
+1. **Save what matters while you still have access.** For ChatGPT, [import your chat history](#import-chat-history) to save conversations in bulk. For just one chat from ChatGPT, Claude or Qwen, copy the parts you want into a Markdown note in your Vault. You can leave out your address and keep just the decision and the messages that explain it.
+2. **Check the copy.** Find the note in Finder or File Explorer and open it in a text editor. Look for the final correction, “Only the second quote includes waterproofing.” Check any photos you want to keep separately. The ChatGPT importer brings in text only.
+3. **Choose what stays online.** If you want the copy only on your computer, use a folder outside cloud sync and check any existing backups. Once you’ve verified the note, you can delete the original chat in the provider’s app. Personal Vault cannot control how long a provider retains data.
+
+Months later, search **Memory → All** for `waterproofing`. You can read the reason for your decision even if you no longer have the account.
+
+**What if the chat has already disappeared?** Check your account, archived chats and the service status first. A missing chat may be temporarily unavailable. If you accidentally deleted it, look for an earlier Vault copy, export or backup. [OpenAI says deleted ChatGPT chats cannot be restored](https://help.openai.com/en/articles/8809935-deleting-and-archiving-chats-in-chatgpt). Personal Vault can only show what you saved before the loss.
 
 ### From Claude Desktop Free to Codex
 
@@ -375,6 +388,22 @@ Google Drive for desktop can sync your existing Vault folder on Mac or Windows. 
 **Check the result.** Open [Computers in Google Drive](https://drive.google.com/drive/computers), select your computer and find the Vault. Check that the sample Markdown file and its matching `.assets` folder are both there. Add a distinctive word to the local sample note. After sync finishes, download the note to a separate folder and check for that word.
 
 **Keep a separate backup.** Sync works both ways. Deleting a file in Drive can also remove it from your computer. Keep a [recoverable copy](#recover-and-back-up) outside the synced folder.
+
+## Sync with iCloud Drive
+
+On a Mac, you can open a folder in iCloud Drive as your Vault. Finder handles sync. You can leave **Desktop & Documents Folders** off if you only want to add your Vault.
+
+**Before you start**, try a sample note and photo. Check your Apple Account, available storage and folder sharing. Everything in the folder can sync, including private conversations. Choose one sync service for the working folder.
+
+1. **Turn on iCloud Drive.** Open **Apple menu → System Settings → your name → iCloud → Drive** and enable **Sync this Mac**. See [Apple’s setup guide](https://support.apple.com/en-us/118443).
+2. **Choose your folder in Finder.** Open **iCloud Drive** in the sidebar. For a new Vault, create an empty folder called `Personal Vault`. If your Vault already appears in iCloud Drive, including under Documents, use that folder and skip the copy.
+3. **If your existing Vault is elsewhere**, choose **Personal Vault → Show Vault in Finder** to locate it. Finish edits and pause any assistants writing to it. Copy the entire Vault folder with **Command-C** and paste it into iCloud Drive with **Command-V**. Keep the original until you have checked the copy. Avoid merging folders with the same name.
+4. **Keep files on your Mac.** Control-click the Vault folder in Finder and choose **Keep Downloaded** if available. Wait for syncing to finish. See [Apple’s guide to offline files](https://support.apple.com/en-gb/guide/mac-help/mchl1a02d711/27/mac/27).
+5. **Open the iCloud folder in Personal Vault.** Choose **Personal Vault → Open another Vault… → Open an existing folder**. On first launch, choose **Open an existing folder** directly. Select the Vault folder in iCloud Drive and click **Open**. Use this folder for future edits. Check any assistants that use a saved folder path before resuming them.
+
+**Check the result.** Add a distinctive word to a sample note. After sync finishes, open [iCloud Drive on the web](https://www.icloud.com/iclouddrive/) or **Files → Browse → iCloud Drive** on an iPhone signed in to the same account. Check the updated note and the photo inside its matching `.assets` folder. To test offline access, disconnect the Mac from the internet and open both files in Finder, then reconnect.
+
+**Keep a separate backup.** Deletions can sync across devices. Keep a [recoverable copy](#recover-and-back-up) outside iCloud Drive.
 
 ## Recover and back up
 
