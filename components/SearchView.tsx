@@ -173,17 +173,17 @@ export default function SearchView({ query, scope }: SearchViewProps) {
                 <FileText className="w-4 h-4 text-blue-500 mt-1 mr-3 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-on-surface truncate">
+                    <span className="text-base font-medium text-on-surface truncate">
                       {typeof file.frontmatter?.title === 'string' && file.frontmatter.title.trim()
                         ? file.frontmatter.title : file.name}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-variant text-on-surface-variant">
+                    <span className="text-[13px] shrink-0 px-1.5 py-0.5 rounded bg-surface-variant text-on-surface-variant">
                       {file.matches.join(', ')}
                     </span>
                     {file.metadataError && (
                       <span
                         title={file.metadataError}
-                        className="text-[10px] px-1.5 py-0.5 rounded font-medium bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200"
+                        className="text-[13px] shrink-0 px-1.5 py-0.5 rounded font-medium bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200"
                       >
                         Needs attention
                       </span>
@@ -191,7 +191,7 @@ export default function SearchView({ query, scope }: SearchViewProps) {
                   </div>
                   {scope === 'all' && <p className="mt-1 break-all text-xs text-on-surface-variant">{file.relativePath}</p>}
                   <div className="text-xs text-on-surface-variant mt-0.5">{file.size ? `${Math.max(1, Math.round(file.size / 1024))} KB` : 'Saved memory'}</div>
-                  <p className="text-xs text-on-surface-variant mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-sm text-on-surface-variant mt-1 line-clamp-2 leading-relaxed">
                     {file.content}
                   </p>
                 </div>

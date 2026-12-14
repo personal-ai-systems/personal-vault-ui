@@ -6,6 +6,7 @@ const net = require('node:net');
 const { pathToFileURL } = require('node:url');
 const { randomBytes } = require('node:crypto');
 const { publishConnection, removeConnection, codexCommand, assistantMenu } = require('./mcp-connection.cjs');
+const { claudeDesktopMenu } = require('./claude-desktop.cjs');
 const { resolveRevealTarget } = require('./reveal-location.cjs');
 const { assertPrivateConnectionFile } = require('./connection-security.cjs');
 let window, children = [], quitting = false, vaultRoot;
@@ -312,12 +313,19 @@ async function boot() {
   window.webContents.setWindowOpenHandler(({url})=>{openWebLink(url);return {action:'deny'};});
   window.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==uiURL){event.preventDefault();openWebLink(url);}});
   await configureAboutPanel();
+  const smoke = Boolean(process.env.PV_DESKTOP_SMOKE_ROOT);
+  const claudeData = smoke ? app.getPath('userData') : app.getPath('appData');
+  const claudeMenu = claudeDesktopMenu({
+    ask: smoke ? async () => ({ response: 0 }) : ask,
+    appData: claudeData, root, executable: process.execPath,
+    bridge: path.join(__dirname, 'codex-mcp-bridge.cjs'), descriptor: connectionFile,
+  });
   Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Personal Vault',submenu:[{role:'about'},{type:'separator'},{label:'Open another Vault…',click:()=>{switchVault().catch(error=>console.error(error));}},{label:process.platform === 'win32' ? 'Show Vault in File Explorer' : 'Show Vault in Finder',click:()=>{revealVault().catch(error=>console.error(error));}},assistantMenu({
-    ask,
+    ask, connectClaude: claudeMenu.click,
     readPrompt: () => fs.readFile(path.join(resources, 'assistant-setup.txt'), 'utf8'),
     copy: text => require('electron').clipboard.writeText(text),
     manualCommand: () => codexCommand(process.execPath, path.join(__dirname, 'codex-mcp-bridge.cjs'), connectionFile),
-  }),{type:'separator'},{role:'quit'}]},{role:'editMenu'},{role:'viewMenu'}]));
+  }),claudeMenu,{type:'separator'},{role:'quit'}]},{role:'editMenu'},{role:'viewMenu'}]));
   await window.loadURL(uiURL);
   if(process.env.PV_DESKTOP_SMOKE_ROOT){
     const assert=require('node:assert/strict');
@@ -360,16 +368,26 @@ async function boot() {
     assert.ok(prompt.includes('codex mcp add personal_vault') && prompt.includes('claude mcp add --scope local'));
     assert.ok(prompt.includes('vault_files_list') && !prompt.includes(token) && !prompt.includes(root));
     console.log('DESKTOP_ASSISTANT_SETUP_OK: native menu and offline setup prompt');
+    const desktopMenu = Menu.getApplicationMenu().items[0].submenu.items.find(item => item.label === 'Connect Claude Desktop…');
+    assert.ok(desktopMenu, 'The Claude Desktop menu is absent.');
+    assert.equal(claudeData, path.join(process.env.PV_DESKTOP_SMOKE_ROOT, '.smoke-user-data'));
+    const claudeDir = path.join(claudeData, 'Claude');
+    await fs.mkdir(claudeDir, { recursive: true });
+    await claudeMenu.click();
+    const config = await fs.readFile(path.join(claudeDir, 'claude_desktop_config.json'), 'utf8');
+    assert.ok(!config.includes(token));
+    const registration = JSON.parse(config).mcpServers.personal_vault;
     const packagePaths = { paths: [path.join(resources, 'vault')] };
     const { Client } = require(require.resolve('@modelcontextprotocol/sdk/client/index.js', packagePaths));
     const { StdioClientTransport } = require(require.resolve('@modelcontextprotocol/sdk/client/stdio.js', packagePaths));
     const bridgeClient = new Client({ name:'packaged-codex-bridge-test',version:'1.0.0' });
     try {
-      await bridgeClient.connect(new StdioClientTransport({command:process.execPath,args:[path.join(__dirname,'codex-mcp-bridge.cjs'),connectionFile],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'},stderr:'pipe'}));
+      await bridgeClient.connect(new StdioClientTransport({...registration,env:{...process.env,...registration.env},stderr:'pipe'}));
       const bridgeTools = await bridgeClient.listTools();
       assert.ok(bridgeTools.tools.some(tool=>tool.name==='capture_note'));
       const check = await bridgeClient.callTool({ name: 'vault_files_list', arguments: { recursive: false, limit: 1 } });
       assert.ok(!check.isError && Array.isArray(check.structuredContent?.items) && check.structuredContent.items.length <= 1);
+      console.log('DESKTOP_CLAUDE_CONFIG_OK: generated registration launched the packaged bridge and listed the fixture');
       const bridgeSaved = await bridgeClient.callTool({name:'capture_note',arguments:{title:'Packaged MCP connection',input:'MCP-bridge-7429'}});
       assert.ok(bridgeSaved.structuredContent?.path);
       const bridgeRead = await bridgeClient.callTool({name:'vault_files_read',arguments:{path:bridgeSaved.structuredContent.path}});

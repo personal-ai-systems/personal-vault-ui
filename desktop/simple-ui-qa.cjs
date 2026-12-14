@@ -161,6 +161,13 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await wait(`document.querySelector('#memory-recent-tab')?.getAttribute('aria-selected') === 'true' && document.activeElement.id === 'memory-recent-tab'`, 'keyboard returns to Recent');
     assert.equal(await js(`Boolean(document.querySelector('aside button[aria-label="Archive"]'))`), false, 'Archive must stay out of navigation.');
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', userPath))}))`, 'custom-folder user memory in Recent');
+    const sizes = await js(`(() => {
+      const row = document.querySelector(${JSON.stringify(row('data-recent-path', userPath))});
+      return ['.truncate', 'p.line-clamp-2', '.rounded.font-medium', '.text-right span'].map(selector =>
+        parseFloat(getComputedStyle(row.querySelector(selector)).fontSize));
+    })()`);
+    assert.deepEqual(sizes, [16, 15, 13, 14], 'Desktop Recent title, excerpt, badge and time');
+    assert.ok(await js(`document.querySelector('header').scrollWidth <= document.querySelector('header').clientWidth`), 'Header fits desktop width');
     assert.equal(await js(`document.querySelector('main').innerText.includes('no matching memory file')`), false, 'Attachment filename diagnostics must not become a Recent banner.');
     assert.equal(await js(`Boolean(document.querySelector('main [data-attachment-folders]'))`), false, 'Attachment diagnostics belong only in Files.');
     assert.equal(await js(`Boolean(document.querySelector('aside [data-vault-folder], aside button[aria-label^="Expand "]'))`), false, 'Normal navigation must not expose the original folder tree.');
@@ -177,6 +184,8 @@ module.exports = async (window, { root, invoke, uiURL, token, smokeRevealRequest
     await wait(`Boolean(document.querySelector(${JSON.stringify(row('data-recent-path', ownerDialoguePath))}))`, 'real clarification in Recent');
     await click(row('data-recent-path', ownerDialoguePath), 'real clarification preview');
     await wait(`document.querySelector('[role="dialog"] .markdown-content')?.textContent.includes('OwnerReplyNeedle')`, 'human answer envelope in Recent preview');
+    assert.equal(await js(`getComputedStyle(document.querySelector('[role="dialog"] .markdown-content')).fontSize`), '16px');
+    console.log('DESKTOP_READABLE_TYPE_OK: Recent and Markdown sizes');
     assert.equal(await js(`/ReferenceServiceNeedle|MaintenanceServiceNeedle|PairedServiceNeedle/.test(document.querySelector('[role="dialog"] .markdown-content').textContent)`), false, 'Recent preview must use shared cross-file classification.');
     await click('[role="dialog"] button[title="Close"]', 'close real clarification preview');
     for (const query of ['ReferenceServiceNeedle', 'MaintenanceServiceNeedle', 'PairedServiceNeedle']) {

@@ -8,7 +8,7 @@ Switch by hand or let a router choose the model. Either way, the shared context 
 
 [Try the two-model example](docs/guide/README.md#one-project-across-two-models) · [See a chat and its photo in Files](docs/guide/README.md#find-a-chat-and-its-photo)
 
-**How conversations get saved.** A chat app with capture enabled saves both sides of the conversation as you talk. Preview.19 supports [importing ChatGPT history from your phone or computer](https://personal-ai-systems.github.io/personal-vault-ui/#import-chat-history) via an export. Automatic capture is available separately for [local Codex](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md). Connecting a client to search your Vault does not turn on chat capture.
+**How conversations get saved.** A chat app with capture enabled saves both sides of the conversation as you talk. Preview.20 supports [importing ChatGPT history from your phone or computer](https://personal-ai-systems.github.io/personal-vault-ui/#import-chat-history) via an export. Automatic capture is available separately for [local Codex](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md). Connecting a client to search your Vault does not turn on chat capture.
 
 This desktop app for **Windows x64 and macOS Apple Silicon** lets you browse, search and edit the conversations, notes and attachments in your folder. You can open them in Finder, File Explorer or a Markdown editor. See [platform support](https://github.com/personal-ai-systems/personal-vault#platform-support) for other devices.
 
@@ -37,14 +37,16 @@ Personal Vault does not bundle model subscriptions or automatically connect ever
 
 ## Try the early preview
 
-**New in preview.19** — Choose **Personal Vault → Connect AI Assistant… → Copy setup prompt**. Paste the message into Codex or Claude Code on this computer. Your assistant can set up and check the connection after you review its permission requests.
+**New in preview.20** — [Connect Claude Desktop](docs/guide/README.md#connect-claude-desktop) directly from the Personal Vault menu. The desktop reader also has larger text. For web access, see [remote MCP and backup copies](docs/guide/README.md#claude-on-the-web-and-google-drive).
 
-| Preview.19 | Installer | ZIP alternative |
+**Codex and Claude Code** — Choose **Personal Vault → Connect AI Assistant… → Copy setup prompt**. Paste the message into Codex or Claude Code on this computer. Your assistant can set up and check the connection after you review its permission requests.
+
+| Preview.20 | Installer | ZIP alternative |
 | --- | --- | --- |
-| Windows x64 | [Download EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64-setup.exe) | [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64.zip) |
-| Mac — Apple Silicon | [Download DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal.Vault-0.2.1-preview.19-arm64.dmg) | [Mac ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal.Vault-0.2.1-preview.19-arm64-mac.zip) |
+| Windows x64 | [Download EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal-Vault-0.2.1-preview.20-win-x64-setup.exe) | [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal-Vault-0.2.1-preview.20-win-x64.zip) |
+| Mac — Apple Silicon | [Download DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal.Vault-0.2.1-preview.20-arm64.dmg) | [Mac ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal.Vault-0.2.1-preview.20-arm64-mac.zip) |
 
-[SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/SHA256SUMS.txt) · [Release notes](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.19) · [Build/source receipt](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/source-revisions.json)
+[SHA-256 checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/SHA256SUMS.txt) · [Release notes](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.20) · [Build/source receipt](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/source-revisions.json)
 
 These are public GitHub prerelease downloads: no sign-in is needed, and they have
 no scheduled Actions artifact expiry. Both native builds pass their automated
@@ -72,12 +74,12 @@ For Macs with an Apple M-series chip; Intel Macs are not supported by this build
 **Upgrading?** Save open notes, quit Personal Vault and replace the app in
 Applications. Keep your existing Vault folder and settings; do not delete the
 old app first or choose Keep Both. Open the installed copy and check
-**Personal Vault → About Personal Vault → 0.2.1-preview.19**. No Vault migration is
+**Personal Vault → About Personal Vault → 0.2.1-preview.20**. No Vault migration is
 required. Automatic app updates are not included.
 
 ### Continue in a new chat on Mac or Windows
 
-Keep the app open on a test folder. Use **Personal Vault → Connect AI Assistant… → Copy setup prompt** or [copy the same message from the guide](https://personal-ai-systems.github.io/personal-vault-ui/#connect-your-assistant). The connection can read and change Vault files. The setup check only lists up to one entry. Once connected, ask it to remember a decision in your Vault. Then [check what another assistant can recall](docs/guide/README.md#verify-a-real-read) in a fresh chat.
+Keep the app open on a test folder. For Claude Desktop, choose **Personal Vault → Connect Claude Desktop…**, review access and restart Claude Desktop. For Codex or Claude Code, use **Personal Vault → Connect AI Assistant… → Copy setup prompt** or [copy the same message from the guide](https://personal-ai-systems.github.io/personal-vault-ui/#connect-your-assistant). The connection can read and change Vault files. The setup check only lists up to one entry. Once connected, ask it to remember a decision in your Vault. Then [check what another assistant can recall](docs/guide/README.md#verify-a-real-read) in a fresh chat.
 
 To [import chat history](docs/guide/README.md#import-chat-history), open from **Settings → Import OpenAI data…**. Keep your original ZIP. The importer saves text and skips conversations with IDs already in your Vault, even if they have new messages.
 
@@ -115,6 +117,6 @@ Edit [the guide source](docs/guide/README.md) and keep its screenshots in the sa
 
 This repository contains the desktop interface and native packaging. The [Personal Vault engine](https://github.com/personal-ai-systems/personal-vault) handles file operations through a local MCP service, bundled with the desktop app. End users do not need Node.js or MCP configuration.
 
-Keep both source repositories as sibling directories. See [Mac desktop development](docs/desktop-macos.md) and the [Windows x64 installer pipeline](docs/desktop-windows.md) for build instructions and limitations. GitHub Actions builds and tests both platforms; successful jobs upload installers with checksums as 30-day artifacts. The manual **Publish the tested installers** option publishes those files as public prerelease assets after verification. Public preview.19 downloads are linked above. Windows builds are unsigned and still need Windows 11 download/install acceptance.
+Keep both source repositories as sibling directories. See [Mac desktop development](docs/desktop-macos.md) and the [Windows x64 installer pipeline](docs/desktop-windows.md) for build instructions and limitations. GitHub Actions builds and tests both platforms; successful jobs upload installers with checksums as 30-day artifacts. The manual **Publish the tested installers** option publishes those files as public prerelease assets after verification. Public preview.20 downloads are linked above. Windows builds are unsigned and still need Windows 11 download/install acceptance.
 
 Each public downloadable preview is built from its tagged release; later source changes and Actions artifacts are not silently substituted into that release.

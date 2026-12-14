@@ -226,23 +226,23 @@ export default function RecentView({ embedded = false, refreshKey = 0, onNewNote
                       {/* Content */}
                       <div className="flex-1 min-w-0 ml-3">
                         <div className="flex items-center space-x-2">
-                          <span className="text-sm font-medium text-on-surface truncate">
+                          <span className="text-base font-medium text-on-surface truncate">
                             {file.title}
                           </span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${cat.color}`}>
+                          <span className={`text-[13px] shrink-0 px-1.5 py-0.5 rounded font-medium ${cat.color}`}>
                             {cat.label}
                           </span>
                           {file.metadataError && (
                             <span
                               title={file.metadataError}
-                              className="text-[10px] px-1.5 py-0.5 rounded font-medium bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200"
+                              className="text-[13px] shrink-0 px-1.5 py-0.5 rounded font-medium bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200"
                             >
                               Needs attention
                             </span>
                           )}
                         </div>
                         {file.preview && (
-                          <p className="text-xs text-on-surface-variant mt-1 line-clamp-2 leading-relaxed">
+                          <p className="text-sm text-on-surface-variant mt-1 line-clamp-2 leading-relaxed">
                             {file.preview}
                           </p>
                         )}
@@ -250,7 +250,7 @@ export default function RecentView({ embedded = false, refreshKey = 0, onNewNote
 
                       {/* Timestamp */}
                       <div className="ml-3 flex-shrink-0 text-right">
-                        <span className="text-[11px] text-on-surface-variant">
+                        <span className="text-xs text-on-surface-variant">
                           {formatDate(file.mtime)}
                         </span>
                       </div>

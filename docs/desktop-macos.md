@@ -6,6 +6,8 @@ local preparation does not update an existing GitHub download.
 
 ## Connect AI Assistant
 
+Use **Personal Vault → Connect Claude Desktop…** for regular Claude chat. [Follow the setup and read check](guide/README.md#connect-claude-desktop). Open Claude Desktop once first, then quit it before setup and reopen it afterwards. The app registers its bundled bridge in the standard Claude application data folder. Only paths and the Electron launch flag go into Claude settings. The local credential stays in the private Personal Vault connection file.
+
 Choose **Personal Vault → Connect AI Assistant… → Copy setup prompt** in the app menu.
 Keep the app open. Paste into Codex or Claude Code on the same computer and follow
 the [connection check](guide/README.md#connect-your-assistant). For manual Codex

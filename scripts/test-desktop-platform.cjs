@@ -113,7 +113,7 @@ test('Connect AI Assistant copies only the shared setup instructions for either 
   const dialog = dialogs[0];
   assert.equal(dialog.buttons[dialog.defaultId], 'Copy setup prompt');
   assert.equal(dialog.buttons[dialog.cancelId], 'Cancel');
-  assert.match(dialog.message, /Codex or Claude Code/);
+  assert.match(dialog.detail, /Codex or Claude Code/);
   assert.doesNotMatch(dialog.detail, /Terminal|PowerShell|MCP/);
   assert.deepEqual(copies, [prompt]);
   assert.match(prompt, /codex mcp add personal_vault/);
@@ -140,4 +140,110 @@ test('A missing or empty offline prompt reports an error without copying paths o
     assert.doesNotMatch(JSON.stringify(dialogs), /private-path/);
     assert.deepEqual(copies, []);
   }
+});
+
+const { claudeDesktopMenu } = require('../desktop/claude-desktop.cjs');
+
+async function claudeFixture(t) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'Vault setup '));
+  t.after(() => fs.rm(dir, { recursive: true, force: true, maxRetries: 5 }));
+  const folder = path.join(dir, 'Claude');
+  await fs.mkdir(folder);
+  const file = path.join(folder, 'claude_desktop_config.json');
+  const descriptor = path.join(dir, 'Private connection.json');
+  await fs.writeFile(descriptor, '', { mode: 0o600 });
+  await protectConnectionFile(descriptor);
+  await fs.writeFile(descriptor, '{"token":"test-secret"}');
+  const executable = path.join(dir, 'Test App.exe');
+  const bridge = path.join(dir, 'App bridge.cjs');
+  for (const item of [executable, bridge]) await fs.writeFile(item, '');
+  const dialogs = [];
+  const menu = response => claudeDesktopMenu({
+    appData: dir, executable, bridge, descriptor, root: 'Demo Vault',
+    ask: async options => {
+      dialogs.push(options);
+      return { response: typeof response === 'function' ? await response(options) : response };
+    },
+  });
+  return { folder, file, menu, dialogs, executable, bridge, descriptor };
+}
+
+test('Claude Desktop adds the bundled bridge after confirmation, preserves settings and removes only its own entry', async t => {
+  const { menu, file, dialogs, executable, bridge, descriptor } = await claudeFixture(t);
+  const original = { preferences: { language: 'fr' }, mcpServers: { existing: { command: 'other' } } };
+  await fs.writeFile(file, JSON.stringify(original));
+  assert.equal(menu(1).label, 'Connect Claude Desktop…');
+  await menu(1).click();
+  assert.equal(await fs.readFile(file, 'utf8'), JSON.stringify(original));
+  assert.equal(dialogs[0].buttons[dialogs[0].defaultId], 'Cancel');
+  assert.match(dialogs[0].detail, /read and change.*Anthropic.*switch Vaults/);
+  assert.match(dialogs[0].detail, /Demo Vault/);
+  const viaAssistant = assistantMenu({ ask: async o => ({ response: o.buttons.indexOf('Connect Claude Desktop') }),
+    connectClaude: menu(0).click });
+  await viaAssistant.click();
+  assert.match(dialogs.at(-1).message, /configured/);
+  const saved = await fs.readFile(file, 'utf8');
+  assert.deepEqual(JSON.parse(saved), { ...original, mcpServers: {
+    ...original.mcpServers, personal_vault: { command: executable, args: [bridge, descriptor], env: { ELECTRON_RUN_AS_NODE: '1' } },
+  } });
+  assert.doesNotMatch(saved + JSON.stringify(dialogs), /test-secret/);
+  await assertPrivateConnectionFile(file);
+  await menu(0).click();
+  assert.match(dialogs.at(-1).message, /already configured/);
+  assert.equal(await fs.readFile(file, 'utf8'), saved);
+  await menu(1).click();
+  assert.deepEqual(JSON.parse(await fs.readFile(file, 'utf8')), original);
+});
+
+test('Claude Desktop supports first use after launching Claude and refuses missing client or descriptor', async t => {
+  const { menu, file, folder, dialogs, descriptor } = await claudeFixture(t);
+  await fs.rmdir(folder);
+  await menu(0).click();
+  assert.match(dialogs.at(-1).detail, /Open Claude Desktop once/);
+  await fs.mkdir(folder);
+  await menu(0).click();
+  assert.ok(JSON.parse(await fs.readFile(file, 'utf8')).mcpServers.personal_vault);
+  await fs.unlink(descriptor);
+  await menu(1).click();
+  const original = await fs.readFile(file, 'utf8');
+  await menu(0).click();
+  assert.equal(dialogs.at(-1).type, 'error');
+  assert.equal(await fs.readFile(file, 'utf8'), original);
+});
+
+test('Claude Desktop leaves conflicting, malformed and concurrently edited settings alone', async t => {
+  const { menu, file, dialogs, folder } = await claudeFixture(t);
+  for (const content of ['{', 'null', '[]', '{"mcpServers":[]}', '{"mcpServers":null}',
+    '{"mcpServers":{"personal_vault":{"command":"other-private"}}}']) {
+    await fs.writeFile(file, content);
+    await menu(0).click();
+    assert.equal(dialogs.at(-1).type, 'error');
+    assert.equal(await fs.readFile(file, 'utf8'), content);
+  }
+  assert.doesNotMatch(JSON.stringify(dialogs), /other-private/);
+  await fs.writeFile(file, '{}');
+  await menu(async options => {
+    if (options.type === 'question') await fs.writeFile(file, '{"newSetting":true}');
+    return 0;
+  }).click();
+  assert.match(dialogs.at(-1).detail, /changed/);
+  assert.equal(await fs.readFile(file, 'utf8'), '{"newSetting":true}');
+  assert.deepEqual(await fs.readdir(folder), [path.basename(file)]);
+});
+
+test('Claude Desktop does not follow a redirected settings file or directory', { skip: process.platform === 'win32' }, async t => {
+  const { menu, file, dialogs, folder } = await claudeFixture(t);
+  const target = folder + '-target';
+  await fs.mkdir(target);
+  const original = path.join(target, path.basename(file));
+  await fs.writeFile(original, '{}');
+  await fs.symlink(original, file);
+  await menu(0).click();
+  assert.equal(dialogs.at(-1).type, 'error');
+  await fs.unlink(file);
+  await fs.rmdir(folder);
+  await fs.symlink(target, folder);
+  await menu(0).click();
+  assert.equal(dialogs.at(-1).type, 'error');
+  assert.equal(await fs.readFile(original, 'utf8'), '{}');
 });

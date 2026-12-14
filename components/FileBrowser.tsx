@@ -456,7 +456,7 @@ export default function FileBrowser({ path, onPathChange, onNewNote, onImportOpe
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-on-surface truncate">{detailOnly && typeof fileContent?.frontmatter?.title === 'string' && fileContent.frontmatter.title.trim() ? fileContent.frontmatter.title : selectedFile.name}</h2>
               <details className="mt-1 text-xs text-on-surface-variant"><summary className="cursor-pointer">File details</summary><p className="mt-1 break-all font-mono">{selectedFile.relativePath}</p></details>
-              {noteMessage && <p role="status" className="text-[11px] text-primary mt-0.5">{noteMessage}</p>}
+              {noteMessage && <p role="status" className="text-xs text-primary mt-0.5">{noteMessage}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <button ref={expandButton} onClick={event => setPanelExpanded(!panelExpanded, event.currentTarget)}

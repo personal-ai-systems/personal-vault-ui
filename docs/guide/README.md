@@ -2,7 +2,9 @@
 
 **Switch assistants and keep your context.** Talk to your AI assistant as usual. With permission to write to your Vault, it can save decisions, conversations and attachments in a folder on your computer. In a new chat, another connected assistant can read those files and pick up where you left off. Use the desktop app to see what was saved. You can [back up the folder wherever you choose](#recover-and-back-up).
 
-**Desktop preview.19** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.19)
+**Desktop preview.20** · Apple Silicon Mac and Windows x64 · [Downloads and checksums](https://github.com/personal-ai-systems/personal-vault-ui/releases/tag/v0.2.1-preview.20)
+
+**New in preview.20** — [Connect Claude Desktop](#connect-claude-desktop) from the app menu. Larger text makes it easier to scan recent conversations and read saved answers.
 
 ## One project across two models
 
@@ -67,13 +69,13 @@ Folder layouts depend on the client. Local Codex capture uses `raw/YYYY/MM/DD/`.
 
 **Saving on request.** Ask a connected assistant to remember a decision. It needs write access. To save the whole conversation as you go, your chat app also needs automatic capture enabled.
 
-**ChatGPT on a phone or computer.** You can [import past conversations](#import-chat-history). Preview.19 does not automatically collect new ChatGPT messages. [OpenAI currently supports custom MCP connections on the web only](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+**ChatGPT on a phone or computer.** You can [import past conversations](#import-chat-history). Preview.20 does not automatically collect new ChatGPT messages. [OpenAI currently supports custom MCP connections on the web only](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 **How to check automatic saving.** In an empty test Vault, ask the assistant to keep saving this chat. Say the bug appeared on build 41. In the next message, correct it to build 42 without repeating the save request. Open **Files** and check for both messages and the replies, including the last one. They may be in separate notes. If only build 41 appears, you verified one save. Test a fresh chat separately.
 
 **Local Codex.** The optional [Codex capture adapter](https://github.com/personal-ai-systems/personal-vault/blob/main/docs/codex-memory.md#install-once-for-the-local-client) can automatically save new messages and final replies it sees in the main chat. It requires a separate installation and capture is off by default. The desktop **Connect AI Assistant…** menu copies setup instructions. Connecting Codex does not turn on capture.
 
-**Another assistant.** Connect [Claude Code](#connect-claude-code) or [Codex](#connect-codex) through MCP, a way for apps to request tools, or give a trusted local app [folder access](#work-directly-with-files). Ask about a past decision in a fresh chat and [check the source it read](#verify-a-real-read). A successful read tells you it can find the past. Check for the new conversation in **Files** to see whether that app also saves chats.
+**Another assistant.** Use [Claude Desktop](#connect-claude-desktop) for ordinary chat. Connect [Claude Code](#connect-claude-code) or [Codex](#connect-codex) through MCP, a way for apps to request tools, or give a trusted local app [folder access](#work-directly-with-files). Ask about a past decision in a fresh chat and [check the source it read](#verify-a-real-read). A successful read tells you it can find the past. Check for the new conversation in **Files** to see whether that app also saves chats.
 
 Both examples use fictional data. The [coffee maker photo](#find-a-chat-and-its-photo) was generated with AI. The setup steps below use **App Lab**, the sample Vault for the [notes app](#one-project-across-two-models).
 
@@ -81,27 +83,29 @@ Both examples use fictional data. The [coffee maker photo](#find-a-chat-and-its-
 
 ### Mac with Apple Silicon
 
-1. Check **Apple menu → About This Mac** for an Apple M-series chip. Download the [Mac DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal.Vault-0.2.1-preview.19-arm64.dmg).
-2. Open the DMG, drag **Personal Vault** into **Applications**, then eject the disk image. For the [Mac ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal.Vault-0.2.1-preview.19-arm64-mac.zip), extract it and move the app into **Applications**.
+1. Check **Apple menu → About This Mac** for an Apple M-series chip. Download the [Mac DMG](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal.Vault-0.2.1-preview.20-arm64.dmg).
+2. Open the DMG, drag **Personal Vault** into **Applications**, then eject the disk image. For the [Mac ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal.Vault-0.2.1-preview.20-arm64-mac.zip), extract it and move the app into **Applications**.
 3. Open **Personal Vault** from Applications. This preview has an ad hoc signature and lacks Apple notarization. If macOS blocks an unverified developer, check the source and checksum below. Only if you trust the download, look for **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. Stop if macOS reports malware or the option is unavailable. Leave system protections enabled.
 
 ### Windows x64
 
-1. Check **Settings → System → About → System type** for an x64 processor. Download the [Windows installer](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64-setup.exe).
-2. Run the installer for your Windows account. Open **Personal Vault** from Start. For the [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64.zip), select **Extract All** and open **Personal Vault.exe** from the extracted folder. Keep its supporting files together.
+1. Check **Settings → System → About → System type** for an x64 processor. Download the [Windows installer](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal-Vault-0.2.1-preview.20-win-x64-setup.exe).
+2. Run the installer for your Windows account. Open **Personal Vault** from Start. For the [Windows ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal-Vault-0.2.1-preview.20-win-x64.zip), select **Extract All** and open **Personal Vault.exe** from the extracted folder. Keep its supporting files together.
 3. This preview is unsigned. If Windows blocks it, leave protection enabled and report the warning. Automated installer checks passed. A manual Windows 11 download and installation still needs confirmation.
 
 ### Check the download
 
-Compare your file's SHA-256 with the matching filename in [SHA256SUMS.txt](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/SHA256SUMS.txt). In Terminal on Mac, run `shasum -a 256 "path to the downloaded file"`. In PowerShell on Windows, use `Get-FileHash -Algorithm SHA256 -Path "path to the downloaded file"`. A mismatch means stop and download again. A match verifies the file against the release checksum. It does not establish the publisher's identity.
+Compare your file's SHA-256 with the matching filename in [SHA256SUMS.txt](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/SHA256SUMS.txt). In Terminal on Mac, run `shasum -a 256 "path to the downloaded file"`. In PowerShell on Windows, use `Get-FileHash -Algorithm SHA256 -Path "path to the downloaded file"`. A mismatch means stop and download again. A match verifies the file against the release checksum. It does not establish the publisher's identity.
 
 ### Update an existing installation
 
-Save edits, back up the Vault folder, end connected client sessions and quit Personal Vault. On Mac, replace the app in Applications. On Windows, run the newer installer or extract the entire ZIP to a new application folder. Keep your Vault folder and settings. Open **About** and check for `0.2.1-preview.19`. Check a familiar note before reconnecting AI. If asked for a folder, choose **Open an existing folder** and select the original. There is no automatic updater in this preview.
+Save edits, back up the Vault folder, end connected client sessions and quit Personal Vault. On Mac, replace the app in Applications. On Windows, run the newer installer or extract the entire ZIP to a new application folder. Keep your Vault folder and settings. Open **About** and check for `0.2.1-preview.20`. Check a familiar note before reconnecting AI. If asked for a folder, choose **Open an existing folder** and select the original. There is no automatic updater in this preview.
 
 ## Connect your assistant
 
-**Open Personal Vault, then paste one message into Codex or Claude Code on the same computer.** Your assistant needs permission to run local commands. You can stay in the chat. A browser-only chat cannot set this up on your computer.
+**Claude Desktop chat** — [connect from the app menu](#connect-claude-desktop). No terminal or setup prompt is needed.
+
+**Codex or Claude Code** — open Personal Vault, then paste one message into the assistant on the same computer. Your assistant needs permission to run local commands. You can stay in the chat. A browser-only chat cannot set this up on your computer.
 
 1. Leave Personal Vault open on an empty test folder. For a new Vault, choose **Create a new Vault → Choose location…**, select an empty folder called **App Lab** and confirm with **Create Vault Here**.
 2. Choose **Personal Vault → Connect AI Assistant… → Copy setup prompt** in the app. This copies instructions to your clipboard. You can also copy the same message below.
@@ -125,6 +129,19 @@ Through this client's verified personal_vault tools, call vault_files_list with 
 **What worked?** A successful check means the assistant reached the app. Next, [ask it to remember a decision and check it in a fresh chat](#verify-a-real-read). [Automatic chat capture](#what-gets-saved-today) is separate. Switching folders with **Personal Vault → Open another Vault…** changes which Vault the bridge can access.
 
 **Need help?** If local setup is unavailable, see the manual steps for [Codex](#connect-codex) or [Claude Code](#connect-claude-code). You can also [compare access options](#choose-how-ai-reads-your-vault).
+
+## Connect Claude Desktop
+
+Use the regular Claude Desktop chat on the same computer as Personal Vault. Claude Code is a separate client.
+
+1. Open Claude Desktop once and sign in. Save your work and fully quit Claude Desktop.
+2. Open a test folder in Personal Vault. Choose **Personal Vault → Connect Claude Desktop…** in the application menu. The same button is available under **Connect AI Assistant…**.
+3. Check the folder shown and choose **Connect**. Claude can read and change files in the selected Vault. Content it uses can go to Anthropic. Switching Vaults changes which folder Claude can access.
+4. Keep Personal Vault open. Reopen Claude Desktop and start a fresh chat. Ask about a decision another assistant saved. For example, “How long did we decide to keep offline drafts? Which note says that?” Review any search and read requests. Compare the answer and source with the original in **Files**.
+
+**Configured** means the local settings were saved. A correct answer backed by a tool call and the original file confirms a read. In a test on macOS, Claude Desktop Free found a note saved by Codex and returned its exact random phrase and source. This connection does not automatically save all chats.
+
+To disconnect, choose **Connect Claude Desktop… → Disconnect**, then fully quit and reopen Claude Desktop. This removes only the matching connection. Your files stay in place. If a different `personal_vault` entry exists, setup stops. Review the existing connection in Claude Desktop before retrying.
 
 ## Choose how AI reads your Vault
 
@@ -176,6 +193,14 @@ claude mcp add --scope local --env ELECTRON_RUN_AS_NODE=1 --transport stdio pers
 For a client with custom **stdio** support, use the three values after `--` in the app's copied command. Set the **executable** to the first path and provide the second and third paths as **two separate arguments** in order. Set the environment variable `ELECTRON_RUN_AS_NODE` to `1`. In separate input fields, omit shell quoting. Keep the connection file private.
 
 A client that only accepts a remote URL cannot launch this local bridge. For a browser-only chat, attach an approved file or excerpt. A hosted chat cannot reach your desktop just by entering `localhost`. This preview does not set up a remote gateway.
+
+## Claude on the web and Google Drive
+
+The desktop connection works on this computer. For ongoing access from Claude on the web, use an [authenticated remote MCP server](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) with access limited to what you intend to share. The desktop app does not publish your folder or set up this server.
+
+**For a one-off question**, a recent backup can help. If you already keep individual files in Google Drive, use the [Google Drive connector](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors) for a supported document, or download the relevant Markdown file and attach it if supported. You can also share a short excerpt. Check the file path, backup time and contents against the original. A link or ZIP alone does not give the assistant searchable notes.
+
+A local agent such as Claude Code can read a synced copy with your permission when the file is available on disk. Verify the latest change first. Treat backup copies as read-only. A backup can lag behind or contain older versions. Keep edits in the original Vault and use its local connection for everyday work.
 
 ## Work directly with files
 

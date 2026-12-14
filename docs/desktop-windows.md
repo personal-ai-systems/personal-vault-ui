@@ -3,13 +3,13 @@
 The Desktop preview GitHub Actions workflow builds on Windows x64 as well as
 macOS arm64. Windows produces a current-user NSIS installer (`.exe`) and a ZIP
 of the unpacked application, with checksums and exact UI/Core source revisions.
-Preview.19 publishes both native builds as public GitHub prerelease downloads.
+Preview.20 publishes both native builds as public GitHub prerelease downloads.
 
 ## Installation
 
-Download the [preview.19 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64-setup.exe)
-or [ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.19/Personal-Vault-0.2.1-preview.19-win-x64.zip).
-Run `Personal-Vault-0.2.1-preview.19-win-x64-setup.exe`,
+Download the [preview.20 EXE](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal-Vault-0.2.1-preview.20-win-x64-setup.exe)
+or [ZIP](https://github.com/personal-ai-systems/personal-vault-ui/releases/download/v0.2.1-preview.20/Personal-Vault-0.2.1-preview.20-win-x64.zip).
+Run `Personal-Vault-0.2.1-preview.20-win-x64-setup.exe`,
 then open Personal Vault from the Start menu. A fresh installation offers a new
 Vault or an existing readable folder. Users do not need Node.js or MCP setup.
 
@@ -49,6 +49,8 @@ not be silently bundled. Build Windows packages on Windows; this workflow does
 not cross-package native runtime dependencies from a Mac.
 
 ## Connect AI Assistant
+
+Use **Personal Vault → Connect Claude Desktop…** for regular Claude chat. [Follow the setup and read check](guide/README.md#connect-claude-desktop). Open Claude Desktop once first, then quit it before setup and reopen it afterwards. The app registers its bundled bridge in the standard Claude application data folder. Only paths and the Electron launch flag go into Claude settings. The local credential stays in the private Personal Vault connection file.
 
 Choose **Personal Vault → Connect AI Assistant… → Copy setup prompt** in the app menu.
 Keep the app open. Paste into Codex or Claude Code on the same computer and follow

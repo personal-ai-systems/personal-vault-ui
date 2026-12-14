@@ -79,6 +79,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Increase desktop type independently of icons, spacing and touch targets. */
+@media (min-width: 768px) {
+  :root {
+    --pas-font-interface-size: 0.9375rem;
+    --text-xs: 0.875rem;
+    --text-xs--line-height: 1.25rem;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.375rem;
+  }
+  .markdown-content {
+    font-size: var(--pas-font-body-size);
+    line-height: var(--pas-font-body-leading);
+  }
+}
+
 /* Compact file browser rows */
 .file-row-compact {
   padding-top: 8px !important;

@@ -96,12 +96,12 @@ export default function TopAppBar({ currentView, searchQuery, onSearchQueryChang
             </div>
             <div>
               <h1 className="text-lg font-medium text-on-surface">Personal Vault</h1>
-              <p className="text-xs text-on-surface-variant">Your memory, in your own files</p>
+              <p className="hidden lg:block text-xs text-on-surface-variant">Your memory, in your own files</p>
             </div>
           </div>
 
           {/* Search bar */}
-          <div className="hidden md:flex items-center bg-surface-variant rounded-lg px-3 py-2 w-64 lg:w-80">
+          <div className="hidden md:flex items-center bg-surface-variant rounded-lg px-3 py-2 w-56 lg:w-72 xl:w-80">
             <Search className="w-4 h-4 text-on-surface-variant mr-2 flex-shrink-0" />
             <input
               type="text"

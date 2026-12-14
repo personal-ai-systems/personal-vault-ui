@@ -30,16 +30,16 @@ function codexCommand(executable, bridge, descriptor, platform = process.platfor
   return `codex mcp add personal_vault --env ELECTRON_RUN_AS_NODE=1 -- ${[executable, bridge, descriptor].map(quote).join(' ')}`;
 }
 
-function assistantMenu({ ask, readPrompt, copy, manualCommand }) {
+function assistantMenu({ ask, readPrompt, copy, manualCommand, connectClaude }) {
   return {
     label: 'Connect AI Assistant…',
     async click() {
       const { response } = await ask({
         type: 'info',
         title: 'Connect AI Assistant',
-        message: 'Connect Codex or Claude Code',
-        detail: 'Keep Personal Vault open. Paste the setup prompt into your assistant on this computer and review its permission requests.\n\nThe connection can read and change files in the open Vault. The setup check is read-only. Automatic chat saving is separate.',
-        buttons: ['Copy setup prompt', 'Cancel', 'Advanced…'],
+        message: 'Connect an AI assistant',
+        detail: 'Choose Connect Claude Desktop for automatic setup, or copy the setup prompt into Codex or Claude Code. Keep Personal Vault open.\n\nThe connection can read and change files in the open Vault. The setup check is read-only. Automatic chat saving is separate.',
+        buttons: ['Copy setup prompt', 'Cancel', 'Advanced…', 'Connect Claude Desktop'],
         defaultId: 0, cancelId: 1, noLink: true,
       });
       if (response === 0) {
@@ -54,6 +54,8 @@ function assistantMenu({ ask, readPrompt, copy, manualCommand }) {
             buttons: ['OK'],
           });
         }
+      } else if (response === 3) {
+        await connectClaude();
       } else if (response === 2) {
         const command = manualCommand();
         const choice = await ask({
